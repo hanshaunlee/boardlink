@@ -1,0 +1,43 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {checkMath} from '../src/math.mjs';
+
+const cases = [
+  ['relation','(x^2-1)/(x-1)=2','x+1=2',/Different.*x = 1/],
+  ['relation','(x^2-1)/(x-1)=4','x+1=4',/^Equivalent/],
+  ['relation','x/(x-1)>0','x*(x-1)>0',/^Equivalent/],
+  ['relation','x/(x-1)<=0','x*(x-1)<=0',/Different.*x = 1/],
+  ['relation','-2*x<6','x>-3',/^Equivalent/],
+  ['relation','1/(1/x)=0','x=0',/Different.*x = 0/],
+  ['relation','(1/x)^0=1','1=1',/Different.*x = 0/],
+  ['relation','x^2=2','x^4=4',/^Equivalent/],
+  ['relation','x^2<2','x^2<=2',/Different.*isolated real root/],
+  ['relation','x^3-x=0','x*(x-1)*(x+1)=0',/^Equivalent/],
+  ['relation','x^2+1=0','x^4+1=0',/^Equivalent/],
+  ['relation','0.1*x=0.3','x=3',/^Equivalent/],
+  ['derivative','1/(x-2)','-1/(x-2)^2',/^Correct/],
+  ['derivative','(x^2-1)/(x-1)','1',/domains differ.*x = 1/],
+  ['derivative','x^3','2*x',/^Incorrect/],
+  ['derivative','x^2/x','1+(x-x)/(x+1)',/domains differ/],
+  ['convex','2,1;1,2','',/^Positive definite/],
+  ['convex','1/3,1/3;1/3,1/3','',/^Positive semidefinite and singular/],
+  ['convex','1,2;2,1','',/minor on indices 1, 2 is -3/],
+  ['convex','1,0,0;0,0,0;0,0,10','',/^Positive semidefinite/],
+];
+for (const [mode, a, b, expected] of cases) {
+  test(mode + ' · ' + a + (b ? ' compared with ' + b : ''), () => assert.match(checkMath(mode, a, b), expected));
+}
+test('invalid or unsupported math abstains', () => {
+  assert.throws(() => checkMath('relation', '1/(x-x)=1', 'x=1'), /always zero/);
+  assert.throws(() => checkMath('derivative', 'sin(x)', 'cos(x)'), /Unsupported/);
+  assert.throws(() => checkMath('convex', '1,0;1,2'), /symmetric/);
+});
+
+test('64 exact transformed inequalities preserve their solution set', () => {
+  for (let a = 1; a <= 8; a++) {
+    for (let b = -4; b <= 3; b++) {
+      const boundary = a * b;
+      assert.match(checkMath('relation', `${a}*(x-(${b}))<=0`, `${a}*x<=${boundary}`), /^Equivalent/);
+    }
+  }
+});
