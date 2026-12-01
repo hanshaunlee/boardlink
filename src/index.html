@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Boardlink | Rewind the step</title>
+<style>/* BOARDLINK_STYLE */</style>
+</head>
+<body>
+<header class="site">
+  <div class="brand"><span class="logo" aria-hidden="true">⟦</span> Boardlink</div>
+  <p>Private video study workspace</p>
+  <nav aria-label="Workspace views"><button id="showStudy" aria-pressed="true">Workspace</button><button id="showMath" aria-pressed="false">Math checker</button></nav>
+</header>
+<main>
+<section id="study">
+  <div class="intro">
+    <div><h1>Rewind the step.</h1><p>Find what changed in a recording, compare the source frames, and save the explanation in your own words.</p></div>
+    <div class="actions"><label class="button primary" for="videoFile">Open recording</label><input class="visually-hidden" type="file" id="videoFile" accept="video/*"><button id="sample">Try a sample</button><label class="button" for="challengeFile">Open challenge</label><input class="visually-hidden" id="challengeFile" type="file" accept=".json,application/json"></div>
+  </div>
+  <p id="notice" class="notice" role="status">Open a recording to play it right away. Scanning and captions are optional.</p>
+  <section id="empty" class="empty">
+    <div class="empty-icon" aria-hidden="true"><span>−</span><span>+</span></div>
+    <h2>Start with a recording</h2>
+    <p>Use a lecture, a screen recording, or a workshop clip. Capture the step you want to understand next time.</p>
+  </section>
+  <div id="workspace" hidden>
+    <div class="layout">
+      <section class="player-panel" aria-labelledby="sourceTitle">
+        <div class="source-head"><h2 id="sourceTitle"></h2><button id="region" aria-pressed="false">Select scan area</button></div>
+        <div id="stage"><video id="player" controls playsinline preload="metadata" aria-label="Source recording"></video><div id="drawArea" hidden></div><div id="outline" hidden></div></div>
+        <form id="areaForm" hidden>
+          <p>Drag over the board, or enter percentage margins. Escape cancels drawing.</p>
+          <div class="actions" id="margins">
+            <label>Left <input id="left" type="number" min="0" max="90" value="0"></label>
+            <label>Top <input id="top" type="number" min="0" max="90" value="0"></label>
+            <label>Right <input id="right" type="number" min="0" max="90" value="0"></label>
+            <label>Bottom <input id="bottom" type="number" min="0" max="90" value="0"></label>
+            <button type="submit">Set area</button><button type="button" id="resetArea">Full frame</button>
+          </div>
+        </form>
+        <div class="toolbar">
+          <div class="actions"><button id="back" aria-label="Back 5 seconds">−5 s</button><button id="forward" aria-label="Forward 5 seconds">+5 s</button><button id="nearby">Browse frames</button></div>
+          <div class="actions"><button id="markBefore">Mark before</button><button id="markAfter">Mark after</button></div>
+        </div>
+        <details class="caption-tools">
+          <summary>Captions <span id="liveCaption"></span></summary>
+          <div class="actions"><label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt"><label class="search">Search <input type="search" id="captionQuery"></label></div>
+          <ul id="captionResults"></ul>
+        </details>
+      </section>
+      <section class="side">
+        <div class="panel">
+          <h2>Find a change</h2>
+          <p class="muted">Scan around the playhead for persistent ink changes. Narrow the scan area if there’s movement around the board.</p>
+          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="cancel" hidden>Stop</button></div>
+          <p id="scanStatus" class="status" role="status"></p>
+          <div id="suggestions" class="stack"></div>
+        </div>
+        <div class="panel">
+          <h2>Saved steps <span id="numSaved"></span></h2>
+          <p class="muted">Keep the evidence and a question to revisit.</p>
+          <div class="actions"><button id="export" disabled>Save session</button><label class="button" for="restore">Reopen session</label><input class="visually-hidden" id="restore" type="file" accept=".json,application/json"></div>
+          <p id="sessionStatus" class="status" role="status"></p>
+          <div id="saved" class="stack"></div>
+        </div>
+      </section>
+    </div>
+    <section id="filmstrip" class="panel" hidden aria-labelledby="browseTitle">
+      <div class="section-head"><div><h2 id="browseTitle" tabindex="-1">Browse nearby frames</h2><p class="muted">Select a frame to preview it in the player. Then mark it as before or after.</p></div>
+      <div class="actions"><button id="earlier">‹ Earlier</button><button id="later">Later ›</button><button id="stripBefore">Mark before</button><button id="stripAfter">Mark after</button><button id="hideFrames">Close</button></div></div>
+      <p id="stripStatus" role="status"></p>
+      <div id="frames"></div>
+    </section>
+    <section id="comparison" class="panel" hidden aria-labelledby="compareTitle">
+      <div class="section-head"><div><h2 id="compareTitle" tabindex="-1">Compare the source frames</h2><p id="pairStatus" role="status"></p></div><div class="actions"><button id="pinpoint" disabled>Pinpoint the change</button><button id="resetPair">Clear pair</button></div></div>
+      <div class="pair">
+        <figure><div class="evidence"><canvas id="beforeFrame" hidden></canvas><span id="beforeEmpty">Choose a before frame</span></div><figcaption><b>Before</b><button id="jumpBefore" disabled>Jump</button></figcaption></figure>
+        <figure><div class="evidence"><canvas id="afterFrame" hidden></canvas><span id="afterEmpty">Choose an after frame</span></div><figcaption><b>After</b><button id="jumpAfter" disabled>Jump</button></figcaption></figure>
+      </div>
+      <form id="savePair">
+        <label>Recall question <input id="prompt" maxlength="180" placeholder="What operation gets us from the first frame to the second?"></label>
+        <label>My explanation <textarea id="notes" maxlength="2000" rows="3" placeholder="Write what changed and why."></textarea></label>
+        <div class="actions"><button id="saveStep" class="primary" disabled>Save step</button><button id="makeChallenge" type="button" disabled>Export challenge</button></div>
+      </form>
+    </section>
+  </div>
+</section>
+<section id="math" hidden>
+  <h1>Math checker</h1>
+  <p>Enter expressions you transcribed from the source. The checker reports exact results within its supported scope.</p>
+  <form id="mathForm" class="panel math-form">
+    <label>Check <select id="mathMode"><option value="relation">Same equation or inequality solutions</option><option value="derivative">Derivative, with domain comparison</option><option value="convex">Constant Hessian block</option></select></label>
+    <label id="leftMathLabel"><span>Original relation</span><input id="mathA" spellcheck="false" required placeholder="(x^2-1)/(x-1) = 2"></label>
+    <label id="rightMathLabel"><span>Proposed relation</span><input id="mathB" spellcheck="false" placeholder="x+1 = 2"></label>
+    <p id="mathHelp" class="muted">Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, &lt;, &lt;=, &gt;, &gt;=.</p>
+    <button class="primary" type="submit">Run check</button>
+    <p id="mathResult" role="status"></p>
+  </form>
+</section>
+</main>
+<dialog id="recall"><form method="dialog"><button class="close" value="close" aria-label="Close review">×</button></form><h2 id="recallPrompt"></h2><p id="recallContext">Predict what changes, then compare your answer with the source.</p><div class="recall-evidence"><figure><canvas id="recallBefore" role="img" hidden></canvas><figcaption>Before</figcaption></figure><figure id="recallAfterFigure" hidden><canvas id="recallAfter" role="img" hidden></canvas><figcaption>After</figcaption></figure></div><label id="predictionLabel">Your prediction <textarea id="prediction" rows="2" maxlength="2000" placeholder="Optional. This stays in this dialog."></textarea></label><div id="recallAnswer" hidden></div><div class="actions"><button id="reveal">Reveal explanation</button><button id="openRecallPair" hidden>Open source pair</button></div></dialog>
+<dialog id="pinpointDialog" aria-labelledby="pinpointTitle">
+  <form method="dialog"><button class="close" value="close" aria-label="Cancel pinpointing">×</button></form>
+  <h2 id="pinpointTitle">When did the change first appear?</h2>
+  <p>Use this for a single change. Start with a before frame without it and an after frame where it’s visible.</p>
+  <p id="bracketStatus" role="status"></p>
+  <canvas id="probeFrame" role="img" hidden></canvas>
+  <div class="actions"><button id="probeLater">Not yet visible</button><button id="probeEarlier">Already visible</button><button id="probeBlocked">Obscured</button><button id="probeUndo">Undo</button></div>
+  <p><button class="primary" id="useBracket">Use narrowed pair</button></p>
+</dialog>
+<dialog id="challengeDialog">
+  <form method="dialog"><button class="close" value="close" aria-label="Cancel challenge export">×</button></form>
+  <h2>Export this challenge</h2>
+  <p>The file carries the question and start and end times. The recipient needs their own authorized copy of the same recording.</p>
+  <blockquote id="challengePreview"></blockquote>
+  <p><label><input type="checkbox" id="includeAnswer"> Include my explanation</label></p>
+  <button class="primary" id="downloadChallenge">Download challenge</button>
+</dialog>
+<script>/* BOARDLINK_SCRIPT */</script>
+</body>
+</html>

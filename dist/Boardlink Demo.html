@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Boardlink | Rewind the step</title>
+<style>:root{color-scheme:light;--ink:#1e2721;--muted:#515e54;--paper:#f3f3ea;--panel:#fffef8;--line:#d3d8cb;--brand:#245842;--green:#e1ebd9;--warn:#9a4c2d;font:16px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}button,.button{display:inline-flex;justify-content:center;align-items:center;min-height:42px;background:var(--panel);border:1px solid #c5cdbc;border-radius:8px;padding:8px 13px;cursor:pointer;font-weight:620;text-align:center}button:hover,.button:hover{background:var(--green)}button:disabled{opacity:.49;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #a14d1c;outline-offset:2px}
+.primary{background:var(--brand);border-color:var(--brand);color:#fff}.primary:hover{background:#184733}.visually-hidden:focus-visible+.button,.button:has(+.visually-hidden:focus-visible){outline:3px solid #a14d1c;outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.site{display:flex;align-items:center;gap:24px;padding:15px max(20px,calc((100vw - 1260px)/2));background:#1d2b24;color:#f8fbf2;min-height:68px}.brand{font-weight:720;font-size:1.25rem;white-space:nowrap}.logo{color:#d0e6b0;font-weight:900;margin-right:.25rem}.site p{margin:0;color:#c7d7ca}.site nav{display:flex;margin-left:auto;gap:7px}.site button{min-height:36px;background:transparent;color:#fff;border-color:#657468;padding:5px 11px}.site button[aria-pressed=true]{background:#d9e8d3;color:#243329;border-color:#d9e8d3}
+main{max-width:1300px;margin:auto;padding:34px 20px 60px}.intro,.section-head,.source-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.intro{margin-bottom:13px}.intro p{max-width:62ch;margin:5px 0 0;color:var(--muted)}h1{font:600 clamp(2.65rem,6vw,4.3rem)/.98 Georgia,serif;letter-spacing:-.045em;margin:0 0 13px}h2{font-size:1.12rem;margin:0;font-weight:720}p{margin:7px 0}.notice{margin:16px 0 20px;color:var(--muted);border-left:3px solid #829d76;padding-left:12px}.actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.empty{border:1px dashed #acb6a5;border-radius:14px;padding:clamp(34px,7vw,88px) 17px;text-align:center;background:#f8f8f0}.empty-icon{display:flex;justify-content:center;gap:6px;margin-bottom:16px;color:#345746}.empty-icon span{display:grid;place-items:center;width:52px;height:35px;border:1px solid #9aac93;border-radius:6px;font-size:1.25rem;background:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(265px,1fr);gap:15px;align-items:start}.player-panel,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.source-head{margin-bottom:11px}.source-head h2{overflow-wrap:anywhere}.side{display:grid;gap:15px}.muted,.status{font-size:.91rem;color:var(--muted)}.status:empty{margin:0}.toolbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+#stage{position:relative;background:#131d18;overflow:hidden;border-radius:8px;line-height:0}video{display:block;width:100%;aspect-ratio:16/9;max-height:64vh;object-fit:contain}#drawArea,#outline{position:absolute}#drawArea{inset:0;cursor:crosshair;touch-action:none}#outline{border:2px solid #fdcc73;box-shadow:0 0 0 9999px #10241e44;pointer-events:none}#areaForm{margin-top:10px}.caption-tools{margin-top:14px}.caption-tools summary{cursor:pointer;font-weight:650}.caption-tools .actions{margin:8px 0}.search{display:flex;align-items:center;gap:6px}#liveCaption{font-weight:400;color:var(--muted);margin-left:10px}#captionResults{max-height:230px;overflow:auto;padding-left:0;list-style:none}#captionResults li{margin-bottom:4px}#captionResults button{width:100%;justify-content:flex-start;text-align:left}
+input:not([type=file]),textarea,select{border:1px solid #b7c3b3;border-radius:7px;background:#fff;padding:7px 9px}input[type=number]{width:4.1em}select{max-width:100%}.scan-label{display:flex;gap:7px;align-items:center}.stack{display:grid;gap:7px;margin-top:9px}.stack:empty{margin-top:0}.stack button{justify-content:flex-start;text-align:left}.saved-row{display:flex;gap:6px}.saved-row button:first-child{flex:1;overflow-wrap:anywhere;min-width:0}
+#filmstrip,#comparison{margin-top:15px}#frames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}#frames button{padding:0;display:grid;overflow:hidden}#frames canvas,.evidence canvas{width:100%;height:auto;display:block}#frames span{padding:6px 3px;text-align:center}#frames button[aria-current=true]{outline:2px solid var(--brand)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}.evidence{display:grid;place-items:center;background:#19261e;color:#e5eddf;border-radius:8px;overflow:hidden;min-height:100px;aspect-ratio:16/9}.evidence canvas{max-height:100%;object-fit:contain}figcaption{display:flex;justify-content:space-between;align-items:center;margin:7px 0}.pair figcaption button{min-height:34px;padding:4px 10px}#savePair,.math-form{display:grid;gap:9px;max-width:650px}#savePair label,.math-form label{display:grid;gap:4px;font-weight:620}#savePair button,.math-form button{justify-self:start}.math-form{margin-top:18px}#mathResult{font-weight:640;white-space:pre-wrap}dialog{max-width:min(535px,calc(100% - 24px));border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--panel)}dialog::backdrop{background:#16211cb5}.close{float:right;min-height:32px;padding:0 9px}#recallPrompt{overflow-wrap:anywhere}#recallAnswer{white-space:pre-wrap;margin:14px 0;overflow-wrap:anywhere}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.site{gap:9px;padding:12px}.site p{display:none}.intro{align-items:flex-start;flex-direction:column}.section-head{align-items:flex-start;flex-direction:column}main{padding:25px 12px 45px}#frames{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}}
+
+#pinpointDialog{max-width:min(770px,calc(100% - 22px))}#probeFrame{display:block;max-width:100%;max-height:43vh;margin:12px auto;object-fit:contain;background:#19261e;border-radius:8px}
+
+#recall{width:min(720px,calc(100% - 24px));max-width:none}#predictionLabel{display:grid;gap:5px;margin:12px 0;font-weight:650}.recall-evidence{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.recall-evidence canvas{display:block;width:100%;height:auto;border-radius:6px}.recall-evidence figcaption{font-size:.87rem;color:var(--muted)}blockquote{margin:11px 0;padding-left:12px;border-left:3px solid #a4b69a;font-weight:650;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="brand"><span class="logo" aria-hidden="true">⟦</span> Boardlink</div>
+  <p>Private video study workspace</p>
+  <nav aria-label="Workspace views"><button id="showStudy" aria-pressed="true">Workspace</button><button id="showMath" aria-pressed="false">Math checker</button></nav>
+</header>
+<main>
+<section id="study">
+  <div class="intro">
+    <div><h1>Rewind the step.</h1><p>Find what changed in a recording, compare the source frames, and save the explanation in your own words.</p></div>
+    <div class="actions"><label class="button primary" for="videoFile">Open recording</label><input class="visually-hidden" type="file" id="videoFile" accept="video/*"><button id="sample">Try a sample</button><label class="button" for="challengeFile">Open challenge</label><input class="visually-hidden" id="challengeFile" type="file" accept=".json,application/json"></div>
+  </div>
+  <p id="notice" class="notice" role="status">Open a recording to play it right away. Scanning and captions are optional.</p>
+  <section id="empty" class="empty">
+    <div class="empty-icon" aria-hidden="true"><span>−</span><span>+</span></div>
+    <h2>Start with a recording</h2>
+    <p>Use a lecture, a screen recording, or a workshop clip. Capture the step you want to understand next time.</p>
+  </section>
+  <div id="workspace" hidden>
+    <div class="layout">
+      <section class="player-panel" aria-labelledby="sourceTitle">
+        <div class="source-head"><h2 id="sourceTitle"></h2><button id="region" aria-pressed="false">Select scan area</button></div>
+        <div id="stage"><video id="player" controls playsinline preload="metadata" aria-label="Source recording"></video><div id="drawArea" hidden></div><div id="outline" hidden></div></div>
+        <form id="areaForm" hidden>
+          <p>Drag over the board, or enter percentage margins. Escape cancels drawing.</p>
+          <div class="actions" id="margins">
+            <label>Left <input id="left" type="number" min="0" max="90" value="0"></label>
+            <label>Top <input id="top" type="number" min="0" max="90" value="0"></label>
+            <label>Right <input id="right" type="number" min="0" max="90" value="0"></label>
+            <label>Bottom <input id="bottom" type="number" min="0" max="90" value="0"></label>
+            <button type="submit">Set area</button><button type="button" id="resetArea">Full frame</button>
+          </div>
+        </form>
+        <div class="toolbar">
+          <div class="actions"><button id="back" aria-label="Back 5 seconds">−5 s</button><button id="forward" aria-label="Forward 5 seconds">+5 s</button><button id="nearby">Browse frames</button></div>
+          <div class="actions"><button id="markBefore">Mark before</button><button id="markAfter">Mark after</button></div>
+        </div>
+        <details class="caption-tools">
+          <summary>Captions <span id="liveCaption"></span></summary>
+          <div class="actions"><label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt"><label class="search">Search <input type="search" id="captionQuery"></label></div>
+          <ul id="captionResults"></ul>
+        </details>
+      </section>
+      <section class="side">
+        <div class="panel">
+          <h2>Find a change</h2>
+          <p class="muted">Scan around the playhead for persistent ink changes. Narrow the scan area if there’s movement around the board.</p>
+          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="cancel" hidden>Stop</button></div>
+          <p id="scanStatus" class="status" role="status"></p>
+          <div id="suggestions" class="stack"></div>
+        </div>
+        <div class="panel">
+          <h2>Saved steps <span id="numSaved"></span></h2>
+          <p class="muted">Keep the evidence and a question to revisit.</p>
+          <div class="actions"><button id="export" disabled>Save session</button><label class="button" for="restore">Reopen session</label><input class="visually-hidden" id="restore" type="file" accept=".json,application/json"></div>
+          <p id="sessionStatus" class="status" role="status"></p>
+          <div id="saved" class="stack"></div>
+        </div>
+      </section>
+    </div>
+    <section id="filmstrip" class="panel" hidden aria-labelledby="browseTitle">
+      <div class="section-head"><div><h2 id="browseTitle" tabindex="-1">Browse nearby frames</h2><p class="muted">Select a frame to preview it in the player. Then mark it as before or after.</p></div>
+      <div class="actions"><button id="earlier">‹ Earlier</button><button id="later">Later ›</button><button id="stripBefore">Mark before</button><button id="stripAfter">Mark after</button><button id="hideFrames">Close</button></div></div>
+      <p id="stripStatus" role="status"></p>
+      <div id="frames"></div>
+    </section>
+    <section id="comparison" class="panel" hidden aria-labelledby="compareTitle">
+      <div class="section-head"><div><h2 id="compareTitle" tabindex="-1">Compare the source frames</h2><p id="pairStatus" role="status"></p></div><div class="actions"><button id="pinpoint" disabled>Pinpoint the change</button><button id="resetPair">Clear pair</button></div></div>
+      <div class="pair">
+        <figure><div class="evidence"><canvas id="beforeFrame" hidden></canvas><span id="beforeEmpty">Choose a before frame</span></div><figcaption><b>Before</b><button id="jumpBefore" disabled>Jump</button></figcaption></figure>
+        <figure><div class="evidence"><canvas id="afterFrame" hidden></canvas><span id="afterEmpty">Choose an after frame</span></div><figcaption><b>After</b><button id="jumpAfter" disabled>Jump</button></figcaption></figure>
+      </div>
+      <form id="savePair">
+        <label>Recall question <input id="prompt" maxlength="180" placeholder="What operation gets us from the first frame to the second?"></label>
+        <label>My explanation <textarea id="notes" maxlength="2000" rows="3" placeholder="Write what changed and why."></textarea></label>
+        <div class="actions"><button id="saveStep" class="primary" disabled>Save step</button><button id="makeChallenge" type="button" disabled>Export challenge</button></div>
+      </form>
+    </section>
+  </div>
+</section>
+<section id="math" hidden>
+  <h1>Math checker</h1>
+  <p>Enter expressions you transcribed from the source. The checker reports exact results within its supported scope.</p>
+  <form id="mathForm" class="panel math-form">
+    <label>Check <select id="mathMode"><option value="relation">Same equation or inequality solutions</option><option value="derivative">Derivative, with domain comparison</option><option value="convex">Constant Hessian block</option></select></label>
+    <label id="leftMathLabel"><span>Original relation</span><input id="mathA" spellcheck="false" required placeholder="(x^2-1)/(x-1) = 2"></label>
+    <label id="rightMathLabel"><span>Proposed relation</span><input id="mathB" spellcheck="false" placeholder="x+1 = 2"></label>
+    <p id="mathHelp" class="muted">Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, &lt;, &lt;=, &gt;, &gt;=.</p>
+    <button class="primary" type="submit">Run check</button>
+    <p id="mathResult" role="status"></p>
+  </form>
+</section>
+</main>
+<dialog id="recall"><form method="dialog"><button class="close" value="close" aria-label="Close review">×</button></form><h2 id="recallPrompt"></h2><p id="recallContext">Predict what changes, then compare your answer with the source.</p><div class="recall-evidence"><figure><canvas id="recallBefore" role="img" hidden></canvas><figcaption>Before</figcaption></figure><figure id="recallAfterFigure" hidden><canvas id="recallAfter" role="img" hidden></canvas><figcaption>After</figcaption></figure></div><label id="predictionLabel">Your prediction <textarea id="prediction" rows="2" maxlength="2000" placeholder="Optional. This stays in this dialog."></textarea></label><div id="recallAnswer" hidden></div><div class="actions"><button id="reveal">Reveal explanation</button><button id="openRecallPair" hidden>Open source pair</button></div></dialog>
+<dialog id="pinpointDialog" aria-labelledby="pinpointTitle">
+  <form method="dialog"><button class="close" value="close" aria-label="Cancel pinpointing">×</button></form>
+  <h2 id="pinpointTitle">When did the change first appear?</h2>
+  <p>Use this for a single change. Start with a before frame without it and an after frame where it’s visible.</p>
+  <p id="bracketStatus" role="status"></p>
+  <canvas id="probeFrame" role="img" hidden></canvas>
+  <div class="actions"><button id="probeLater">Not yet visible</button><button id="probeEarlier">Already visible</button><button id="probeBlocked">Obscured</button><button id="probeUndo">Undo</button></div>
+  <p><button class="primary" id="useBracket">Use narrowed pair</button></p>
+</dialog>
+<dialog id="challengeDialog">
+  <form method="dialog"><button class="close" value="close" aria-label="Cancel challenge export">×</button></form>
+  <h2>Export this challenge</h2>
+  <p>The file carries the question and start and end times. The recipient needs their own authorized copy of the same recording.</p>
+  <blockquote id="challengePreview"></blockquote>
+  <p><label><input type="checkbox" id="includeAnswer"> Include my explanation</label></p>
+  <button class="primary" id="downloadChallenge">Download challenge</button>
+</dialog>
+<script>(() => {
+"use strict";
+const SAMPLE_MP4 = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAA7jbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAYagAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAADg10cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAYagAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAoAAAAFoAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAGGoAAAIAAABAAAAAA2FbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAD6ABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAANMG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAADPBzdGJsAAAAsHN0c2QAAAAAAAAAAQAAAKBhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAoABaABIAAAASAAAAAAAAAABFUxhdmM2Mi4yOC4xMDEgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANmF2Y0MBZAAW/+EAGWdkABas2UCgL/lhAAADAAEAAAMAFA8WLZYBAAZo6+GyyLD9+PgAAAAAFGJ0cnQAAAAAAAAWNQAAAAAAAAAYc3R0cwAAAAAAAAABAAAA+gAABAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAB+BjdHRzAAAAAAAAAPoAAAABAAAIAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAUAAAAAAEAAAgAAAAAAQAAAAAAAAABAAAEAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAAQAAFAAAAAABAAAIAAAAAAEAAAAAAAAAAQAABAAAAAABAAAIAAAAABxzdHNjAAAAAAAAAAEAAAABAAAA+gAAAAEAAAP8c3RzegAAAAAAAAAAAAAA+gAAGF0AAAE2AAAALAAAACwAAAATAAAAIQAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAbAAAAFQAAABMAAAATAAAAGwAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAbAAAAFQAAABMAAAATAAAAGwAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAbAAAAFQAAABMAAAATAAAAGwAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAbAAAAFQAAABMAAAATAAAAGwAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAbAAAAFQAAABMAAAATAAAAGwAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAkAAAAFQAAABMAAAATAAAAGwAAABUAAAATAAAAEwAABwAAAABJAAAAIwAAACoAAACDAAAAIgAAACAAAAATAAAAIAAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAbAAAAFQAAABMAAAATAAAAGwAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAbAAAAFQAAABMAAAATAAAAGwAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAbAAAAFQAAABMAAAATAAAAGwAAABUAAAATAAAAEwAAABsAAAAVAAAAEwAAABMAAAAbAAAAFQAAABMAAAATAAAETAAAAC0AAAATAAAAKwAAAVcAAAB2AAAAfQAAAEkAAACLAAAA8wAAAFkAAACAAAAAIAAAABcAAAAUAAAAFQAAACAAAAAVAAAAEwAAABMAAAAgAAAAFwAAABQAAAAVAAAAIAAAABUAAAATAAAAEwAAAB8AAAAXAAAAFAAAABUAAAAfAAAAFQAAABMAAAATAAAAHwAAABcAAAAUAAAAFQAAAB8AAAAVAAAAEwAAABMAAAUgAAAAUgAAACYAAAAfAAAAdwAAAB4AAAAdAAAAEwAAAB8AAAAXAAAAFAAAABUAAAAfAAAAFQAAABMAAAATAAAAHwAAABcAAAAUAAAAFQAAAB8AAAAVAAAAEwAAABMAAAAfAAAAFwAAABQAAAAVAAAAIAAAABUAAAATAAAAEwAAACAAAAAXAAAAFAAAABMAAAAbAAAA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";
+// The neutral gate is an explicitly documented hypothesis, separate from detection.
+function inkFrame(rgba, width, height, {neutral = false} = {}) {
+  const size = width * height;
+  const gray = new Uint8Array(size);
+  let brightness = 0;
+  for (let i = 0; i < size; i++) {
+    const j = i * 4;
+    const r = rgba[j], g = rgba[j + 1], b = rgba[j + 2];
+    gray[i] = (77 * r + 150 * g + 29 * b) >> 8;
+    brightness += gray[i];
+  }
+  const stride = width + 1;
+  const integral = new Int32Array(stride * (height + 1));
+  for (let y = 0; y < height; y++) {
+    let row = 0;
+    for (let x = 0; x < width; x++) {
+      row += gray[y * width + x];
+      integral[(y + 1) * stride + x + 1] = integral[y * stride + x + 1] + row;
+    }
+  }
+  const polarity = brightness / size < 126 ? -1 : 1;
+  const mask = new Uint8Array(size);
+  const radius = Math.max(3, Math.round(width / 52));
+  for (let y = 0; y < height; y++) {
+    const top = Math.max(0, y - radius), bottom = Math.min(height, y + radius + 1);
+    for (let x = 0; x < width; x++) {
+      const left = Math.max(0, x - radius), right = Math.min(width, x + radius + 1);
+      const i = y * width + x;
+      const sum = integral[bottom * stride + right] - integral[top * stride + right]
+        - integral[bottom * stride + left] + integral[top * stride + left];
+      const mean = sum / ((right - left) * (bottom - top));
+      if (polarity * (mean - gray[i]) < 20) continue;
+      if (neutral) {
+        const j = i * 4;
+        const r = rgba[j], g = rgba[j + 1], b = rgba[j + 2];
+        if (Math.max(r, g, b) - Math.min(r, g, b) > 32) continue;
+      }
+      mask[i] = 1;
+    }
+  }
+  return {gray, mask, width, height, polarity};
+}
+
+function intervalChange(before, after) {
+  const a = before[1], b = after[1];
+  const {width, height} = a;
+  if (a.polarity !== b.polarity) return null;
+  const size = width * height;
+  let additions = 0, removals = 0, wholesale = 0, moving = 0;
+  let x0 = width, y0 = height, x1 = -1, y1 = -1;
+  const pixels = [];
+  for (let i = 0; i < size; i++) {
+    const previous = a.gray[i], next = b.gray[i];
+    if (Math.abs(previous - next) > 24) wholesale++;
+    if (Math.abs(before[0].gray[i] - before[2].gray[i]) > 24
+      || Math.abs(after[0].gray[i] - after[2].gray[i]) > 24) moving++;
+    const added = before.every(f => !f.mask[i]) && after.every(f => f.mask[i]) && a.polarity * (previous - next) > 16;
+    const removed = before.every(f => f.mask[i]) && after.every(f => !f.mask[i]) && a.polarity * (next - previous) > 16;
+    if (!added && !removed) continue;
+    if (added) additions++;
+    if (removed) removals++;
+    pixels.push(i);
+    const x = i % width, y = Math.floor(i / width);
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  const count = pixels.length;
+  if (count < Math.max(14, size * .00075) || count > size * .085) return null;
+  if (wholesale > size * .18 || moving > size * .065 || wholesale > count * 6 + size * .008) return null;
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) > size * .42) return null;
+
+  // An ink stroke is spatially connected. Ignore sparse codec and camera jitter.
+  const changed = new Uint8Array(size);
+  for (const i of pixels) changed[i] = 1;
+  let supported = 0;
+  for (const i of pixels) {
+    const x = i % width;
+    if ((x && changed[i - 1]) || (x + 1 < width && changed[i + 1])
+      || changed[i - width] || changed[i + width]) supported++;
+  }
+  if (supported < count * .72) return null;
+  return {
+    before: a.time, after: b.time, time: (before[2].time + after[0].time) / 2,
+    kind: additions > 3 * removals ? 'added ink' : removals > 3 * additions ? 'removed ink' : 'changed ink',
+    box: [x0 / width, y0 / height, (x1 + 1) / width, (y1 + 1) / height],
+    score: supported / (1 + moving / size * 30),
+  };
+}
+
+function overlaps(a, b) {
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+  const h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  return w > 0 && h > 0;
+}
+
+class EditScan {
+  frames = [];
+  candidates = [];
+
+  push(frame) {
+    this.frames.push(frame);
+    if (this.frames.length < 8) return;
+    const edit = intervalChange(this.frames.slice(0, 3), this.frames.slice(5));
+    this.frames.shift();
+    if (!edit) return;
+    const match = this.candidates.findIndex(other => Math.abs(other.time - edit.time) < 2
+      && overlaps(other.box, edit.box));
+    if (match < 0) this.candidates.push(edit);
+    else if (edit.score > this.candidates[match].score) this.candidates[match] = edit;
+  }
+
+  results() {
+    return [...this.candidates].sort((a, b) => a.time - b.time);
+  }
+}
+
+// Exact univariate real rational arithmetic. Coefficients are normalized BigInt fractions.
+function gcd(a, b) {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+function fraction(n, d = 1n) {
+  if (!d) throw new Error('Division by zero.');
+  const g = gcd(n, d) * (d < 0n ? -1n : 1n);
+  const result = [n / g, d / g];
+  if (result.some(x => x.toString().length > 1000)) throw new Error('These exact coefficients exceed the checker’s budget.');
+  return result;
+}
+const zero = [0n, 1n], one = [1n, 1n], two = [2n, 1n];
+const sign = a => a[0] < 0n ? -1 : a[0] > 0n ? 1 : 0;
+const add = (a, b) => fraction(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+const neg = a => [-a[0], a[1]];
+const sub = (a, b) => add(a, neg(b));
+const mul = (a, b) => fraction(a[0] * b[0], a[1] * b[1]);
+const div = (a, b) => fraction(a[0] * b[1], a[1] * b[0]);
+const decimal = token => {
+  const [whole, digits = ''] = token.split('.');
+  if (token.replace('.', '').length > 14) throw new Error('Use numbers with up to 14 digits.');
+  return fraction(BigInt((whole || '0') + digits), 10n ** BigInt(digits.length));
+};
+const trim = p => {
+  while (p.length > 1 && !sign(p.at(-1))) p.pop();
+  return p;
+};
+const isZero = p => p.length === 1 && !sign(p[0]);
+const constant = p => p.length === 1;
+const polyAdd = (a, b) => trim(Array.from({length: Math.max(a.length, b.length)}, (_, i) => add(a[i] ?? zero, b[i] ?? zero)));
+const polySub = (a, b) => polyAdd(a, b.map(neg));
+function polyMul(a, b) {
+  if (isZero(a) || isZero(b)) return [zero];
+  if (a.length + b.length - 2 > 48) throw new Error('This polynomial exceeds the checker’s degree budget.');
+  const out = Array(a.length + b.length - 1).fill(zero);
+  for (const [i, x] of a.entries()) {
+    for (const [j, y] of b.entries()) {
+      if (sign(x) && sign(y)) out[i + j] = add(out[i + j], mul(x, y));
+    }
+  }
+  return trim(out);
+}
+function polyDiv(a, b) {
+  if (isZero(b)) throw new Error('Division by a zero polynomial.');
+  const out = Array(Math.max(1, a.length - b.length + 1)).fill(zero), remainder = [...a];
+  while (remainder.length >= b.length && !isZero(remainder)) {
+    const degree = remainder.length - b.length;
+    const lead = div(remainder.at(-1), b.at(-1));
+    out[degree] = lead;
+    for (let i = 0; i < b.length; i++) remainder[degree + i] = sub(remainder[degree + i], mul(b[i], lead));
+    trim(remainder);
+  }
+  return [trim(out), remainder];
+}
+const derivative = p => p.length < 2 ? [zero] : p.slice(1).map((v, i) => mul(v, fraction(BigInt(i + 1))));
+const evalAt = (p, x) => p.reduceRight((acc, c) => add(mul(acc, x), c), zero);
+function monic(p) {
+  return isZero(p) ? p : p.map(x => div(x, p.at(-1)));
+}
+function polyGcd(a, b) {
+  while (!isZero(b)) [a, b] = [b, monic(polyDiv(a, b)[1])];
+  return monic(a);
+}
+function squareFree(p) {
+  return constant(p) ? [one] : monic(polyDiv(p, polyGcd(p, derivative(p)))[0]);
+}
+
+function rational(num, den = [one], holes = []) {
+  if (isZero(den)) throw new Error('Division by an expression that is always zero.');
+  if (num.length > 17 || den.length > 17) throw new Error('Expressions support polynomial degree up to 16.');
+  // Preserve restrictions even where reducing the numerator and denominator cancels a factor.
+  if (!constant(den)) holes.push(den);
+  if (constant(den)) return {num: num.map(n => div(n, den[0])), den: [one], holes};
+  const common = polyGcd(num, den);
+  return {num: polyDiv(num, common)[0], den: polyDiv(den, common)[0], holes};
+}
+function combine(a, b, op) {
+  const holes = [...new Set([...a.holes, ...b.holes])];
+  if (op === '*') return rational(polyMul(a.num, b.num), polyMul(a.den, b.den), holes);
+  if (op === '/') return rational(polyMul(a.num, b.den), polyMul(a.den, b.num), holes);
+  const left = polyMul(a.num, b.den), right = polyMul(b.num, a.den);
+  return rational(op === '+' ? polyAdd(left, right) : polySub(left, right), polyMul(a.den, b.den), holes);
+}
+
+function parse(text, variables = true) {
+  if (text.length > 200) throw new Error('Use at most 200 characters per expression.');
+  const source = text.replaceAll('−', '-').replaceAll('×', '*').trim();
+  const lexer = /\s*(\d+(?:\.\d*)?|\.\d+|[x()+\-*/^])/gy;
+  const tokens = [];
+  let offset = 0;
+  while (offset < source.length) {
+    const match = lexer.exec(source);
+    if (!match) throw new Error('Unsupported notation near ' + source.slice(offset, offset + 10) + '.');
+    tokens.push(match[1]); offset = lexer.lastIndex;
+  }
+  let position = 0;
+  function group() {
+    const token = tokens[position++];
+    if (token === '(') {
+      const value = sum();
+      if (tokens[position++] !== ')') throw new Error('Missing closing parenthesis.');
+      return value;
+    }
+    if (token === 'x' && variables) return rational([zero, one]);
+    if (token && /^[\d.]/.test(token)) return rational([decimal(token)]);
+    throw new Error(variables ? 'Expected a number, x, or parentheses.' : 'Matrix entries must be exact numbers.');
+  }
+  function power() {
+    const base = group();
+    if (tokens[position] !== '^') return base;
+    position++;
+    const token = tokens[position++];
+    if (!token || !/^\d+$/.test(token) || Number(token) > 8) throw new Error('Use an integer exponent from 0 to 8.');
+    const exponent = Number(token);
+    let num = [one], den = [one];
+    for (let i = 0; i < exponent; i++) {
+      num = polyMul(num, base.num);
+      den = polyMul(den, base.den);
+    }
+    return rational(num, den, [...base.holes]);
+  }
+  function signed() {
+    const token = tokens[position];
+    if (token !== '+' && token !== '-') return power();
+    position++;
+    const value = signed();
+    return token === '+' ? value : {...value, num: value.num.map(neg)};
+  }
+  function product() {
+    let value = signed();
+    while (tokens[position] === '*' || tokens[position] === '/') {
+      const op = tokens[position++];
+      value = combine(value, signed(), op);
+    }
+    return value;
+  }
+  function sum() {
+    let value = product();
+    while (tokens[position] === '+' || tokens[position] === '-') {
+      const op = tokens[position++];
+      value = combine(value, product(), op);
+    }
+    return value;
+  }
+  const result = sum();
+  if (position !== tokens.length) throw new Error('Check parentheses and write multiplication explicitly, such as 2*x.');
+  return result;
+}
+
+function sturm(p) {
+  if (constant(p)) return [p];
+  const chain = [p, derivative(p)];
+  while (true) {
+    const next = polyDiv(chain.at(-2), chain.at(-1))[1].map(neg);
+    if (isZero(next)) return chain;
+    const lead = next.at(-1);
+    const magnitude = sign(lead) < 0 ? neg(lead) : lead;
+    chain.push(next.map(value => div(value, magnitude)));
+  }
+}
+function variations(chain, at) {
+  let previous = 0, flips = 0;
+  for (const p of chain) {
+    const next = sign(evalAt(p, at));
+    if (!next) continue;
+    if (previous && previous !== next) flips++;
+    previous = next;
+  }
+  return flips;
+}
+const rootsBetween = (chain, lo, hi) => variations(chain, lo) - variations(chain, hi);
+const midpoint = (lo, hi) => div(add(lo, hi), two);
+
+function isolate(p) {
+  if (constant(p)) return {lo: [-1n, 1n], hi: one, roots: []};
+  let bound = 2n;
+  for (const c of p.slice(0, -1)) {
+    const a = div(c, p.at(-1));
+    const upper = (a[0] < 0n ? -a[0] : a[0]) / a[1] + 2n;
+    if (upper > bound) bound = upper;
+  }
+  const lo = [-bound, 1n], hi = [bound, 1n], chain = sturm(p), roots = [];
+  const work = [[lo, hi, rootsBetween(chain, lo, hi)]];
+  let iterations = 0;
+  while (work.length) {
+    if (++iterations > 1500) throw new Error('The roots are too close for the checker’s exact isolation budget.');
+    const [a, b, count] = work.pop();
+    if (!count) continue;
+    if (count === 1) { roots.push([a, b]); continue; }
+    let mid = midpoint(a, b);
+    while (!sign(evalAt(p, mid))) mid = midpoint(a, mid);
+    const lower = rootsBetween(chain, a, mid);
+    work.push([mid, b, count - lower], [a, mid, lower]);
+  }
+  return {lo, hi, roots};
+}
+
+function cells(polynomials) {
+  const nonconstant = [...new Set(polynomials.filter(p => !constant(p)))];
+  const square = new Map(nonconstant.map(p => [p, squareFree(p)]));
+  let union = [one];
+  for (const q of square.values()) {
+    union = polyMul(union, polyDiv(q, polyGcd(union, q))[0]);
+    if (union.length > 27) throw new Error('At most 26 combined roots can be checked at once.');
+  }
+  const chains = new Map([...square.entries()].map(([p, q]) => [p, sturm(q)]));
+  const {lo, roots} = isolate(union);
+  const cellAt = at => ({at, signOf: p => sign(evalAt(p, at))});
+  const output = [cellAt(lo)];
+  for (const [a, b] of roots) {
+    let at;
+    // Name simple exact counterexamples when they occur in the isolating interval.
+    for (let i = 0; i <= 16 && !at; i++) {
+      for (const n of new Set([i, -i])) {
+        const q = [BigInt(n), 1n];
+        if (sign(sub(q, a)) > 0 && sign(sub(q, b)) < 0 && !sign(evalAt(union, q))) { at = q; break; }
+      }
+    }
+    output.push({at, bounds: [a, b], signOf: p => constant(p) ? sign(p[0]) :
+      rootsBetween(chains.get(p), a, b) ? 0 : sign(evalAt(p, a))});
+    output.push(cellAt(b));
+  }
+  return output;
+}
+const valueLabel = q => q[1] === 1n ? String(q[0]) : q[0] + '/' + q[1];
+function witness(cell) {
+  if (cell.at) return 'x = ' + valueLabel(cell.at);
+  return 'an isolated real root in (' + cell.bounds.map(valueLabel).join(', ') + ')';
+}
+const defined = (expression, cell) => expression.holes.every(p => cell.signOf(p));
+
+function relation(text) {
+  const match = text.replaceAll('≤', '<=').replaceAll('≥', '>=').replaceAll('≠', '!=')
+    .match(/^([^<>=!]+)(<=|>=|!=|=|<|>)([^<>=!]+)$/);
+  if (!match) throw new Error('Each relation needs two expressions and one comparison sign.');
+  return {...combine(parse(match[1]), parse(match[3]), '-'), op: match[2]};
+}
+const predicates = {'=': s => s === 0, '!=': s => s !== 0, '<': s => s < 0,
+  '<=': s => s <= 0, '>': s => s > 0, '>=': s => s >= 0};
+function satisfies(r, cell) {
+  return Boolean(defined(r, cell) && predicates[r.op](cell.signOf(r.num) * cell.signOf(r.den)));
+}
+function relationCheck(left, right) {
+  const a = relation(left), b = relation(right);
+  const tests = cells([a.num, a.den, b.num, b.den, ...a.holes, ...b.holes]);
+  const mismatch = tests.find(cell => satisfies(a, cell) !== satisfies(b, cell));
+  if (!mismatch) return 'Equivalent. Both relations have the same real solution set.';
+  return 'Different solution sets. At ' + witness(mismatch) +
+    (satisfies(a, mismatch) ? ', only the original relation is satisfied.' : ', only the proposed relation is satisfied.');
+}
+function derivativeCheck(left, right) {
+  const original = parse(left), proposed = parse(right);
+  const {num, den} = original;
+  const numerator = polySub(polyMul(derivative(num), den), polyMul(num, derivative(den)));
+  const denominator = polyMul(den, den);
+  const difference = polySub(polyMul(numerator, proposed.den), polyMul(proposed.num, denominator));
+  const tests = cells([difference, ...original.holes, ...proposed.holes]);
+  const mismatch = tests.find(cell => defined(original, cell) && defined(proposed, cell) && cell.signOf(difference));
+  if (mismatch) return 'Incorrect derivative. The expressions differ at ' + witness(mismatch) + '.';
+  const domain = tests.find(cell => defined(original, cell) !== defined(proposed, cell));
+  if (domain) return 'The derivative agrees wherever both are defined. Their domains differ at ' + witness(domain) + '.';
+  return 'Correct derivative. The formula and real domain agree.';
+}
+
+function determinant(matrix) {
+  if (matrix.length === 1) return matrix[0][0];
+  return matrix[0].reduce((total, c, j) => {
+    const minor = matrix.slice(1).map(row => row.filter((_, k) => j !== k));
+    const term = mul(c, determinant(minor));
+    return j % 2 ? sub(total, term) : add(total, term);
+  }, zero);
+}
+function convexCheck(text) {
+  const rows = text.trim().split(/;|\n/).map(row => row.trim().split(','));
+  const n = rows.length;
+  if (n > 4 || rows.some(row => row.length !== n)) throw new Error('Enter a square matrix from 1 × 1 to 4 × 4.');
+  const matrix = rows.map(row => row.map(text => parse(text, false).num[0]));
+  if (matrix.some((row, i) => row.some((v, j) => sign(sub(v, matrix[j][i]))))) throw new Error('A Hessian block must be symmetric.');
+  let singular = false;
+  for (let set = 1; set < 2 ** n; set++) {
+    const keep = Array.from({length: n}, (_, i) => i).filter(i => set & (1 << i));
+    const det = determinant(keep.map(i => keep.map(j => matrix[i][j])));
+    if (sign(det) < 0) return 'Not positive semidefinite. The principal minor on indices ' +
+      keep.map(i => i + 1).join(', ') + ' is ' + valueLabel(det) + '.';
+    if (sign(det) === 0) singular = true;
+  }
+  return singular ? 'Positive semidefinite and singular. This constant Hessian block is convex.' :
+    'Positive definite. This constant Hessian block is strictly convex.';
+}
+
+function checkMath(mode, left, right) {
+  if (mode === 'relation') return relationCheck(left, right);
+  if (mode === 'derivative') return derivativeCheck(left, right);
+  if (mode === 'convex') return convexCheck(left);
+  throw new Error('Unknown math check.');
+}
+
+function recordingMatches(value, source) {
+  return value?.version === 14 && /^[a-f0-9]{64}$/.test(value.key) && value.key === source.key
+    && Number.isFinite(value.duration) && Math.abs(value.duration - source.duration) <= .25;
+}
+
+function validateStep(item, duration) {
+  if (!item || typeof item.id !== 'string' || !item.id || item.id.length > 80 ||
+    !Number.isFinite(item.before) || !Number.isFinite(item.after) || item.before < 0 ||
+    item.after <= item.before || item.after > duration || !['manual', 'scan'].includes(item.origin) ||
+    typeof item.prompt !== 'string' || item.prompt.length > 180 ||
+    typeof item.notes !== 'string' || item.notes.length > 2000) throw new Error('Invalid step.');
+  if (item.box !== undefined && (!Array.isArray(item.box) || item.box.length !== 4 ||
+    !item.box.every(x => Number.isFinite(x) && x >= 0 && x <= 1) ||
+    item.box[0] >= item.box[2] || item.box[1] >= item.box[3])) throw new Error('Invalid step region.');
+  const {id, before, after, origin, box, prompt, notes} = item;
+  return {id, before, after, origin, box, prompt, notes};
+}
+
+function validatedSteps(value, source) {
+  if (!recordingMatches(value, source)) throw new Error('That session belongs to a different recording or version.');
+  if (!Array.isArray(value.steps) || value.steps.length > 2000) throw new Error('Invalid session steps.');
+  const steps = value.steps.map(item => validateStep(item, source.duration));
+  if (new Set(steps.map(step => step.id)).size !== steps.length) throw new Error('Duplicate session steps.');
+  return steps;
+}
+
+function makeChallenge(source, step, includeNotes, id) {
+  const {before, after, origin, box} = step;
+  const prompt = step.prompt.trim() || 'What changed between these two frames?';
+  return {
+    version: 14, kind: 'boardlink-challenge', key: source.key, duration: source.duration,
+    step: {id, before, after, origin, box, prompt, notes: includeNotes ? step.notes : ''},
+  };
+}
+
+function readChallenge(value, source = null) {
+  if (value?.kind !== 'boardlink-challenge' || value.version !== 14 ||
+    !/^[a-f0-9]{64}$/.test(value.key) || !Number.isFinite(value.duration) || value.duration <= 0) {
+    throw new Error('Choose a Boardlink challenge file.');
+  }
+  if (source && !recordingMatches(value, source)) throw new Error('Open the same original recording to view this challenge.');
+  return validateStep(value.step, source?.duration ?? value.duration);
+}
+
+const minimum = .5;
+const fractions = [.5, .25, .75];
+
+function startBracket(before, after) {
+  if (!Number.isFinite(before) || !Number.isFinite(after) || before < 0 || after - before <= minimum) {
+    throw new Error('Choose a before and after frame at least half a second apart.');
+  }
+  return {before, after, index: 0, history: []};
+}
+
+function probeTime(bracket) {
+  if (bracket.after - bracket.before <= minimum || bracket.index >= fractions.length) return null;
+  return bracket.before + (bracket.after - bracket.before) * fractions[bracket.index];
+}
+
+function moveBracket(bracket, action) {
+  const at = probeTime(bracket);
+  if (action === 'undo') {
+    const previous = bracket.history.at(-1);
+    return previous ? {...previous, history: bracket.history.slice(0, -1)} : bracket;
+  }
+  if (at === null) return bracket;
+  const {before, after, index, history} = bracket;
+  const prior = [...history, {before, after, index}];
+  if (action === 'blocked') return {...bracket, index: index + 1, history: prior};
+  if (action === 'later') return {before: at, after, index: 0, history: prior};
+  if (action === 'earlier') return {before, after: at, index: 0, history: prior};
+  throw new Error('Unrecognized frame choice.');
+}
+
+
+const el = id => document.getElementById(id);
+const video = el('player');
+const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
+const clock = seconds => {
+  const s = Math.round(seconds * 10) / 10;
+  return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
+};
+const clipEnd = duration => Math.max(0, duration - .05);
+const full = [0, 0, 1, 1];
+const message = (id, text) => { el(id).textContent = text; };
+const button = (label, action) => {
+  const node = document.createElement('button');
+  node.type = 'button';
+  node.textContent = label;
+  node.onclick = action;
+  return node;
+};
+
+let active = null, loadRequest = 0, pairRequest = 0, stripRequest = 0;
+let pair = {}, stripCenter = 0, recallStep, pendingChallenge;
+let drawStart = null, drawBox = null;
+let bracket, probeRequest = 0, recallRequest = 0;
+
+function mediaEvent(media, event, start, signal) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => finish(new Error('The browser could not decode this frame in time.')), 10000);
+    const ready = () => finish();
+    const failed = () => finish(new Error('This video could not be opened. Try an MP4 encoded with H.264.'));
+    const abort = () => finish(new DOMException('Cancelled', 'AbortError'));
+    function finish(error) {
+      clearTimeout(timer);
+      media.removeEventListener(event, ready);
+      media.removeEventListener('error', failed);
+      signal?.removeEventListener('abort', abort);
+      if (error) reject(error);
+      else resolve();
+    }
+    media.addEventListener(event, ready, {once: true});
+    media.addEventListener('error', failed, {once: true});
+    signal?.addEventListener('abort', abort, {once: true});
+    if (signal?.aborted) { abort(); return; }
+    try { start(); } catch (error) { finish(error); }
+  });
+}
+
+function makeReader() {
+  const media = document.createElement('video');
+  media.muted = true;
+  media.preload = 'auto';
+  return media;
+}
+
+function unload(media) {
+  media.removeAttribute('src');
+  media.load();
+}
+
+async function seek(media, at, signal) {
+  if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+  if (Math.abs(media.currentTime - at) < .001 && media.readyState >= 2 && !media.seeking) return;
+  await mediaEvent(media, 'seeked', () => { media.currentTime = at; }, signal);
+}
+
+function snap(media, limit, box = full) {
+  const [x0, y0, x1, y1] = box;
+  const sw = (x1 - x0) * media.videoWidth;
+  const sh = (y1 - y0) * media.videoHeight;
+  const scale = Math.min(1, limit / Math.max(sw, sh));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(sw * scale));
+  canvas.height = Math.max(1, Math.round(sh * scale));
+  canvas.getContext('2d', {willReadFrequently: limit === 240}).drawImage(media,
+    x0 * media.videoWidth, y0 * media.videoHeight, sw, sh, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+function queuedStill(source, at, size) {
+  const work = source.stills.then(async () => {
+    await seek(source.reader, at, source.life.signal);
+    return snap(source.reader, size);
+  });
+  source.stills = work.catch(() => {});
+  return work;
+}
+
+async function fingerprint(file) {
+  // Match ordinary session reopens without reading the entire recording into memory.
+  const span = 65536;
+  const blocks = [0, Math.max(0, Math.floor((file.size - span) / 2)), Math.max(0, file.size - span)];
+  const data = new Blob([String(file.size) + ':', ...blocks.map(offset => file.slice(offset, offset + span))]);
+  const digest = await crypto.subtle.digest('SHA-256', await data.arrayBuffer());
+  return [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, '0')).join('');
+}
+
+async function openRecording(file) {
+  if (!file) return;
+  if (active?.dirty && !confirm('Open a different recording and discard this session’s unsaved changes?')) return;
+  const request = ++loadRequest;
+  const url = URL.createObjectURL(file), reader = makeReader();
+  const life = new AbortController();
+  message('notice', 'Opening ' + file.name + '…');
+  try {
+    await mediaEvent(reader, 'loadeddata', () => { reader.src = url; }, life.signal);
+    const duration = reader.duration;
+    if (!Number.isFinite(duration) || duration <= 0 || !reader.videoWidth) throw new Error('Choose a playable video with a known duration.');
+    const key = await fingerprint(file);
+    if (request !== loadRequest) { unload(reader); URL.revokeObjectURL(url); return; }
+    if (active) {
+      active.life.abort();
+      active.scan?.abort();
+      unload(active.reader);
+      URL.revokeObjectURL(active.url);
+    }
+    video.pause();
+    active = {file, url, reader, duration, key, life, stills: Promise.resolve(), box: [...full], cues: [], steps: [], dirty: false};
+    video.src = url;
+    video.load();
+    el('workspace').hidden = false;
+    el('empty').hidden = true;
+    el('filmstrip').hidden = true;
+    stripRequest++;
+    closeArea();
+    syncArea();
+    setPair({});
+    el('captionQuery').value = '';
+    renderSaved();
+    renderCaptions();
+    message('sourceTitle', file.name.replace(/\.[^.]+$/, ''));
+    message('notice', 'Open any moment or scan for a change. Everything runs locally in this browser.');
+    message('sessionStatus', '');
+    message('scanStatus', '');
+    el('suggestions').replaceChildren();
+    el('scan').disabled = false;
+    el('cancel').hidden = true;
+    if (pendingChallenge) showChallenge();
+  } catch (error) {
+    unload(reader);
+    URL.revokeObjectURL(url);
+    if (request === loadRequest) message('notice', error.message);
+  }
+}
+
+el('videoFile').onchange = event => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  void openRecording(file);
+};
+el('sample').onclick = () => {
+  const bytes = Uint8Array.from(atob(SAMPLE_MP4), character => character.charCodeAt(0));
+  void openRecording(new File([bytes], 'Original board exercise.mp4', {type: 'video/mp4'}));
+};
+window.addEventListener('beforeunload', event => {
+  if (active?.dirty) { event.preventDefault(); event.returnValue = ''; }
+});
+
+function jump(at, focus = false) {
+  if (!active) return;
+  video.pause();
+  video.currentTime = clamp(at, 0, clipEnd(active.duration));
+  if (focus) { video.scrollIntoView({block: 'nearest'}); video.focus({preventScroll: true}); }
+}
+el('back').onclick = () => jump(video.currentTime - 5);
+el('forward').onclick = () => jump(video.currentTime + 5);
+
+function videoBounds() {
+  const rect = video.getBoundingClientRect();
+  const scale = Math.min(rect.width / video.videoWidth, rect.height / video.videoHeight);
+  const width = video.videoWidth * scale, height = video.videoHeight * scale;
+  return {left: (rect.width - width) / 2, top: (rect.height - height) / 2, width, height, rect};
+}
+
+function paintOutline() {
+  const area = el('outline');
+  const box = drawBox ?? active?.box;
+  const editing = el('region').getAttribute('aria-pressed') === 'true';
+  area.hidden = !editing || !box || (box.every((v, i) => v === full[i]) && !drawBox);
+  if (area.hidden || !video.videoWidth) return;
+  const {left, top, width, height} = videoBounds();
+  const [x0, y0, x1, y1] = box;
+  Object.assign(area.style, {left: left + width * x0 + 'px', top: top + height * y0 + 'px',
+    width: width * (x1 - x0) + 'px', height: height * (y1 - y0) + 'px'});
+}
+
+function syncArea() {
+  const [x0, y0, x1, y1] = active.box;
+  for (const [id, value] of [['left', x0], ['top', y0], ['right', 1 - x1], ['bottom', 1 - y1]]) {
+    el(id).value = Math.round(value * 100);
+  }
+  const cropped = active.box.some((value, i) => Math.abs(value - full[i]) > .0001);
+  message('region', cropped ? 'Edit scan area' : 'Select scan area');
+  paintOutline();
+}
+
+function closeArea() {
+  el('region').setAttribute('aria-pressed', 'false');
+  el('areaForm').hidden = true;
+  el('drawArea').hidden = true;
+  drawStart = drawBox = null;
+  paintOutline();
+}
+el('region').onclick = () => {
+  if (el('region').getAttribute('aria-pressed') === 'true') { closeArea(); return; }
+  video.pause();
+  el('region').setAttribute('aria-pressed', 'true');
+  el('areaForm').hidden = el('drawArea').hidden = false;
+  paintOutline();
+};
+el('resetArea').onclick = () => { active.box = [...full]; syncArea(); closeArea(); };
+el('areaForm').onsubmit = event => {
+  event.preventDefault();
+  const [a, b, c, d] = ['left', 'top', 'right', 'bottom'].map(id => Number(el(id).value) / 100);
+  if (a + c > .9 || b + d > .9) { message('scanStatus', 'Leave at least 10% of the frame on each axis.'); return; }
+  active.box = [a, b, 1 - c, 1 - d];
+  syncArea(); closeArea();
+};
+
+function pointerPoint(event) {
+  const {left, top, width, height, rect} = videoBounds();
+  return [clamp((event.clientX - rect.left - left) / width, 0, 1),
+    clamp((event.clientY - rect.top - top) / height, 0, 1)];
+}
+el('drawArea').onpointerdown = event => {
+  if (event.button !== 0 || !video.videoWidth) return;
+  el('drawArea').setPointerCapture(event.pointerId);
+  drawStart = pointerPoint(event);
+};
+el('drawArea').onpointermove = event => {
+  if (!drawStart) return;
+  const [a, b] = drawStart, [c, d] = pointerPoint(event);
+  drawBox = [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)];
+  paintOutline();
+};
+el('drawArea').onpointerup = () => {
+  if (drawBox && drawBox[2] - drawBox[0] >= .1 && drawBox[3] - drawBox[1] >= .1) {
+    active.box = drawBox;
+    syncArea(); closeArea();
+  } else {
+    drawStart = drawBox = null;
+    paintOutline();
+  }
+};
+el('drawArea').onpointercancel = () => { drawStart = drawBox = null; paintOutline(); };
+window.addEventListener('resize', paintOutline);
+window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) closeArea(); });
+
+el('scan').onclick = async () => {
+  const source = active;
+  if (!source || source.scan) return;
+  closeArea();
+  const length = Math.min(source.duration, Number(el('scanLength').value));
+  const start = clamp(video.currentTime - length / 2, 0, source.duration - length);
+  const stop = Math.min(start + length, clipEnd(source.duration));
+  const crop = [...source.box];
+  const ctrl = new AbortController();
+  const media = makeReader(), scanner = new EditScan();
+  source.scan = ctrl;
+  el('scan').disabled = true;
+  el('cancel').hidden = false;
+  el('suggestions').replaceChildren();
+  message('scanStatus', 'Scanning ' + clock(start) + '–' + clock(stop) + '…');
+  try {
+    await mediaEvent(media, 'loadeddata', () => { media.src = source.url; }, ctrl.signal);
+    const samples = Math.floor((stop - start) * 2) + 1;
+    for (let index = 0; index < samples; index++) {
+      const time = start + index / 2;
+      await seek(media, time, ctrl.signal);
+      const frame = snap(media, 240, crop);
+      const data = frame.getContext('2d').getImageData(0, 0, frame.width, frame.height).data;
+      scanner.push({...inkFrame(data, frame.width, frame.height), time});
+      if (index % 6 === 0 && active === source) message('scanStatus', 'Scanning ' + (index + 1) + ' of ' + samples + ' frames…');
+    }
+    if (active !== source || ctrl.signal.aborted) return;
+    const results = scanner.results();
+    const shown = results.length > 12
+      ? [...results].sort((a, b) => b.score - a.score).slice(0, 12).sort((a, b) => a.time - b.time) : results;
+    message('scanStatus', results.length
+      ? (shown.length < results.length ? 'Showing 12 of ' : '') + results.length +
+        (results.length === 1 ? ' possible change' : ' possible changes') + '. Compare the frames to confirm.'
+      : 'No stable edit found in ' + clock(start) + '–' + clock(stop) + '. Browse nearby frames to choose your own pair.');
+    if (!results.length) el('suggestions').append(button('Browse nearby frames', () => openStrip(video.currentTime)));
+    for (const result of shown) {
+      const [cx0, cy0, cx1, cy1] = crop, [x0, y0, x1, y1] = result.box;
+      const box = [cx0 + x0 * (cx1 - cx0), cy0 + y0 * (cy1 - cy0), cx0 + x1 * (cx1 - cx0), cy0 + y1 * (cy1 - cy0)];
+      el('suggestions').append(button(clock(result.time) + ' · Possible ' + result.kind, () => {
+        setPair({before: result.before, after: result.after, box, origin: 'scan'}, true);
+      }));
+    }
+  } catch (error) {
+    if (active === source) message('scanStatus', ctrl.signal.aborted
+      ? 'Scan stopped. Browse nearby frames to choose your own pair.' : error.message + ' You can still mark frames from playback.');
+  } finally {
+    unload(media);
+    source.scan = null;
+    if (active === source) {
+      el('scan').disabled = false;
+      el('cancel').hidden = true;
+    }
+  }
+};
+el('cancel').onclick = () => active?.scan?.abort();
+
+async function openStrip(center, moveFocus = true) {
+  const source = active;
+  if (!source) return;
+  const id = ++stripRequest;
+  video.pause();
+  stripCenter = clamp(center, 0, clipEnd(source.duration));
+  el('filmstrip').hidden = false;
+  if (moveFocus) {
+    el('filmstrip').scrollIntoView({block: 'nearest'});
+    el('browseTitle').focus({preventScroll: true});
+  }
+  el('frames').replaceChildren();
+  el('stripBefore').disabled = el('stripAfter').disabled = true;
+  const times = [...new Set([-6, -3, 0, 3, 6].map(dt => clamp(stripCenter + dt, 0, clipEnd(source.duration))))];
+  el('earlier').disabled = stripCenter <= 0;
+  el('later').disabled = stripCenter >= clipEnd(source.duration);
+  message('stripStatus', 'Loading frames around ' + clock(stripCenter) + '…');
+  function select(at, choice) {
+    jump(at);
+    for (const node of el('frames').children) node.setAttribute('aria-current', String(choice === node));
+    message('stripStatus', 'Previewing ' + clock(at) + '. Use the player controls or the mark buttons.');
+    el('stripBefore').disabled = el('stripAfter').disabled = false;
+  }
+  for (const at of times) {
+    try {
+      if (id !== stripRequest || source !== active) return;
+      const still = await queuedStill(source, at, 360);
+      if (id !== stripRequest || source !== active) return;
+      const pick = button('', () => select(at, pick));
+      const time = document.createElement('span');
+      time.textContent = clock(at);
+      pick.append(still, time);
+      el('frames').append(pick);
+    } catch (error) {
+      if (id === stripRequest && source === active) message('stripStatus', error.message);
+      return;
+    }
+  }
+  if (id === stripRequest) message('stripStatus', 'Frames around ' + clock(stripCenter));
+}
+el('nearby').onclick = () => openStrip(video.currentTime);
+el('earlier').onclick = () => openStrip(stripCenter - 9, false);
+el('later').onclick = () => openStrip(stripCenter + 9, false);
+el('hideFrames').onclick = () => {
+  stripRequest++;
+  el('filmstrip').hidden = true;
+  el('nearby').focus();
+};
+
+function setPair(next, focus = false) {
+  el('prompt').value = next.prompt ?? '';
+  el('notes').value = next.notes ?? '';
+  updatePair(next);
+  if (focus) {
+    el('comparison').scrollIntoView({block: 'nearest'});
+    el('compareTitle').focus({preventScroll: true});
+  }
+}
+
+function updatePair(next) {
+  pair = {...next};
+  const request = ++pairRequest;
+  const source = active;
+  const visible = Number.isFinite(pair.before) || Number.isFinite(pair.after);
+  const valid = Number.isFinite(pair.before) && Number.isFinite(pair.after) && pair.before < pair.after;
+  el('comparison').hidden = !visible;
+  el('saveStep').disabled = el('makeChallenge').disabled = !valid;
+  el('pinpoint').disabled = !valid || pair.after - pair.before <= .5;
+  message('saveStep', pair.id ? 'Update step' : 'Save step');
+  const label = pair.origin === 'scan' ? 'Scan suggestion. Review the outlined region against both full source frames.' : 'Frames selected by you.';
+  message('pairStatus', !visible ? '' : valid ? label : 'Mark two frames in chronological order.');
+  for (const side of ['before', 'after']) {
+    const canvas = el(side + 'Frame'), empty = el(side + 'Empty');
+    const jumpButton = el(side === 'before' ? 'jumpBefore' : 'jumpAfter');
+    const at = pair[side], box = pair.box;
+    jumpButton.disabled = !Number.isFinite(at);
+    jumpButton.textContent = Number.isFinite(at) ? 'Jump to ' + clock(at) : 'Jump';
+    jumpButton.onclick = () => jump(at, true);
+    canvas.hidden = true;
+    empty.hidden = false;
+    empty.textContent = Number.isFinite(at) ? 'Loading ' + clock(at) + '…' : 'Choose the ' + side + ' frame';
+    if (!Number.isFinite(at)) continue;
+    queuedStill(source, at, 880).then(still => {
+      if (request !== pairRequest || source !== active) return;
+      canvas.width = still.width; canvas.height = still.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(still, 0, 0);
+      if (box) {
+        const [a, b, c, d] = box, w = canvas.width, h = canvas.height;
+        ctx.lineWidth = Math.max(2, w / 200);
+        ctx.strokeStyle = '#10221b';
+        ctx.strokeRect(a * w - 2, b * h - 2, (c - a) * w + 4, (d - b) * h + 4);
+        ctx.strokeStyle = '#ffda72';
+        ctx.strokeRect(a * w, b * h, (c - a) * w, (d - b) * h);
+      }
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', (side === 'before' ? 'Before' : 'After') + ' source frame at ' + clock(at));
+      canvas.hidden = false;
+      empty.hidden = true;
+    }).catch(error => { if (request === pairRequest && active === source) empty.textContent = error.message; });
+  }
+}
+
+function mark(side, focus) {
+  video.pause();
+  setPair({...pair, [side]: clamp(video.currentTime, 0, clipEnd(active.duration)),
+    origin: 'manual', box: undefined, prompt: el('prompt').value, notes: el('notes').value}, focus);
+  if (!focus) message('stripStatus', (side === 'before' ? 'Before' : 'After') + ' marked at ' + clock(video.currentTime) + '.');
+}
+el('markBefore').onclick = () => mark('before', true);
+el('markAfter').onclick = () => mark('after', true);
+el('stripBefore').onclick = () => mark('before', false);
+el('stripAfter').onclick = () => mark('after', true);
+el('resetPair').onclick = () => { setPair({}); el('markBefore').focus(); };
+
+el('pinpoint').onclick = () => {
+  video.pause();
+  bracket = startBracket(pair.before, pair.after);
+  el('pinpointDialog').showModal();
+  void renderProbe();
+};
+el('pinpointDialog').addEventListener('close', () => { probeRequest++; });
+const probeChoices = ['probeLater', 'probeEarlier', 'probeBlocked'];
+async function renderProbe() {
+  const source = active, request = ++probeRequest, at = probeTime(bracket);
+  const frame = el('probeFrame');
+  const area = 'Between ' + clock(bracket.before) + ' and ' + clock(bracket.after) + '. ';
+  el('probeUndo').disabled = !bracket.history.length;
+  el('useBracket').disabled = bracket.before === pair.before && bracket.after === pair.after;
+  frame.hidden = true;
+  for (const id of probeChoices) el(id).disabled = true;
+  if (at === null) {
+    message('bracketStatus', area + (bracket.after - bracket.before <= .5
+      ? 'Narrowed to half a second or less.' : 'Candidate frames are obscured. Keep the current pair or undo.'));
+    return;
+  }
+  message('bracketStatus', area + 'Loading ' + clock(at) + '…');
+  try {
+    const still = await queuedStill(source, clamp(at, 0, clipEnd(source.duration)), 880);
+    if (request !== probeRequest || !el('pinpointDialog').open) return;
+    frame.width = still.width; frame.height = still.height;
+    frame.getContext('2d').drawImage(still, 0, 0);
+    frame.setAttribute('aria-label', 'Candidate source frame at ' + clock(at));
+    frame.hidden = false;
+    message('bracketStatus', area + 'Candidate at ' + clock(at) + '.');
+    for (const id of probeChoices) el(id).disabled = false;
+  } catch (error) {
+    if (request === probeRequest) message('bracketStatus', area + error.message);
+  }
+}
+for (const [id, choice] of [...probeChoices.map((id, i) => [id, ['later', 'earlier', 'blocked'][i]]), ['probeUndo', 'undo']]) {
+  el(id).onclick = () => {
+    bracket = moveBracket(bracket, choice);
+    void renderProbe();
+  };
+}
+el('useBracket').onclick = () => {
+  el('pinpointDialog').close();
+  setPair({...pair, before: bracket.before, after: bracket.after, origin: 'manual', box: undefined,
+    prompt: el('prompt').value, notes: el('notes').value}, true);
+};
+
+el('savePair').onsubmit = event => {
+  event.preventDefault();
+  if (!active || el('saveStep').disabled) return;
+  const step = {...pair, id: pair.id ?? crypto.randomUUID(), prompt: el('prompt').value.trim(), notes: el('notes').value.trim()};
+  const index = active.steps.findIndex(item => item.id === step.id);
+  if (index < 0) active.steps.push(step);
+  else active.steps[index] = step;
+  active.dirty = true;
+  renderSaved();
+  updatePair(step);
+  message('pairStatus', 'Step saved in this workspace. Use Save session to keep it after closing the tab.');
+};
+
+function renderSaved() {
+  const list = el('saved');
+  list.replaceChildren();
+  message('numSaved', active.steps.length ? '(' + active.steps.length + ')' : '');
+  el('export').disabled = !active.steps.length;
+  for (const step of [...active.steps].sort((a, b) => a.before - b.before)) {
+    const row = document.createElement('div');
+    row.className = 'saved-row';
+    row.append(button(step.prompt || clock(step.before) + ' → ' + clock(step.after), () => openRecall(step)),
+      button('Edit', () => setPair(step, true)));
+    list.append(row);
+  }
+}
+
+function openRecall(step) {
+  recallStep = step;
+  recallRequest++;
+  message('recallPrompt', step.prompt || 'What changed between these frames?');
+  message('recallAnswer', step.notes || 'Use the source frames to check your prediction.');
+  message('recallContext', 'Predict what changes, then compare your answer with the source.');
+  el('prediction').value = '';
+  for (const id of ['recallAnswer', 'openRecallPair', 'recallBefore', 'recallAfter', 'recallAfterFigure']) el(id).hidden = true;
+  el('reveal').hidden = false;
+  el('recall').showModal();
+  void paintRecall('Before', step.before);
+}
+async function paintRecall(side, at) {
+  const source = active, request = recallRequest, canvas = el('recall' + side);
+  try {
+    const still = await queuedStill(source, clamp(at, 0, clipEnd(source.duration)), 420);
+    if (request !== recallRequest || !el('recall').open || active !== source) return;
+    canvas.width = still.width; canvas.height = still.height;
+    canvas.getContext('2d').drawImage(still, 0, 0);
+    canvas.setAttribute('aria-label', side + ' source frame at ' + clock(at));
+    canvas.hidden = false;
+  } catch (error) {
+    if (request === recallRequest && el('recall').open) message('recallContext', error.message);
+  }
+}
+el('recall').addEventListener('close', () => { recallRequest++; el('prediction').value = ''; });
+el('reveal').onclick = () => {
+  el('recallAnswer').hidden = el('openRecallPair').hidden = el('recallAfterFigure').hidden = false;
+  el('reveal').hidden = true;
+  el('openRecallPair').focus();
+  void paintRecall('After', recallStep.after);
+};
+el('openRecallPair').onclick = () => {
+  el('recall').close();
+  setPair(recallStep, true);
+};
+
+function downloadJson(value, name) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], {type: 'application/json'}));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+el('export').onclick = () => {
+  const {key, duration, file, steps} = active;
+  downloadJson({version: 14, key, duration, steps}, file.name.replace(/\.[^.]+$/, '') + '.boardlink.json');
+  active.dirty = false;
+  message('sessionStatus', 'Session file prepared. Reopen it with this video to continue.');
+};
+
+el('makeChallenge').onclick = () => {
+  message('challengePreview', el('prompt').value.trim() || 'What changed between these two frames?');
+  el('includeAnswer').checked = false;
+  el('includeAnswer').disabled = !el('notes').value.trim();
+  el('challengeDialog').showModal();
+};
+el('downloadChallenge').onclick = () => {
+  const draft = {...pair, prompt: el('prompt').value.trim(), notes: el('notes').value.trim()};
+  const card = makeChallenge(active, draft, el('includeAnswer').checked, crypto.randomUUID());
+  downloadJson(card, 'Boardlink challenge.json');
+  el('challengeDialog').close();
+  message('pairStatus', 'Challenge file prepared.');
+};
+function showChallenge() {
+  if (!active || pendingChallenge.key !== active.key) {
+    message('notice', 'Challenge loaded. Open your copy of the same original recording to review it.');
+    return;
+  }
+  try {
+    const step = readChallenge(pendingChallenge, active);
+    pendingChallenge = null;
+    message('notice', 'Challenge opened against your local recording.');
+    openRecall(step);
+  } catch (error) {
+    pendingChallenge = null;
+    message('notice', error.message);
+  }
+}
+el('challengeFile').onchange = async event => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 16000) throw new Error('This challenge file is too large.');
+    const value = JSON.parse(await file.text());
+    readChallenge(value);
+    pendingChallenge = value;
+    showChallenge();
+  } catch (error) {
+    message('notice', error instanceof SyntaxError ? 'Choose a Boardlink challenge JSON file.' : error.message);
+  }
+};
+
+el('restore').onchange = async event => {
+  const [file] = event.target.files, source = active;
+  event.target.value = '';
+  if (!file || !source) return;
+  try {
+    if (file.size > 5000000) throw new Error('This session file is too large.');
+    const steps = validatedSteps(JSON.parse(await file.text()), source);
+    if (source !== active) return;
+    if (source.dirty && !confirm('Replace unsaved workspace steps with this session?')) return;
+    source.steps = steps;
+    source.dirty = false;
+    setPair({});
+    renderSaved();
+    message('sessionStatus', 'Reopened ' + steps.length + (steps.length === 1 ? ' saved step.' : ' saved steps.'));
+  } catch (error) {
+    if (source === active) message('sessionStatus', error instanceof SyntaxError ? 'Choose a Boardlink session JSON file.' : error.message);
+  }
+};
+
+const seconds = text => text.replace(',', '.').split(':').reduce((sum, value) => sum * 60 + Number(value), 0);
+function captionsFrom(text, duration) {
+  return text.replace(/\r/g, '').split(/\n\s*\n/).flatMap(block => {
+    const match = block.match(/(?:^|\n)\s*((?:\d+:)?\d{2}:\d{2}[.,]\d+)\s+-->\s+((?:\d+:)?\d{2}:\d{2}[.,]\d+)[^\n]*\n([\s\S]+)/);
+    if (!match) return [];
+    const a = seconds(match[1]), b = seconds(match[2]);
+    const line = match[3].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    return a < duration && b > a && line ? [{a, b, line}] : [];
+  }).sort((a, b) => a.a - b.a);
+}
+
+function renderCaptions() {
+  const list = el('captionResults');
+  list.replaceChildren();
+  const query = el('captionQuery').value.trim().toLowerCase();
+  const matches = active.cues.filter(cue => cue.line.toLowerCase().includes(query));
+  for (const cue of matches.slice(0, 40)) {
+    const li = document.createElement('li');
+    li.append(button(clock(cue.a) + ' · ' + cue.line, () => jump(cue.a)));
+    list.append(li);
+  }
+  if (query && !matches.length) message('captionResults', 'No matching caption.');
+  if (matches.length > 40) {
+    const li = document.createElement('li');
+    li.textContent = 'Showing the first 40 matches. Search to narrow the list.';
+    list.append(li);
+  }
+  updateCaption();
+}
+function updateCaption() {
+  const t = video.currentTime;
+  const cue = active?.cues.find(c => c.a <= t && c.b > t);
+  message('liveCaption', cue?.line ?? '');
+}
+el('captionQuery').oninput = renderCaptions;
+video.addEventListener('timeupdate', updateCaption);
+el('captions').onchange = async event => {
+  const [file] = event.target.files, source = active;
+  event.target.value = '';
+  if (!file || !source) return;
+  try {
+    if (file.size > 5000000) throw new Error('Caption file is too large.');
+    const cues = captionsFrom(await file.text(), source.duration);
+    if (source !== active) return;
+    if (!cues.length) throw new Error('No valid captions fall inside the recording.');
+    source.cues = cues;
+    el('captionQuery').value = '';
+    renderCaptions();
+  } catch (error) {
+    if (source === active) message('captionResults', error.message);
+  }
+};
+
+function mathView(isMath) {
+  el('study').hidden = isMath;
+  el('math').hidden = !isMath;
+  el('showMath').setAttribute('aria-pressed', String(isMath));
+  el('showStudy').setAttribute('aria-pressed', String(!isMath));
+  if (isMath) video.pause();
+}
+el('showStudy').onclick = () => mathView(false);
+el('showMath').onclick = () => mathView(true);
+el('mathMode').onchange = () => {
+  const mode = el('mathMode').value;
+  const names = mode === 'convex' ? ['Hessian matrix, rows separated by semicolons', ''] :
+    mode === 'derivative' ? ['Original function', 'Proposed derivative'] : ['Original relation', 'Proposed relation'];
+  for (const [index, side] of ['left', 'right'].entries()) el(side + 'MathLabel').querySelector('span').textContent = names[index];
+  el('rightMathLabel').hidden = mode === 'convex';
+  el('mathA').placeholder = mode === 'convex' ? '2, 1; 1, 2' : mode === 'derivative' ? '1/(x-2)' : '(x^2-1)/(x-1) = 2';
+  el('mathB').placeholder = mode === 'derivative' ? '-1/(x-2)^2' : 'x+1 = 2';
+  message('mathHelp', mode === 'convex' ? 'Enter a symmetric matrix up to 4 × 4. Entries may be exact fractions or finite decimals.' :
+    'Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, <, <=, >, >=.');
+  message('mathResult', '');
+};
+el('mathForm').onsubmit = event => {
+  event.preventDefault();
+  try {
+    message('mathResult', checkMath(el('mathMode').value, el('mathA').value, el('mathB').value));
+  } catch (error) {
+    message('mathResult', error.message);
+  }
+};
+
+})();</script>
+</body>
+</html>

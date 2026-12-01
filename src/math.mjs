@@ -1,0 +1,299 @@
+// Exact univariate real rational arithmetic. Coefficients are normalized BigInt fractions.
+function gcd(a, b) {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+function fraction(n, d = 1n) {
+  if (!d) throw new Error('Division by zero.');
+  const g = gcd(n, d) * (d < 0n ? -1n : 1n);
+  const result = [n / g, d / g];
+  if (result.some(x => x.toString().length > 1000)) throw new Error('These exact coefficients exceed the checker’s budget.');
+  return result;
+}
+const zero = [0n, 1n], one = [1n, 1n], two = [2n, 1n];
+const sign = a => a[0] < 0n ? -1 : a[0] > 0n ? 1 : 0;
+const add = (a, b) => fraction(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+const neg = a => [-a[0], a[1]];
+const sub = (a, b) => add(a, neg(b));
+const mul = (a, b) => fraction(a[0] * b[0], a[1] * b[1]);
+const div = (a, b) => fraction(a[0] * b[1], a[1] * b[0]);
+const decimal = token => {
+  const [whole, digits = ''] = token.split('.');
+  if (token.replace('.', '').length > 14) throw new Error('Use numbers with up to 14 digits.');
+  return fraction(BigInt((whole || '0') + digits), 10n ** BigInt(digits.length));
+};
+const trim = p => {
+  while (p.length > 1 && !sign(p.at(-1))) p.pop();
+  return p;
+};
+const isZero = p => p.length === 1 && !sign(p[0]);
+const constant = p => p.length === 1;
+const polyAdd = (a, b) => trim(Array.from({length: Math.max(a.length, b.length)}, (_, i) => add(a[i] ?? zero, b[i] ?? zero)));
+const polySub = (a, b) => polyAdd(a, b.map(neg));
+function polyMul(a, b) {
+  if (isZero(a) || isZero(b)) return [zero];
+  if (a.length + b.length - 2 > 48) throw new Error('This polynomial exceeds the checker’s degree budget.');
+  const out = Array(a.length + b.length - 1).fill(zero);
+  for (const [i, x] of a.entries()) {
+    for (const [j, y] of b.entries()) {
+      if (sign(x) && sign(y)) out[i + j] = add(out[i + j], mul(x, y));
+    }
+  }
+  return trim(out);
+}
+function polyDiv(a, b) {
+  if (isZero(b)) throw new Error('Division by a zero polynomial.');
+  const out = Array(Math.max(1, a.length - b.length + 1)).fill(zero), remainder = [...a];
+  while (remainder.length >= b.length && !isZero(remainder)) {
+    const degree = remainder.length - b.length;
+    const lead = div(remainder.at(-1), b.at(-1));
+    out[degree] = lead;
+    for (let i = 0; i < b.length; i++) remainder[degree + i] = sub(remainder[degree + i], mul(b[i], lead));
+    trim(remainder);
+  }
+  return [trim(out), remainder];
+}
+const derivative = p => p.length < 2 ? [zero] : p.slice(1).map((v, i) => mul(v, fraction(BigInt(i + 1))));
+const evalAt = (p, x) => p.reduceRight((acc, c) => add(mul(acc, x), c), zero);
+function monic(p) {
+  return isZero(p) ? p : p.map(x => div(x, p.at(-1)));
+}
+function polyGcd(a, b) {
+  while (!isZero(b)) [a, b] = [b, monic(polyDiv(a, b)[1])];
+  return monic(a);
+}
+function squareFree(p) {
+  return constant(p) ? [one] : monic(polyDiv(p, polyGcd(p, derivative(p)))[0]);
+}
+
+function rational(num, den = [one], holes = []) {
+  if (isZero(den)) throw new Error('Division by an expression that is always zero.');
+  if (num.length > 17 || den.length > 17) throw new Error('Expressions support polynomial degree up to 16.');
+  // Preserve restrictions even where reducing the numerator and denominator cancels a factor.
+  if (!constant(den)) holes.push(den);
+  if (constant(den)) return {num: num.map(n => div(n, den[0])), den: [one], holes};
+  const common = polyGcd(num, den);
+  return {num: polyDiv(num, common)[0], den: polyDiv(den, common)[0], holes};
+}
+function combine(a, b, op) {
+  const holes = [...new Set([...a.holes, ...b.holes])];
+  if (op === '*') return rational(polyMul(a.num, b.num), polyMul(a.den, b.den), holes);
+  if (op === '/') return rational(polyMul(a.num, b.den), polyMul(a.den, b.num), holes);
+  const left = polyMul(a.num, b.den), right = polyMul(b.num, a.den);
+  return rational(op === '+' ? polyAdd(left, right) : polySub(left, right), polyMul(a.den, b.den), holes);
+}
+
+function parse(text, variables = true) {
+  if (text.length > 200) throw new Error('Use at most 200 characters per expression.');
+  const source = text.replaceAll('−', '-').replaceAll('×', '*').trim();
+  const lexer = /\s*(\d+(?:\.\d*)?|\.\d+|[x()+\-*/^])/gy;
+  const tokens = [];
+  let offset = 0;
+  while (offset < source.length) {
+    const match = lexer.exec(source);
+    if (!match) throw new Error('Unsupported notation near ' + source.slice(offset, offset + 10) + '.');
+    tokens.push(match[1]); offset = lexer.lastIndex;
+  }
+  let position = 0;
+  function group() {
+    const token = tokens[position++];
+    if (token === '(') {
+      const value = sum();
+      if (tokens[position++] !== ')') throw new Error('Missing closing parenthesis.');
+      return value;
+    }
+    if (token === 'x' && variables) return rational([zero, one]);
+    if (token && /^[\d.]/.test(token)) return rational([decimal(token)]);
+    throw new Error(variables ? 'Expected a number, x, or parentheses.' : 'Matrix entries must be exact numbers.');
+  }
+  function power() {
+    const base = group();
+    if (tokens[position] !== '^') return base;
+    position++;
+    const token = tokens[position++];
+    if (!token || !/^\d+$/.test(token) || Number(token) > 8) throw new Error('Use an integer exponent from 0 to 8.');
+    const exponent = Number(token);
+    let num = [one], den = [one];
+    for (let i = 0; i < exponent; i++) {
+      num = polyMul(num, base.num);
+      den = polyMul(den, base.den);
+    }
+    return rational(num, den, [...base.holes]);
+  }
+  function signed() {
+    const token = tokens[position];
+    if (token !== '+' && token !== '-') return power();
+    position++;
+    const value = signed();
+    return token === '+' ? value : {...value, num: value.num.map(neg)};
+  }
+  function product() {
+    let value = signed();
+    while (tokens[position] === '*' || tokens[position] === '/') {
+      const op = tokens[position++];
+      value = combine(value, signed(), op);
+    }
+    return value;
+  }
+  function sum() {
+    let value = product();
+    while (tokens[position] === '+' || tokens[position] === '-') {
+      const op = tokens[position++];
+      value = combine(value, product(), op);
+    }
+    return value;
+  }
+  const result = sum();
+  if (position !== tokens.length) throw new Error('Check parentheses and write multiplication explicitly, such as 2*x.');
+  return result;
+}
+
+function sturm(p) {
+  if (constant(p)) return [p];
+  const chain = [p, derivative(p)];
+  while (true) {
+    const next = polyDiv(chain.at(-2), chain.at(-1))[1].map(neg);
+    if (isZero(next)) return chain;
+    const lead = next.at(-1);
+    const magnitude = sign(lead) < 0 ? neg(lead) : lead;
+    chain.push(next.map(value => div(value, magnitude)));
+  }
+}
+function variations(chain, at) {
+  let previous = 0, flips = 0;
+  for (const p of chain) {
+    const next = sign(evalAt(p, at));
+    if (!next) continue;
+    if (previous && previous !== next) flips++;
+    previous = next;
+  }
+  return flips;
+}
+const rootsBetween = (chain, lo, hi) => variations(chain, lo) - variations(chain, hi);
+const midpoint = (lo, hi) => div(add(lo, hi), two);
+
+function isolate(p) {
+  if (constant(p)) return {lo: [-1n, 1n], hi: one, roots: []};
+  let bound = 2n;
+  for (const c of p.slice(0, -1)) {
+    const a = div(c, p.at(-1));
+    const upper = (a[0] < 0n ? -a[0] : a[0]) / a[1] + 2n;
+    if (upper > bound) bound = upper;
+  }
+  const lo = [-bound, 1n], hi = [bound, 1n], chain = sturm(p), roots = [];
+  const work = [[lo, hi, rootsBetween(chain, lo, hi)]];
+  let iterations = 0;
+  while (work.length) {
+    if (++iterations > 1500) throw new Error('The roots are too close for the checker’s exact isolation budget.');
+    const [a, b, count] = work.pop();
+    if (!count) continue;
+    if (count === 1) { roots.push([a, b]); continue; }
+    let mid = midpoint(a, b);
+    while (!sign(evalAt(p, mid))) mid = midpoint(a, mid);
+    const lower = rootsBetween(chain, a, mid);
+    work.push([mid, b, count - lower], [a, mid, lower]);
+  }
+  return {lo, hi, roots};
+}
+
+function cells(polynomials) {
+  const nonconstant = [...new Set(polynomials.filter(p => !constant(p)))];
+  const square = new Map(nonconstant.map(p => [p, squareFree(p)]));
+  let union = [one];
+  for (const q of square.values()) {
+    union = polyMul(union, polyDiv(q, polyGcd(union, q))[0]);
+    if (union.length > 27) throw new Error('At most 26 combined roots can be checked at once.');
+  }
+  const chains = new Map([...square.entries()].map(([p, q]) => [p, sturm(q)]));
+  const {lo, roots} = isolate(union);
+  const cellAt = at => ({at, signOf: p => sign(evalAt(p, at))});
+  const output = [cellAt(lo)];
+  for (const [a, b] of roots) {
+    let at;
+    // Name simple exact counterexamples when they occur in the isolating interval.
+    for (let i = 0; i <= 16 && !at; i++) {
+      for (const n of new Set([i, -i])) {
+        const q = [BigInt(n), 1n];
+        if (sign(sub(q, a)) > 0 && sign(sub(q, b)) < 0 && !sign(evalAt(union, q))) { at = q; break; }
+      }
+    }
+    output.push({at, bounds: [a, b], signOf: p => constant(p) ? sign(p[0]) :
+      rootsBetween(chains.get(p), a, b) ? 0 : sign(evalAt(p, a))});
+    output.push(cellAt(b));
+  }
+  return output;
+}
+const valueLabel = q => q[1] === 1n ? String(q[0]) : q[0] + '/' + q[1];
+function witness(cell) {
+  if (cell.at) return 'x = ' + valueLabel(cell.at);
+  return 'an isolated real root in (' + cell.bounds.map(valueLabel).join(', ') + ')';
+}
+const defined = (expression, cell) => expression.holes.every(p => cell.signOf(p));
+
+function relation(text) {
+  const match = text.replaceAll('≤', '<=').replaceAll('≥', '>=').replaceAll('≠', '!=')
+    .match(/^([^<>=!]+)(<=|>=|!=|=|<|>)([^<>=!]+)$/);
+  if (!match) throw new Error('Each relation needs two expressions and one comparison sign.');
+  return {...combine(parse(match[1]), parse(match[3]), '-'), op: match[2]};
+}
+const predicates = {'=': s => s === 0, '!=': s => s !== 0, '<': s => s < 0,
+  '<=': s => s <= 0, '>': s => s > 0, '>=': s => s >= 0};
+function satisfies(r, cell) {
+  return Boolean(defined(r, cell) && predicates[r.op](cell.signOf(r.num) * cell.signOf(r.den)));
+}
+function relationCheck(left, right) {
+  const a = relation(left), b = relation(right);
+  const tests = cells([a.num, a.den, b.num, b.den, ...a.holes, ...b.holes]);
+  const mismatch = tests.find(cell => satisfies(a, cell) !== satisfies(b, cell));
+  if (!mismatch) return 'Equivalent. Both relations have the same real solution set.';
+  return 'Different solution sets. At ' + witness(mismatch) +
+    (satisfies(a, mismatch) ? ', only the original relation is satisfied.' : ', only the proposed relation is satisfied.');
+}
+function derivativeCheck(left, right) {
+  const original = parse(left), proposed = parse(right);
+  const {num, den} = original;
+  const numerator = polySub(polyMul(derivative(num), den), polyMul(num, derivative(den)));
+  const denominator = polyMul(den, den);
+  const difference = polySub(polyMul(numerator, proposed.den), polyMul(proposed.num, denominator));
+  const tests = cells([difference, ...original.holes, ...proposed.holes]);
+  const mismatch = tests.find(cell => defined(original, cell) && defined(proposed, cell) && cell.signOf(difference));
+  if (mismatch) return 'Incorrect derivative. The expressions differ at ' + witness(mismatch) + '.';
+  const domain = tests.find(cell => defined(original, cell) !== defined(proposed, cell));
+  if (domain) return 'The derivative agrees wherever both are defined. Their domains differ at ' + witness(domain) + '.';
+  return 'Correct derivative. The formula and real domain agree.';
+}
+
+function determinant(matrix) {
+  if (matrix.length === 1) return matrix[0][0];
+  return matrix[0].reduce((total, c, j) => {
+    const minor = matrix.slice(1).map(row => row.filter((_, k) => j !== k));
+    const term = mul(c, determinant(minor));
+    return j % 2 ? sub(total, term) : add(total, term);
+  }, zero);
+}
+function convexCheck(text) {
+  const rows = text.trim().split(/;|\n/).map(row => row.trim().split(','));
+  const n = rows.length;
+  if (n > 4 || rows.some(row => row.length !== n)) throw new Error('Enter a square matrix from 1 × 1 to 4 × 4.');
+  const matrix = rows.map(row => row.map(text => parse(text, false).num[0]));
+  if (matrix.some((row, i) => row.some((v, j) => sign(sub(v, matrix[j][i]))))) throw new Error('A Hessian block must be symmetric.');
+  let singular = false;
+  for (let set = 1; set < 2 ** n; set++) {
+    const keep = Array.from({length: n}, (_, i) => i).filter(i => set & (1 << i));
+    const det = determinant(keep.map(i => keep.map(j => matrix[i][j])));
+    if (sign(det) < 0) return 'Not positive semidefinite. The principal minor on indices ' +
+      keep.map(i => i + 1).join(', ') + ' is ' + valueLabel(det) + '.';
+    if (sign(det) === 0) singular = true;
+  }
+  return singular ? 'Positive semidefinite and singular. This constant Hessian block is convex.' :
+    'Positive definite. This constant Hessian block is strictly convex.';
+}
+
+export function checkMath(mode, left, right) {
+  if (mode === 'relation') return relationCheck(left, right);
+  if (mode === 'derivative') return derivativeCheck(left, right);
+  if (mode === 'convex') return convexCheck(left);
+  throw new Error('Unknown math check.');
+}
