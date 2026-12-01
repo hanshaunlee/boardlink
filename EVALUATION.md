@@ -1,37 +1,36 @@
-# What we verified
+# v15 evidence audit
 
-## Release baselines
+## What changed
 
-The handoff records that v13 abstained on both verified handwritten edits in Stanford EE364A Lecture 7 and produced no suggestions on two negative controls. The old release and original poster remain available separately. The original v12 clip, annotations, and exact detector source could not be recovered from this workspace, so the old behavior could not be rerun and that lecture could not be compared directly with v14.
+The broad v14 detector searches for any persistent change. v15 also accepts a **visually selected result** and rewinds through original frames looking for a previous appearance. This is a different interaction, so the comparison below gives the old detector the exact same crop. We also ran v14 on full frames. The added user input is part of the feature, and there is no claim about improved unguided detection.
 
-The reproducible gate ablation uses the same v14 spatial and temporal logic with an absolute chroma cutoff. Pixels with a maximum minus minimum RGB channel above 32 are suppressed. This isolates one hypothesized failure mechanism. The exact v13 cutoff and remaining behavior are unknown here.
+The prototype extracts local contrast at 2 Hz, estimates a translation and isotropic scale from context around the target, then tests surrounding background consistency separately from stroke support. It can return four frame states. It requires two corroborating observations on each side of an interval, stops at an unaligned view, and declines gaps wider than six seconds. Frame spacing is 0.5 seconds. All timestamps are candidate source anchors, and an “earlier appearance” classification can be wrong.
 
-## Detector tests
+## Real footage
 
-Each 2 Hz scan compares two groups of three stable frames. Two intermediate frames allow a short transition. Per-frame masks score local luminance contrast at the chosen ink polarity. Stability, spatial support, footprint, and gross-change checks reject many transient or wholesale changes. The final detector was frozen before running the real lecture check.
+The tests reuse MIT OpenCourseWare excerpts available on disk from the prior project. The positive target prompts consist of a reference frame, a selected region and a lookback window defined from source frames before running the corresponding freeze. Controls are selected visible regions where no qualifying change should be returned. A positive counts only if both emitted frames show the target's earlier state and the completed selected state. Developer review of the original frames confirmed or rejected each proposal. Cases are correlated by source and evaluator.
 
-| Data and test | Neutral gate | v14 contrast |
-| --- | ---: | ---: |
-| Original synthetic exercise in encoded MP4 | 0/2 edits bracketed | 2/2 edits bracketed |
-| Generated pointing, occlusion, cut, still | 0/4 controls flagged | 0/4 controls flagged |
-| Selected MIT lecture edits, full frame | 0/2 found | 0/2 found |
-| Selected MIT negative windows, full frame | 0/3 flagged | 0/3 flagged |
-| Same MIT selected windows, preselected board crop | 0/2 edits found, 0/3 controls flagged | 0/2 edits found, 0/3 controls flagged |
+| Evaluation stage | Complete selected edits | Negative controls flagged | Detail |
+| --- | ---: | ---: | --- |
+| Development clip, two chalk zeros | 1/1 | — | Trace returns 120.0–121.5 s. The broad v14 detector missed the marked edit. |
+| First frozen trace, different instructors | 0/4 | 0/3 | Nearly all frames were rejected in some cases after modest zoom, motion, or a shot change. Fixed-coordinate trace scored 1/4 in this pass. |
+| Refined trace on those same examples, after inspecting first-freeze failures | 2/4 | 1/3 | “P” and “dt” recovered. The arrow proposal shows only a partial edit. Theta was missed. A wrong shift made the unchanged numerator look new. |
+| Refined trace, fresh excerpts, same instructor as development | 1/2 | 0/1 | 2.0–4.0 s shows the addition of the complete second matrix row. The “E” label had no result. |
+| Frozen v14 broad detector on the fresh excerpts | 0/2 | 0/1 | Both full-frame and same-region passes missed the two marked edits. |
+| Refined trace with fixed coordinates on the fresh excerpts | 1/2 | 0/1 | The valid second-row example had negligible camera motion. This audit does not isolate a registration benefit on fresh footage. |
 
-The MIT check uses a distinct recording acquired from the earlier Boardlink v3 demo. The windows, target boxes, and coarse crop are in the test labels. A hit requires a proposal centered in the labeled interval and overlapping the target rectangle. On the full recording, v14 also proposed a change at 128.75 s outside the labeled windows. Post-hoc inspection showed lecturer motion and pointing in the proposed region, with no visible new handwriting. The ablation made zero full-frame proposals. The crop made zero proposals with either gate. Proposal JSON is included without the recording or frames.
+Labels live in `trace-evaluation.json` and `trace-validation.json`. Results include on/off registration rows and v14 crop controls. Registration improved recall on the revisited denominator case but also caused the wrong-shift false positive above. The ten generated cases with a translated/scaled background and an obscured transition bracketed all edits with and without registration. No comparative benefit was demonstrated in the generated cases.
 
-This check shows that the color problem can occur and that removing the gate is insufficient for the selected real lecture. The result says nothing about the color mechanism on the unavailable Stanford recording. It is a small real-footage stress test with a known earlier project recording, not an independent user validation or estimate of population-level accuracy.
+### Cases to inspect
 
-The external test footage is from MIT OpenCourseWare, Gilbert Strang, 18.06 Linear Algebra, [Lecture 2: Elimination with matrices](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-2-elimination-with-matrices/). The release includes only the original generated exercise.
+- **Valid plus held out:** The first display of the second row in the elementary matrix at 2.0–4.0 s, with the new row visible at the later anchor.
+- **Partial:** The Derivatives sample compares 9.5–10.5 s. Its output stops during the downward arrow. The “1” in the selected final result appears later.
+- **False suggestion:** In the differential equations sample, the numerator was already present. At 4.0 s, a shift put the highlighted comparison to the left of the real numerator. Geometry confidence needs reliable local landmarks and an explicit disagreement check.
 
-## Recovering from a real miss
+Sources are [MIT 18.06 Lecture 2, Elimination with matrices](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-2-elimination-with-matrices/), [MIT 18.01 Lecture 3, Derivatives](https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-3-derivatives/) and [MIT 18.03 Lecture 3, Solving first-order linear ODEs](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-3-solving-first-order-linear-odes/). The ZIP contains the original generated exercise only. The earlier Stanford lecture was unavailable for reproduction.
 
-The developer reviewed source frames from the MIT excerpt for the appearance of two chalk zeros. Starting with a known bracket at 117.5–123.5 s, the six judgments recorded in the bracket test narrowed it to 120.40625–121.25 s. Two obscured candidates were skipped. The narrowed interval is about 0.84 s. This tests the procedure given a known starting window. It does not measure student search time, their chance of finding the right edit, or impact on learning.
+## Product checks
 
-## Product checks and boundaries
+The 43 unit tests cover the original workflow and exact checker, trace state boundaries, translated and occluded fixtures, and no-edit controls. The executable script in the actual distribution HTML also passed the deterministic media harness with FFmpeg-decoded MP4 frames. It tested general scan, target trace, manual fallback, writing and reopening a challenge, bounded replay, and the math checker. Native desktop Chrome integration and mobile behavior could not be confirmed by the build runtime. No student study or deployment was performed.
 
-The compiled player's script passed the MP4-backed integration harness. The product workflow is the same for the embedded exercise and a selected file. The browser security policy did not allow opening the local entry point in the available browser surface, and a standalone headless Chrome test could not start. The integration harness supplied FFmpeg frames instead of live browser decoding, and it cannot validate browser permission dialogs, responsiveness, or assistive technology.
-
-The challenge serialization tests check that the question and anchors travel without source video, captions, filename, or the explanation by default. A mismatched fingerprint prevents opening the anchors. A fingerprint verifies likely byte identity, not copyright, permission, or the author's interpretation. The question, times, and an optional explanation can still disclose information. The tool never transmits them. The author controls any later sharing.
-
-No participant outcomes, adoption, or external delivery were evaluated.
+A challenge includes a sampled source fingerprint and timestamps the recipient can check against their own recording. The app includes only prompts and explicitly selected explanation text. It cannot validate authorship, permission, semantic truth or cancellation once a file is shared. Viewers can compare the original frames after every suggested step.

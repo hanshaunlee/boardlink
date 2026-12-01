@@ -1,0 +1,124 @@
+{
+  "at": 27,
+  "box": [
+    0.579,
+    0.296,
+    0.646,
+    0.367
+  ],
+  "reference": {
+    "strokes": 116,
+    "background": 66,
+    "anchors": 2975
+  },
+  "registered": null,
+  "unregistered": null,
+  "rows": [
+    {
+      "state": "unaligned",
+      "time": 20,
+      "fit": 0.5954198473282443
+    },
+    {
+      "state": "unaligned",
+      "time": 20.5,
+      "fit": 0.5954198473282443
+    },
+    {
+      "state": "unaligned",
+      "time": 21,
+      "fit": 0.6335877862595419
+    },
+    {
+      "state": "occluded",
+      "time": 21.5,
+      "visibility": 0.45454545454545453,
+      "dx": 19,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 22,
+      "visibility": 0.5151515151515151,
+      "dx": 14,
+      "dy": 0,
+      "scale": 0.96
+    },
+    {
+      "state": "occluded",
+      "time": 22.5,
+      "visibility": 0.3181818181818182,
+      "dx": 11,
+      "dy": 1,
+      "scale": 0.96
+    },
+    {
+      "state": "unaligned",
+      "time": 23,
+      "fit": 0.6564885496183206
+    },
+    {
+      "state": "unaligned",
+      "time": 23.5,
+      "fit": 0.648854961832061
+    },
+    {
+      "state": "occluded",
+      "time": 24,
+      "visibility": 0.5454545454545454,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 24.5,
+      "visibility": 0.4090909090909091,
+      "dx": -4,
+      "dy": 1,
+      "scale": 0.87
+    },
+    {
+      "state": "occluded",
+      "time": 25,
+      "visibility": 0.5,
+      "dx": -11,
+      "dy": 1,
+      "scale": 0.87
+    },
+    {
+      "state": "occluded",
+      "time": 25.5,
+      "visibility": 0.3787878787878788,
+      "dx": -7,
+      "dy": 1,
+      "scale": 0.87
+    },
+    {
+      "state": "occluded",
+      "time": 26,
+      "visibility": 0.3484848484848485,
+      "dx": -1,
+      "dy": 1,
+      "scale": 0.96
+    },
+    {
+      "state": "occluded",
+      "time": 26.5,
+      "visibility": 0.7272727272727273,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 27,
+      "support": 0.9510344827586207,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    }
+  ]
+}

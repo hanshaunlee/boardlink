@@ -1,0 +1,86 @@
+{
+  "at": 5,
+  "box": [
+    0.854,
+    0.157,
+    0.918,
+    0.259
+  ],
+  "reference": {
+    "strokes": 84,
+    "background": 128,
+    "anchors": 2782
+  },
+  "registered": null,
+  "unregistered": {
+    "before": 2.5,
+    "after": 4.5,
+    "gap": 2,
+    "earlierShift": [
+      0,
+      0
+    ],
+    "laterShift": [
+      0,
+      0
+    ]
+  },
+  "rows": [
+    {
+      "state": "unaligned",
+      "time": 0
+    },
+    {
+      "state": "unaligned",
+      "time": 0.5
+    },
+    {
+      "state": "unaligned",
+      "time": 1
+    },
+    {
+      "state": "unaligned",
+      "time": 1.5
+    },
+    {
+      "state": "unaligned",
+      "time": 2
+    },
+    {
+      "state": "unaligned",
+      "time": 2.5
+    },
+    {
+      "state": "unaligned",
+      "time": 3
+    },
+    {
+      "state": "unaligned",
+      "time": 3.5
+    },
+    {
+      "state": "occluded",
+      "time": 4,
+      "support": 0.7571428571428571,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "state": "matches",
+      "time": 4.5,
+      "support": 0.9457142857142857,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "state": "matches",
+      "time": 5,
+      "support": 1,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0
+    }
+  ]
+}

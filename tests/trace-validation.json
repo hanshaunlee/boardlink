@@ -1,0 +1,8 @@
+{
+  "protocol": "Independent excerpt check for the refined detector. Roles, boxes and references were selected before the refined detector ran on excerpts 2 and 3. Same instructor as the development clip. Compare exact arms of the annotated edit against the source frames.",
+  "cases": [
+    {"id":"elementary-second-row","clip":2,"ref":6,"box":"0.23,0.326,0.38,0.41","window":6,"event":[2,4],"target":"0 1 0 in second row of first displayed matrix"},
+    {"id":"matrix-e-label","clip":3,"ref":27,"box":"0.579,0.296,0.646,0.367","window":7,"event":[24,26],"target":"E written under the middle matrix"},
+    {"id":"static-first-row","clip":2,"ref":6,"box":"0.228,0.252,0.38,0.322","window":4.5,"control":"1 0 0 already present once the column is visible; teacher writes the row below it"}
+  ]
+}

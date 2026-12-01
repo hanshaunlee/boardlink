@@ -98,7 +98,7 @@ async function fingerprint(file) {
   return [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, '0')).join('');
 }
 
-async function openRecording(file) {
+async function openRecording(file, {sample = false} = {}) {
   if (!file) return;
   if (active?.dirty && !confirm('Open a different recording and discard this session’s unsaved changes?')) return;
   const request = ++loadRequest;
@@ -136,8 +136,9 @@ async function openRecording(file) {
     message('sessionStatus', '');
     message('scanStatus', '');
     el('suggestions').replaceChildren();
-    el('scan').disabled = el('trace').disabled = false;
+    el('scan').disabled = el('trace').disabled = el('traceExample').disabled = false;
     el('traceTimeline').hidden = true;
+    el('traceExample').hidden = !sample;
     el('cancel').hidden = true;
     if (pendingChallenge) showChallenge();
   } catch (error) {
@@ -154,7 +155,7 @@ el('videoFile').onchange = event => {
 };
 el('sample').onclick = () => {
   const bytes = Uint8Array.from(atob(SAMPLE_MP4), character => character.charCodeAt(0));
-  void openRecording(new File([bytes], 'Original board exercise.mp4', {type: 'video/mp4'}));
+  void openRecording(new File([bytes], 'Original board exercise.mp4', {type: 'video/mp4'}), {sample:true});
 };
 window.addEventListener('beforeunload', event => {
   if (active?.dirty) { event.preventDefault(); event.returnValue = ''; }
@@ -252,6 +253,13 @@ window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el(
 
 el('scan').onclick = () => runScan(false);
 el('trace').onclick = () => runScan(true);
+el('traceExample').onclick = () => {
+  if (!active) return;
+  active.box = [.147,.58,.408,.78];
+  syncArea();
+  jump(12);
+  return runScan(true,12);
+};
 
 function paintTrace(rows) {
   const panel = el('traceTimeline'), tray = document.createElement('div'), title = document.createElement('h3');
@@ -283,8 +291,10 @@ function tracePresentation(rows, reference, crop) {
     el('suggestions').append(button('Browse nearby frames', () => openStrip(video.currentTime)));
     return;
   }
-  const shifted = ([dx, dy]) => crop.map((x, i) => i % 2
-    ? clamp(x + dy / reference.frame.height, 0, 1) : clamp(x + dx / reference.frame.width, 0, 1));
+  const shifted = ([dx,dy,scale]) => crop.map((x,i) => {
+    const center = (crop[i%2] + crop[i%2+2]) / 2;
+    return clamp(center + (x-center)*scale + (i%2 ? dy/reference.frame.height : dx/reference.frame.width),0,1);
+  });
   message('scanStatus', 'Found a ' + hit.gap.toFixed(1) + '-second evidence interval. Check the original frames.');
   el('suggestions').append(button(clock(hit.before) + ' → ' + clock(hit.after) + ' · Compare evidence', () => {
     setPair({before: hit.before, after: hit.after, beforeBox: shifted(hit.earlierShift),
@@ -292,12 +302,12 @@ function tracePresentation(rows, reference, crop) {
   }));
 }
 
-async function runScan(tracing) {
+async function runScan(tracing, referenceTime = video.currentTime) {
   const source = active;
   if (!source || source.scan) return;
   closeArea();
   const length = Math.min(source.duration, Number(el('scanLength').value));
-  const at = clamp(video.currentTime, 0, clipEnd(source.duration));
+  const at = clamp(referenceTime, 0, clipEnd(source.duration));
   const start = tracing ? Math.max(0, at - length) : clamp(at - length / 2, 0, source.duration - length);
   const stop = tracing ? at : Math.min(start + length, clipEnd(source.duration));
   const crop = [...source.box];
@@ -309,7 +319,7 @@ async function runScan(tracing) {
   const ctrl = new AbortController();
   const media = makeReader(), scanner = new EditScan();
   source.scan = ctrl;
-  el('scan').disabled = el('trace').disabled = true;
+  el('scan').disabled = el('trace').disabled = el('traceExample').disabled = true;
   el('traceTimeline').hidden = true;
   el('cancel').hidden = false;
   el('suggestions').replaceChildren();
@@ -365,7 +375,7 @@ async function runScan(tracing) {
     unload(media);
     source.scan = null;
     if (active === source) {
-      el('scan').disabled = el('trace').disabled = false;
+      el('scan').disabled = el('trace').disabled = el('traceExample').disabled = false;
       el('cancel').hidden = true;
     }
   }
@@ -568,7 +578,7 @@ function openRecall(step) {
   message('recallAnswer', step.notes || 'Use the source frames to check your prediction.');
   message('recallContext', 'Predict what changes, then compare your answer with the source.');
   el('prediction').value = '';
-  for (const id of ['recallAnswer', 'openRecallPair', 'recallBefore', 'recallAfter', 'recallAfterFigure']) el(id).hidden = true;
+  for (const id of ['recallAnswer', 'openRecallPair', 'recallBefore', 'recallAfter', 'recallAfterFigure', 'replayStep', 'stepReplay']) el(id).hidden = true;
   el('reveal').hidden = false;
   el('recall').showModal();
   void paintRecall('Before', step.before);
@@ -586,9 +596,33 @@ async function paintRecall(side, at) {
     if (request === recallRequest && el('recall').open) message('recallContext', error.message);
   }
 }
-el('recall').addEventListener('close', () => { recallRequest++; el('prediction').value = ''; });
+const stepReplay = el('stepReplay');
+el('recall').addEventListener('close', () => {
+  recallRequest++;
+  el('prediction').value = '';
+  stepReplay.pause();
+  unload(stepReplay);
+});
+stepReplay.addEventListener('timeupdate', () => {
+  if (recallStep && stepReplay.currentTime >= recallStep.after) stepReplay.pause();
+});
+el('replayStep').onclick = async () => {
+  const request = recallRequest;
+  try {
+    stepReplay.hidden = false;
+    if (stepReplay.src !== active.url) {
+      await mediaEvent(stepReplay,'loadeddata',() => { stepReplay.src = active.url; },active.life.signal);
+    }
+    if (!el('recall').open || request !== recallRequest) return;
+    await seek(stepReplay,recallStep.before,active.life.signal);
+    if (!el('recall').open || request !== recallRequest) return;
+    await stepReplay.play();
+  } catch {
+    if (request === recallRequest) message('recallContext','Playback could not start. The two source frames and source jumps remain available.');
+  }
+};
 el('reveal').onclick = () => {
-  el('recallAnswer').hidden = el('openRecallPair').hidden = el('recallAfterFigure').hidden = false;
+  el('recallAnswer').hidden = el('openRecallPair').hidden = el('recallAfterFigure').hidden = el('replayStep').hidden = false;
   el('reveal').hidden = true;
   el('openRecallPair').focus();
   void paintRecall('After', recallStep.after);

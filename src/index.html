@@ -54,7 +54,7 @@
         <div class="panel">
           <h2>Find a change</h2>
           <p class="muted">Scan for changes, or pause on a visible edit, draw a tight area around it, and trace that region backward.</p>
-          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="trace">Trace selected ink</button><button id="cancel" hidden>Stop</button></div>
+          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="trace">Trace selected ink</button><button id="traceExample" hidden>Trace the sample equation</button><button id="cancel" hidden>Stop</button></div>
           <p id="scanStatus" class="status" role="status"></p>
           <div id="suggestions" class="stack"></div><div id="traceTimeline" hidden></div>
         </div>
@@ -100,7 +100,7 @@
   </form>
 </section>
 </main>
-<dialog id="recall"><form method="dialog"><button class="close" value="close" aria-label="Close review">×</button></form><h2 id="recallPrompt"></h2><p id="recallContext">Predict what changes, then compare your answer with the source.</p><div class="recall-evidence"><figure><canvas id="recallBefore" role="img" hidden></canvas><figcaption>Before</figcaption></figure><figure id="recallAfterFigure" hidden><canvas id="recallAfter" role="img" hidden></canvas><figcaption>After</figcaption></figure></div><label id="predictionLabel">Your prediction <textarea id="prediction" rows="2" maxlength="2000" placeholder="Optional. This stays in this dialog."></textarea></label><div id="recallAnswer" hidden></div><div class="actions"><button id="reveal">Reveal explanation</button><button id="openRecallPair" hidden>Open source pair</button></div></dialog>
+<dialog id="recall"><form method="dialog"><button class="close" value="close" aria-label="Close review">×</button></form><h2 id="recallPrompt"></h2><p id="recallContext">Predict what changes, then compare your answer with the source.</p><div class="recall-evidence"><figure><canvas id="recallBefore" role="img" hidden></canvas><figcaption>Before</figcaption></figure><figure id="recallAfterFigure" hidden><canvas id="recallAfter" role="img" hidden></canvas><figcaption>After</figcaption></figure></div><label id="predictionLabel">Your prediction <textarea id="prediction" rows="2" maxlength="2000" placeholder="Optional. This stays in this dialog."></textarea></label><div id="recallAnswer" hidden></div><div class="actions"><button id="reveal">Reveal explanation</button><button id="replayStep" hidden>Replay the change</button><button id="openRecallPair" hidden>Open source pair</button></div><video id="stepReplay" controls playsinline hidden aria-label="Source playback around the change"></video></dialog>
 <dialog id="pinpointDialog" aria-labelledby="pinpointTitle">
   <form method="dialog"><button class="close" value="close" aria-label="Cancel pinpointing">×</button></form>
   <h2 id="pinpointTitle">When did the change first appear?</h2>

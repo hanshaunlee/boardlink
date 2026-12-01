@@ -1,0 +1,108 @@
+{
+  "at": 6,
+  "box": [
+    0.228,
+    0.252,
+    0.38,
+    0.322
+  ],
+  "reference": {
+    "strokes": 133,
+    "background": 193,
+    "anchors": 3279
+  },
+  "registered": null,
+  "unregistered": null,
+  "rows": [
+    {
+      "state": "matches",
+      "time": 1.5,
+      "support": 0.9467669172932331,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 2,
+      "support": 0.9735338345864661,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 2.5,
+      "support": 0.9621052631578947,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 3,
+      "support": 0.923609022556391,
+      "visibility": 0.9430051813471503,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 3.5,
+      "support": 0.8342857142857142,
+      "visibility": 0.8601036269430051,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 4,
+      "support": 0.9846616541353385,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 4.5,
+      "support": 0.9693233082706766,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 5,
+      "support": 0.9849624060150376,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 5.5,
+      "support": 0.9807518796992482,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 6,
+      "support": 1,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    }
+  ]
+}

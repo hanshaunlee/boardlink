@@ -1,0 +1,160 @@
+{
+  "at": 6,
+  "box": [
+    0.23,
+    0.326,
+    0.38,
+    0.41
+  ],
+  "reference": {
+    "strokes": 154,
+    "background": 239,
+    "anchors": 3273
+  },
+  "registered": {
+    "before": 2,
+    "after": 4,
+    "gap": 2,
+    "earlierShift": [
+      0,
+      0,
+      1
+    ],
+    "laterShift": [
+      0,
+      0,
+      1
+    ]
+  },
+  "unregistered": {
+    "before": 2,
+    "after": 4,
+    "gap": 2,
+    "earlierShift": [
+      0,
+      0,
+      1
+    ],
+    "laterShift": [
+      0,
+      0,
+      1
+    ]
+  },
+  "rows": [
+    {
+      "state": "occluded",
+      "time": 0,
+      "visibility": 0.3138075313807531,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 0.5,
+      "visibility": 0.2719665271966527,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 1,
+      "visibility": 0.6443514644351465,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "earlier",
+      "time": 1.5,
+      "support": 0.15246753246753247,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "earlier",
+      "time": 2,
+      "support": 0.1522077922077922,
+      "visibility": 0.9874476987447699,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 2.5,
+      "support": 0.41428571428571426,
+      "visibility": 0.9372384937238494,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 3,
+      "support": 0.5272727272727273,
+      "visibility": 0.8075313807531381,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 3.5,
+      "support": 0.7511688311688313,
+      "visibility": 0.803347280334728,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 4,
+      "support": 0.9735064935064934,
+      "visibility": 0.99581589958159,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 4.5,
+      "support": 0.9833766233766233,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 5,
+      "support": 0.9932467532467533,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 5.5,
+      "support": 0.9867532467532468,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 6,
+      "support": 1,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    }
+  ]
+}

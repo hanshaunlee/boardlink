@@ -22,6 +22,10 @@ input:not([type=file]),textarea,select{border:1px solid #b7c3b3;border-radius:7p
 #pinpointDialog{max-width:min(770px,calc(100% - 22px))}#probeFrame{display:block;max-width:100%;max-height:43vh;margin:12px auto;object-fit:contain;background:#19261e;border-radius:8px}
 
 #recall{width:min(720px,calc(100% - 24px));max-width:none}#predictionLabel{display:grid;gap:5px;margin:12px 0;font-weight:650}.recall-evidence{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.recall-evidence canvas{display:block;width:100%;height:auto;border-radius:6px}.recall-evidence figcaption{font-size:.87rem;color:var(--muted)}blockquote{margin:11px 0;padding-left:12px;border-left:3px solid #a4b69a;font-weight:650;overflow-wrap:anywhere}
+
+#traceTimeline{margin:12px 0 3px}#traceTimeline h3{font-size:.89rem;margin:0 0 4px}.timeline{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:7px}.timeline button{flex:1;min-width:9px;min-height:27px;padding:0;border:1px solid #788477;border-radius:3px}.timeline button.matches{background:#48866d}.timeline button.earlier{background:#e2b35c}.timeline button.occluded{background:repeating-linear-gradient(135deg,#d1d7cd 0 4px,#f5f6ef 4px 8px)}.timeline button.unaligned{background:#6d7074}.trace-key{font-size:.78rem;color:var(--muted)}
+
+#stepReplay{margin-top:12px;background:#131d18;border-radius:8px;max-height:37vh}
 </style>
 </head>
 <body>
@@ -70,10 +74,10 @@ input:not([type=file]),textarea,select{border:1px solid #b7c3b3;border-radius:7p
       <section class="side">
         <div class="panel">
           <h2>Find a change</h2>
-          <p class="muted">Scan around the playhead for persistent ink changes. Narrow the scan area if there’s movement around the board.</p>
-          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="cancel" hidden>Stop</button></div>
+          <p class="muted">Scan for changes, or pause on a visible edit, draw a tight area around it, and trace that region backward.</p>
+          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="trace">Trace selected ink</button><button id="traceExample" hidden>Trace the sample equation</button><button id="cancel" hidden>Stop</button></div>
           <p id="scanStatus" class="status" role="status"></p>
-          <div id="suggestions" class="stack"></div>
+          <div id="suggestions" class="stack"></div><div id="traceTimeline" hidden></div>
         </div>
         <div class="panel">
           <h2>Saved steps <span id="numSaved"></span></h2>
@@ -117,7 +121,7 @@ input:not([type=file]),textarea,select{border:1px solid #b7c3b3;border-radius:7p
   </form>
 </section>
 </main>
-<dialog id="recall"><form method="dialog"><button class="close" value="close" aria-label="Close review">×</button></form><h2 id="recallPrompt"></h2><p id="recallContext">Predict what changes, then compare your answer with the source.</p><div class="recall-evidence"><figure><canvas id="recallBefore" role="img" hidden></canvas><figcaption>Before</figcaption></figure><figure id="recallAfterFigure" hidden><canvas id="recallAfter" role="img" hidden></canvas><figcaption>After</figcaption></figure></div><label id="predictionLabel">Your prediction <textarea id="prediction" rows="2" maxlength="2000" placeholder="Optional. This stays in this dialog."></textarea></label><div id="recallAnswer" hidden></div><div class="actions"><button id="reveal">Reveal explanation</button><button id="openRecallPair" hidden>Open source pair</button></div></dialog>
+<dialog id="recall"><form method="dialog"><button class="close" value="close" aria-label="Close review">×</button></form><h2 id="recallPrompt"></h2><p id="recallContext">Predict what changes, then compare your answer with the source.</p><div class="recall-evidence"><figure><canvas id="recallBefore" role="img" hidden></canvas><figcaption>Before</figcaption></figure><figure id="recallAfterFigure" hidden><canvas id="recallAfter" role="img" hidden></canvas><figcaption>After</figcaption></figure></div><label id="predictionLabel">Your prediction <textarea id="prediction" rows="2" maxlength="2000" placeholder="Optional. This stays in this dialog."></textarea></label><div id="recallAnswer" hidden></div><div class="actions"><button id="reveal">Reveal explanation</button><button id="replayStep" hidden>Replay the change</button><button id="openRecallPair" hidden>Open source pair</button></div><video id="stepReplay" controls playsinline hidden aria-label="Source playback around the change"></video></dialog>
 <dialog id="pinpointDialog" aria-labelledby="pinpointTitle">
   <form method="dialog"><button class="close" value="close" aria-label="Cancel pinpointing">×</button></form>
   <h2 id="pinpointTitle">When did the change first appear?</h2>
@@ -555,21 +559,23 @@ function checkMath(mode, left, right) {
 }
 
 function recordingMatches(value, source) {
-  return value?.version === 14 && /^[a-f0-9]{64}$/.test(value.key) && value.key === source.key
+  return [14, 15].includes(value?.version) && /^[a-f0-9]{64}$/.test(value.key) && value.key === source.key
     && Number.isFinite(value.duration) && Math.abs(value.duration - source.duration) <= .25;
 }
 
 function validateStep(item, duration) {
   if (!item || typeof item.id !== 'string' || !item.id || item.id.length > 80 ||
     !Number.isFinite(item.before) || !Number.isFinite(item.after) || item.before < 0 ||
-    item.after <= item.before || item.after > duration || !['manual', 'scan'].includes(item.origin) ||
+    item.after <= item.before || item.after > duration || !['manual', 'scan', 'trace'].includes(item.origin) ||
     typeof item.prompt !== 'string' || item.prompt.length > 180 ||
     typeof item.notes !== 'string' || item.notes.length > 2000) throw new Error('Invalid step.');
-  if (item.box !== undefined && (!Array.isArray(item.box) || item.box.length !== 4 ||
-    !item.box.every(x => Number.isFinite(x) && x >= 0 && x <= 1) ||
-    item.box[0] >= item.box[2] || item.box[1] >= item.box[3])) throw new Error('Invalid step region.');
-  const {id, before, after, origin, box, prompt, notes} = item;
-  return {id, before, after, origin, box, prompt, notes};
+  for (const box of [item.box, item.beforeBox, item.afterBox]) {
+    if (box !== undefined && (!Array.isArray(box) || box.length !== 4 ||
+      !box.every(x => Number.isFinite(x) && x >= 0 && x <= 1) ||
+      box[0] >= box[2] || box[1] >= box[3])) throw new Error('Invalid step region.');
+  }
+  const {id, before, after, origin, box, beforeBox, afterBox, prompt, notes} = item;
+  return {id, before, after, origin, box, ...(beforeBox && {beforeBox}), ...(afterBox && {afterBox}), prompt, notes};
 }
 
 function validatedSteps(value, source) {
@@ -581,16 +587,16 @@ function validatedSteps(value, source) {
 }
 
 function makeChallenge(source, step, includeNotes, id) {
-  const {before, after, origin, box} = step;
+  const {before, after, origin, box, beforeBox, afterBox} = step;
   const prompt = step.prompt.trim() || 'What changed between these two frames?';
   return {
-    version: 14, kind: 'boardlink-challenge', key: source.key, duration: source.duration,
-    step: {id, before, after, origin, box, prompt, notes: includeNotes ? step.notes : ''},
+    version: 15, kind: 'boardlink-challenge', key: source.key, duration: source.duration,
+    step: {id, before, after, origin, box, beforeBox, afterBox, prompt, notes: includeNotes ? step.notes : ''},
   };
 }
 
 function readChallenge(value, source = null) {
-  if (value?.kind !== 'boardlink-challenge' || value.version !== 14 ||
+  if (value?.kind !== 'boardlink-challenge' || ![14, 15].includes(value.version) ||
     !/^[a-f0-9]{64}$/.test(value.key) || !Number.isFinite(value.duration) || value.duration <= 0) {
     throw new Error('Choose a Boardlink challenge file.');
   }
@@ -626,6 +632,166 @@ function moveBracket(bracket, action) {
   if (action === 'later') return {before: at, after, index: 0, history: prior};
   if (action === 'earlier') return {before, after: at, index: 0, history: prior};
   throw new Error('Unrecognized frame choice.');
+}
+
+
+// Trace a reference region through already recorded frames. Geometry and visibility
+// are separate from how much of the reference ink is supported by the current frame.
+const present = 'matches', earlier = 'earlier', unclear = 'occluded', cut = 'unaligned';
+
+function bounds(box, width, height, margin = 0) {
+  return [
+    Math.max(margin, Math.floor(box[0] * width)),
+    Math.max(margin, Math.floor(box[1] * height)),
+    Math.min(width - margin, Math.ceil(box[2] * width)),
+    Math.min(height - margin, Math.ceil(box[3] * height)),
+  ];
+}
+
+function traceReference(frame, box) {
+  const {width, height, gray, mask} = frame;
+  const [a, b, c, d] = bounds(box, width, height, 2);
+  const strokes = [], background = [], anchor = [], context = [];
+  const margin = Math.floor(Math.min(width, height) * .16);
+  for (let y = 2; y < height - 2; y++) {
+    for (let x = 2; x < width - 2; x++) {
+      const i = y * width + x;
+      const inside = x >= a && x < c && y >= b && y < d;
+      if (inside) {
+        if (mask[i]) strokes.push([x, y, i]);
+        else if (!(mask[i-1] || mask[i+1] || mask[i-width] || mask[i+width]) &&
+          (x + 2*y) % 3 === 0) background.push([x, y, i]);
+      } else if ((x + 2*y) % 11 === 0) {
+        const variation = Math.abs(gray[i - 2] - gray[i + 2]) + Math.abs(gray[i - width*2] - gray[i + width*2]);
+        if (variation < 17) continue;
+        const nearby = x >= a - margin && x < c + margin && y >= b - margin && y < d + margin;
+        anchor.push([x, y, i]);
+        if (nearby) context.push([x, y, i]);
+      }
+    }
+  }
+  if (strokes.length < 15 || background.length < 16) return null;
+  return {frame, strokes, background, anchor, context, box};
+}
+
+function warp(index, center, scale, translation) {
+  return Math.round(center + (index - center) * scale + translation);
+}
+
+function alignment(reference, current) {
+  const {width, height, gray} = current, [left, top, right, bottom] = reference.box;
+  const cx = (left + right) * width / 2, cy = (top + bottom) * height / 2;
+  const previous = reference.frame.gray;
+  function cost(dx, dy, scale, points, maxPoints = 150) {
+    let loss = 0, valid = 0, good = 0;
+    const stride = Math.max(1, Math.ceil(points.length / maxPoints));
+    for (let i = 0; i < points.length; i += stride) {
+      const [x,y,index] = points[i];
+      const u = warp(x,cx,scale,dx), v = warp(y,cy,scale,dy);
+      if (u < 1 || u >= width - 1 || v < 1 || v >= height - 1) continue;
+      const at = v * width + u;
+      const original = previous[index], currentValue = gray[at];
+      const nearby = Math.min(Math.abs(original - gray[at-1]), Math.abs(original - gray[at+1]),
+        Math.abs(original - gray[at-width]), Math.abs(original - gray[at+width]));
+      const change = Math.min(Math.abs(original - currentValue), nearby + 9);
+      valid++;
+      if (change <= 22) good++;
+      loss += Math.min(change, 57);
+    }
+    return {dx,dy,scale,cx,cy,loss:valid ? loss/valid + .05*(Math.abs(dx)+Math.abs(dy)) + 5*Math.abs(1-scale) : Infinity,
+      fit:valid ? good/valid : 0, coverage: valid / Math.ceil(points.length/stride)};
+  }
+  const points = reference.context.length >= 32 ? reference.context : reference.anchor;
+  if (points.length < 18) return {dx:0,dy:0,scale:1,cx,cy,fit:null,coverage:1};
+  let best = cost(0,0,1,points);
+  if (best.loss < 9 && best.fit >= .84) return best;
+  const reach = Math.min(18, Math.round(width*.06));
+  for (const scale of [.82,.91,1,1.1,1.2]) {
+    for (let dy = -reach; dy <= reach; dy += 3) {
+      for (let dx = -reach; dx <= reach; dx += 3) {
+        const next = cost(dx,dy,scale,points,100);
+        if (next.coverage >= .72 && next.loss < best.loss) best = next;
+      }
+    }
+  }
+  const {dx,dy,scale} = best;
+  best = cost(dx,dy,scale,points);
+  for (const z of [scale-.04,scale,scale+.04]) {
+    for (let y = dy-2; y <= dy+2; y++) {
+      for (let x = dx-2; x <= dx+2; x++) {
+        const next = cost(x,y,z,points);
+        if (next.coverage >= .72 && next.loss < best.loss) best = next;
+      }
+    }
+  }
+  // Reject a local coincidence where the surrounding video does not support
+  // the same geometry. A person can obscure the target without matching it.
+  if (reference.anchor.length > 90) {
+    const distant = cost(best.dx,best.dy,best.scale,reference.anchor,220);
+    if (distant.fit < .40) return {...best,fit:0};
+  }
+  return best;
+}
+
+function traceFrame(reference, current, {register = true} = {}) {
+  const {width, height, gray, mask} = current;
+  const source = reference.frame;
+  if (source.width !== width || source.height !== height) return {state: cut, time: current.time};
+  const {dx,dy,scale,cx,cy,fit,coverage} = register ? alignment(reference,current) :
+    {dx:0,dy:0,scale:1,cx:0,cy:0,fit:null,coverage:1};
+  const shifted = ([x,y]) => {
+    const u = warp(x,cx,scale,dx), v = warp(y,cy,scale,dy);
+    return u > 0 && u < width - 1 && v > 0 && v < height - 1 ? v * width + u : -1;
+  };
+  if (fit !== null && (fit < .66 || coverage < .72)) return {state:cut,time:current.time,fit};
+  let bgMatches = 0;
+  for (const point of reference.background) {
+    const i = shifted(point);
+    if (i >= 0 && Math.abs(gray[i] - source.gray[point[2]]) <= 19 && !mask[i]) bgMatches++;
+  }
+  const visibility = bgMatches / reference.background.length;
+  if (visibility < .76 || current.polarity !== source.polarity) {
+    return {state: unclear, time: current.time, visibility, dx, dy, scale};
+  }
+  let strong = 0, nearby = 0;
+  for (const point of reference.strokes) {
+    const i = shifted(point), ink = source.gray[point[2]];
+    if (i < 0) continue;
+    if (mask[i] && Math.abs(gray[i] - ink) < 45) strong++;
+    else if ([i - 1, i + 1, i - width, i + width].some(k => mask[k] && Math.abs(gray[k] - ink) < 39)) nearby++;
+  }
+  const support = (strong + .48 * nearby) / reference.strokes.length;
+  const state = support >= .78 ? present : support <= .34 ? earlier : unclear;
+  return {state, time: current.time, support, visibility, dx, dy, scale};
+}
+
+function appearanceBracket(rows) {
+  // Two observations per side can straddle brief occlusion. A contradictory
+  // visible state resets half-confirmed evidence; an unaligned shot stops the trace.
+  let match = null, latestMatch = null, latestEarlier = null;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i];
+    if (row.state === cut) break;
+    if (row.state === present) {
+      if (latestMatch && latestMatch.time - row.time <= 2.5) match = row;
+      latestMatch = row;
+      latestEarlier = null;
+    } else if (row.state === earlier) {
+      if (latestEarlier && match && latestEarlier.time - row.time <= 1.5) {
+        if (match.time - latestEarlier.time > 6) return null;
+        return {before:latestEarlier.time,after:match.time,gap:match.time-latestEarlier.time,
+          earlierShift:[latestEarlier.dx ?? 0,latestEarlier.dy ?? 0,latestEarlier.scale ?? 1],
+          laterShift:[match.dx ?? 0,match.dy ?? 0,match.scale ?? 1]};
+      }
+      latestEarlier = row;
+      latestMatch = null;
+    }
+  }
+  return null;
+}
+
+function tracePixels(rgba, width, height, time) {
+  return {...inkFrame(rgba, width, height), time};
 }
 
 
@@ -723,7 +889,7 @@ async function fingerprint(file) {
   return [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, '0')).join('');
 }
 
-async function openRecording(file) {
+async function openRecording(file, {sample = false} = {}) {
   if (!file) return;
   if (active?.dirty && !confirm('Open a different recording and discard this session’s unsaved changes?')) return;
   const request = ++loadRequest;
@@ -761,7 +927,9 @@ async function openRecording(file) {
     message('sessionStatus', '');
     message('scanStatus', '');
     el('suggestions').replaceChildren();
-    el('scan').disabled = false;
+    el('scan').disabled = el('trace').disabled = el('traceExample').disabled = false;
+    el('traceTimeline').hidden = true;
+    el('traceExample').hidden = !sample;
     el('cancel').hidden = true;
     if (pendingChallenge) showChallenge();
   } catch (error) {
@@ -778,7 +946,7 @@ el('videoFile').onchange = event => {
 };
 el('sample').onclick = () => {
   const bytes = Uint8Array.from(atob(SAMPLE_MP4), character => character.charCodeAt(0));
-  void openRecording(new File([bytes], 'Original board exercise.mp4', {type: 'video/mp4'}));
+  void openRecording(new File([bytes], 'Original board exercise.mp4', {type: 'video/mp4'}), {sample:true});
 };
 window.addEventListener('beforeunload', event => {
   if (active?.dirty) { event.preventDefault(); event.returnValue = ''; }
@@ -840,7 +1008,7 @@ el('resetArea').onclick = () => { active.box = [...full]; syncArea(); closeArea(
 el('areaForm').onsubmit = event => {
   event.preventDefault();
   const [a, b, c, d] = ['left', 'top', 'right', 'bottom'].map(id => Number(el(id).value) / 100);
-  if (a + c > .9 || b + d > .9) { message('scanStatus', 'Leave at least 10% of the frame on each axis.'); return; }
+  if (a + c > .96 || b + d > .96) { message('scanStatus', 'Leave at least 4% of the frame on each axis.'); return; }
   active.box = [a, b, 1 - c, 1 - d];
   syncArea(); closeArea();
 };
@@ -862,7 +1030,7 @@ el('drawArea').onpointermove = event => {
   paintOutline();
 };
 el('drawArea').onpointerup = () => {
-  if (drawBox && drawBox[2] - drawBox[0] >= .1 && drawBox[3] - drawBox[1] >= .1) {
+  if (drawBox && drawBox[2] - drawBox[0] >= .04 && drawBox[3] - drawBox[1] >= .04) {
     active.box = drawBox;
     syncArea(); closeArea();
   } else {
@@ -874,33 +1042,108 @@ el('drawArea').onpointercancel = () => { drawStart = drawBox = null; paintOutlin
 window.addEventListener('resize', paintOutline);
 window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) closeArea(); });
 
-el('scan').onclick = async () => {
+el('scan').onclick = () => runScan(false);
+el('trace').onclick = () => runScan(true);
+el('traceExample').onclick = () => {
+  if (!active) return;
+  active.box = [.147,.58,.408,.78];
+  syncArea();
+  jump(12);
+  return runScan(true,12);
+};
+
+function paintTrace(rows) {
+  const panel = el('traceTimeline'), tray = document.createElement('div'), title = document.createElement('h3');
+  panel.hidden = false;
+  title.textContent = 'Evidence timeline';
+  tray.className = 'timeline';
+  const stride = Math.max(1, Math.ceil(rows.length / 48));
+  const labels = {matches:'Matches selected ink', earlier:'Earlier appearance', occluded:'Obscured or uncertain', unaligned:'Could not align scene'};
+  for (const [index, row] of rows.entries()) {
+    if (index % stride && index !== rows.length - 1) continue;
+    const name = clock(row.time) + ' · ' + labels[row.state];
+    const cell = button('', () => jump(row.time));
+    cell.className = row.state;
+    cell.title = name;
+    cell.setAttribute('aria-label', name);
+    tray.append(cell);
+  }
+  const key = document.createElement('p');
+  key.className = 'trace-key';
+  key.textContent = 'Gold: earlier appearance. Green: match. Striped: uncertain. Gray: scene mismatch.';
+  panel.replaceChildren(title, tray, key);
+}
+
+function tracePresentation(rows, reference, crop) {
+  paintTrace(rows);
+  const hit = appearanceBracket(rows);
+  if (!hit) {
+    message('scanStatus', 'No supported earlier state in this window. Browse the frames, or select a smaller region.');
+    el('suggestions').append(button('Browse nearby frames', () => openStrip(video.currentTime)));
+    return;
+  }
+  const shifted = ([dx,dy,scale]) => crop.map((x,i) => {
+    const center = (crop[i%2] + crop[i%2+2]) / 2;
+    return clamp(center + (x-center)*scale + (i%2 ? dy/reference.frame.height : dx/reference.frame.width),0,1);
+  });
+  message('scanStatus', 'Found a ' + hit.gap.toFixed(1) + '-second evidence interval. Check the original frames.');
+  el('suggestions').append(button(clock(hit.before) + ' → ' + clock(hit.after) + ' · Compare evidence', () => {
+    setPair({before: hit.before, after: hit.after, beforeBox: shifted(hit.earlierShift),
+      afterBox: shifted(hit.laterShift), origin: 'trace'}, true);
+  }));
+}
+
+async function runScan(tracing, referenceTime = video.currentTime) {
   const source = active;
   if (!source || source.scan) return;
   closeArea();
   const length = Math.min(source.duration, Number(el('scanLength').value));
-  const start = clamp(video.currentTime - length / 2, 0, source.duration - length);
-  const stop = Math.min(start + length, clipEnd(source.duration));
+  const at = clamp(referenceTime, 0, clipEnd(source.duration));
+  const start = tracing ? Math.max(0, at - length) : clamp(at - length / 2, 0, source.duration - length);
+  const stop = tracing ? at : Math.min(start + length, clipEnd(source.duration));
   const crop = [...source.box];
+  if (tracing && (crop[2] - crop[0]) * (crop[3] - crop[1]) > .24) {
+    message('scanStatus', 'Pause where the ink is visible. Select a small area around the exact strokes to trace.');
+    el('region').focus();
+    return;
+  }
   const ctrl = new AbortController();
   const media = makeReader(), scanner = new EditScan();
   source.scan = ctrl;
-  el('scan').disabled = true;
+  el('scan').disabled = el('trace').disabled = el('traceExample').disabled = true;
+  el('traceTimeline').hidden = true;
   el('cancel').hidden = false;
   el('suggestions').replaceChildren();
-  message('scanStatus', 'Scanning ' + clock(start) + '–' + clock(stop) + '…');
+  message('scanStatus', (tracing ? 'Tracing ' : 'Scanning ') + clock(start) + '–' + clock(stop) + '…');
   try {
     await mediaEvent(media, 'loadeddata', () => { media.src = source.url; }, ctrl.signal);
-    const samples = Math.floor((stop - start) * 2) + 1;
-    for (let index = 0; index < samples; index++) {
-      const time = start + index / 2;
+    const readFrame = async (time, area, limit) => {
       await seek(media, time, ctrl.signal);
-      const frame = snap(media, 240, crop);
-      const data = frame.getContext('2d').getImageData(0, 0, frame.width, frame.height).data;
-      scanner.push({...inkFrame(data, frame.width, frame.height), time});
-      if (index % 6 === 0 && active === source) message('scanStatus', 'Scanning ' + (index + 1) + ' of ' + samples + ' frames…');
+      const frame = snap(media, limit, area);
+      const bytes = frame.getContext('2d').getImageData(0, 0, frame.width, frame.height).data;
+      return tracePixels(bytes, frame.width, frame.height, time);
+    };
+    let reference;
+    if (tracing) {
+      reference = traceReference(await readFrame(at, full, 320), crop);
+      if (!reference) {
+        if (active === source) message('scanStatus', 'The selected region needs more visible strokes and background. Try a clearer frame or a slightly larger area.');
+        return;
+      }
+    }
+    const rows = [];
+    const samples = Math.floor((stop - start) * 2) + 1;
+    // Align the trace sample grid to the reference so that the final two samples
+    // test the visual state near exactly where the student paused.
+    for (let index = 0; index < samples; index++) {
+      const time = tracing ? stop - (samples - 1 - index) / 2 : start + index / 2;
+      const pixels = await readFrame(time, tracing ? full : crop, tracing ? 320 : 240);
+      if (tracing) rows.push(traceFrame(reference, pixels));
+      else scanner.push(pixels);
+      if (index % 6 === 0 && active === source) message('scanStatus', (tracing ? 'Tracing ' : 'Scanning ') + (index + 1) + ' of ' + samples + ' frames…');
     }
     if (active !== source || ctrl.signal.aborted) return;
+    if (tracing) { tracePresentation(rows, reference, crop); return; }
     const results = scanner.results();
     const shown = results.length > 12
       ? [...results].sort((a, b) => b.score - a.score).slice(0, 12).sort((a, b) => a.time - b.time) : results;
@@ -923,11 +1166,11 @@ el('scan').onclick = async () => {
     unload(media);
     source.scan = null;
     if (active === source) {
-      el('scan').disabled = false;
+      el('scan').disabled = el('trace').disabled = el('traceExample').disabled = false;
       el('cancel').hidden = true;
     }
   }
-};
+}
 el('cancel').onclick = () => active?.scan?.abort();
 
 async function openStrip(center, moveFocus = true) {
@@ -999,12 +1242,12 @@ function updatePair(next) {
   el('saveStep').disabled = el('makeChallenge').disabled = !valid;
   el('pinpoint').disabled = !valid || pair.after - pair.before <= .5;
   message('saveStep', pair.id ? 'Update step' : 'Save step');
-  const label = pair.origin === 'scan' ? 'Scan suggestion. Review the outlined region against both full source frames.' : 'Frames selected by you.';
+  const label = pair.origin === 'scan' ? 'Scan suggestion. Review the outlined region against both full source frames.' : pair.origin === 'trace' ? 'Trace suggestion. Compare the marked regions in their original frames.' : 'Frames selected by you.';
   message('pairStatus', !visible ? '' : valid ? label : 'Mark two frames in chronological order.');
   for (const side of ['before', 'after']) {
     const canvas = el(side + 'Frame'), empty = el(side + 'Empty');
     const jumpButton = el(side === 'before' ? 'jumpBefore' : 'jumpAfter');
-    const at = pair[side], box = pair.box;
+    const at = pair[side], box = pair[side + 'Box'] ?? pair.box;
     jumpButton.disabled = !Number.isFinite(at);
     jumpButton.textContent = Number.isFinite(at) ? 'Jump to ' + clock(at) : 'Jump';
     jumpButton.onclick = () => jump(at, true);
@@ -1036,7 +1279,7 @@ function updatePair(next) {
 function mark(side, focus) {
   video.pause();
   setPair({...pair, [side]: clamp(video.currentTime, 0, clipEnd(active.duration)),
-    origin: 'manual', box: undefined, prompt: el('prompt').value, notes: el('notes').value}, focus);
+    origin: 'manual', box: undefined, beforeBox: undefined, afterBox: undefined, prompt: el('prompt').value, notes: el('notes').value}, focus);
   if (!focus) message('stripStatus', (side === 'before' ? 'Before' : 'After') + ' marked at ' + clock(video.currentTime) + '.');
 }
 el('markBefore').onclick = () => mark('before', true);
@@ -1088,7 +1331,7 @@ for (const [id, choice] of [...probeChoices.map((id, i) => [id, ['later', 'earli
 }
 el('useBracket').onclick = () => {
   el('pinpointDialog').close();
-  setPair({...pair, before: bracket.before, after: bracket.after, origin: 'manual', box: undefined,
+  setPair({...pair, before: bracket.before, after: bracket.after, origin: 'manual', box: undefined, beforeBox: undefined, afterBox: undefined,
     prompt: el('prompt').value, notes: el('notes').value}, true);
 };
 
@@ -1126,7 +1369,7 @@ function openRecall(step) {
   message('recallAnswer', step.notes || 'Use the source frames to check your prediction.');
   message('recallContext', 'Predict what changes, then compare your answer with the source.');
   el('prediction').value = '';
-  for (const id of ['recallAnswer', 'openRecallPair', 'recallBefore', 'recallAfter', 'recallAfterFigure']) el(id).hidden = true;
+  for (const id of ['recallAnswer', 'openRecallPair', 'recallBefore', 'recallAfter', 'recallAfterFigure', 'replayStep', 'stepReplay']) el(id).hidden = true;
   el('reveal').hidden = false;
   el('recall').showModal();
   void paintRecall('Before', step.before);
@@ -1144,9 +1387,33 @@ async function paintRecall(side, at) {
     if (request === recallRequest && el('recall').open) message('recallContext', error.message);
   }
 }
-el('recall').addEventListener('close', () => { recallRequest++; el('prediction').value = ''; });
+const stepReplay = el('stepReplay');
+el('recall').addEventListener('close', () => {
+  recallRequest++;
+  el('prediction').value = '';
+  stepReplay.pause();
+  unload(stepReplay);
+});
+stepReplay.addEventListener('timeupdate', () => {
+  if (recallStep && stepReplay.currentTime >= recallStep.after) stepReplay.pause();
+});
+el('replayStep').onclick = async () => {
+  const request = recallRequest;
+  try {
+    stepReplay.hidden = false;
+    if (stepReplay.src !== active.url) {
+      await mediaEvent(stepReplay,'loadeddata',() => { stepReplay.src = active.url; },active.life.signal);
+    }
+    if (!el('recall').open || request !== recallRequest) return;
+    await seek(stepReplay,recallStep.before,active.life.signal);
+    if (!el('recall').open || request !== recallRequest) return;
+    await stepReplay.play();
+  } catch {
+    if (request === recallRequest) message('recallContext','Playback could not start. The two source frames and source jumps remain available.');
+  }
+};
 el('reveal').onclick = () => {
-  el('recallAnswer').hidden = el('openRecallPair').hidden = el('recallAfterFigure').hidden = false;
+  el('recallAnswer').hidden = el('openRecallPair').hidden = el('recallAfterFigure').hidden = el('replayStep').hidden = false;
   el('reveal').hidden = true;
   el('openRecallPair').focus();
   void paintRecall('After', recallStep.after);
@@ -1167,7 +1434,7 @@ function downloadJson(value, name) {
 
 el('export').onclick = () => {
   const {key, duration, file, steps} = active;
-  downloadJson({version: 14, key, duration, steps}, file.name.replace(/\.[^.]+$/, '') + '.boardlink.json');
+  downloadJson({version: 15, key, duration, steps}, file.name.replace(/\.[^.]+$/, '') + '.boardlink.json');
   active.dirty = false;
   message('sessionStatus', 'Session file prepared. Reopen it with this video to continue.');
 };

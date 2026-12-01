@@ -68,7 +68,8 @@ class Video extends Element {
       this.dispatchEvent(new Event('timeupdate'));
     });
   }
-  pause() {}
+  pause() { this.playing = false; }
+  play() { this.playing = true; return Promise.resolve(); }
   load() {}
   removeAttribute(name) { this.attrs.delete(name); this.media = null; }
 }
@@ -140,6 +141,15 @@ await expectPair();
 assert.equal(el('player').currentTime, 0);
 assert.match(el('pairStatus').textContent, /Scan suggestion/);
 
+await el('traceExample').click();
+assert.match(el('scanStatus').textContent,/evidence interval/);
+assert.equal(el('traceTimeline').hidden,false);
+assert.equal(el('suggestions').children.length,1);
+el('suggestions').children[0].click();
+await expectPair();
+assert.match(el('pairStatus').textContent,/Trace suggestion/);
+assert.equal(el('player').currentTime,12);
+
 await choose('videoFile', file);
 await waitFor(() => el('sourceTitle').textContent === 'My own recording');
 el('player').currentTime = 12;
@@ -185,6 +195,11 @@ assert.equal(el('recallAfter').hidden, true);
 el('reveal').click();
 await waitFor(() => !el('recallAfter').hidden);
 assert.notDeepEqual(el('recallBefore').data, el('recallAfter').data);
+await el('replayStep').click();
+assert.equal(el('stepReplay').playing,true);
+assert.equal(el('stepReplay').currentTime, parsed.steps[0].before);
+el('stepReplay').currentTime = parsed.steps[0].after;
+await waitFor(() => !el('stepReplay').playing);
 el('openRecallPair').click();
 await expectPair();
 
@@ -210,4 +225,4 @@ for (const [mode, a, b, expected] of [
   assert.match(el('mathResult').textContent, expected);
 }
 assert.match(html, /connect-src 'none'/);
-console.log('Built entry point passed in VM with real decoded frames: sample, local file, abstention, manual recovery, guided narrowing, session and challenge round trips, captions, and math.');
+console.log('Built entry point passed in VM with real decoded frames: sample search and trace, local file, abstention, manual recovery, guided narrowing, session and challenge round trips, bounded replay, captions, and math.');

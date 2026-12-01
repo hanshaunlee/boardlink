@@ -16,8 +16,8 @@ function bounds(box, width, height, margin = 0) {
 export function traceReference(frame, box) {
   const {width, height, gray, mask} = frame;
   const [a, b, c, d] = bounds(box, width, height, 2);
-  const strokes = [], background = [], anchor = [];
-  const margin = Math.floor(Math.min(width, height) * .09);
+  const strokes = [], background = [], anchor = [], context = [];
+  const margin = Math.floor(Math.min(width, height) * .16);
   for (let y = 2; y < height - 2; y++) {
     for (let x = 2; x < width - 2; x++) {
       const i = y * width + x;
@@ -30,47 +30,70 @@ export function traceReference(frame, box) {
         const variation = Math.abs(gray[i - 2] - gray[i + 2]) + Math.abs(gray[i - width*2] - gray[i + width*2]);
         if (variation < 17) continue;
         const nearby = x >= a - margin && x < c + margin && y >= b - margin && y < d + margin;
-        anchor.push([x, y, i, nearby ? 2 : 1]);
+        anchor.push([x, y, i]);
+        if (nearby) context.push([x, y, i]);
       }
     }
   }
   if (strokes.length < 15 || background.length < 16) return null;
-  return {frame, strokes, background, anchor, box};
+  return {frame, strokes, background, anchor, context, box};
+}
+
+function warp(index, center, scale, translation) {
+  return Math.round(center + (index - center) * scale + translation);
 }
 
 function alignment(reference, current) {
-  const {width, height, gray} = current;
-  const previous = reference.frame.gray, candidates = reference.anchor;
-  const stride = Math.max(1, Math.ceil(candidates.length / 420));
-  function cost(dx, dy) {
+  const {width, height, gray} = current, [left, top, right, bottom] = reference.box;
+  const cx = (left + right) * width / 2, cy = (top + bottom) * height / 2;
+  const previous = reference.frame.gray;
+  function cost(dx, dy, scale, points, maxPoints = 150) {
     let loss = 0, valid = 0, good = 0;
-    for (let i = 0; i < candidates.length; i += stride) {
-      const [x, y, index, weight] = candidates[i];
-      const u = x + dx, v = y + dy;
-      if (u < 0 || u >= width || v < 0 || v >= height) continue;
-      const change = Math.abs(previous[index] - gray[v * width + u]);
-      valid += weight;
-      if (change <= 22) good += weight;
-      loss += weight * Math.min(change, 57);
+    const stride = Math.max(1, Math.ceil(points.length / maxPoints));
+    for (let i = 0; i < points.length; i += stride) {
+      const [x,y,index] = points[i];
+      const u = warp(x,cx,scale,dx), v = warp(y,cy,scale,dy);
+      if (u < 1 || u >= width - 1 || v < 1 || v >= height - 1) continue;
+      const at = v * width + u;
+      const original = previous[index], currentValue = gray[at];
+      const nearby = Math.min(Math.abs(original - gray[at-1]), Math.abs(original - gray[at+1]),
+        Math.abs(original - gray[at-width]), Math.abs(original - gray[at+width]));
+      const change = Math.min(Math.abs(original - currentValue), nearby + 9);
+      valid++;
+      if (change <= 22) good++;
+      loss += Math.min(change, 57);
     }
-    return {dx, dy, loss: valid ? loss / valid + .07 * (Math.abs(dx) + Math.abs(dy)) : Infinity,
-      fit: valid ? good / valid : 0};
+    return {dx,dy,scale,cx,cy,loss:valid ? loss/valid + .05*(Math.abs(dx)+Math.abs(dy)) + 5*Math.abs(1-scale) : Infinity,
+      fit:valid ? good/valid : 0, coverage: valid / Math.ceil(points.length/stride)};
   }
-  if (candidates.length < 18) return {dx: 0, dy: 0, fit: null};
-  let best = cost(0, 0);
-  const reach = Math.min(12, Math.round(width * .045));
-  for (let dy = -reach; dy <= reach; dy += 2) {
-    for (let dx = -reach; dx <= reach; dx += 2) {
-      const next = cost(dx, dy);
-      if (next.loss < best.loss) best = next;
+  const points = reference.context.length >= 32 ? reference.context : reference.anchor;
+  if (points.length < 18) return {dx:0,dy:0,scale:1,cx,cy,fit:null,coverage:1};
+  let best = cost(0,0,1,points);
+  if (best.loss < 9 && best.fit >= .84) return best;
+  const reach = Math.min(18, Math.round(width*.06));
+  for (const scale of [.82,.91,1,1.1,1.2]) {
+    for (let dy = -reach; dy <= reach; dy += 3) {
+      for (let dx = -reach; dx <= reach; dx += 3) {
+        const next = cost(dx,dy,scale,points,100);
+        if (next.coverage >= .72 && next.loss < best.loss) best = next;
+      }
     }
   }
-  const {dx, dy} = best;
-  for (let y = dy-1; y <= dy+1; y++) {
-    for (let x = dx-1; x <= dx+1; x++) {
-      const next = cost(x, y);
-      if (next.loss < best.loss) best = next;
+  const {dx,dy,scale} = best;
+  best = cost(dx,dy,scale,points);
+  for (const z of [scale-.04,scale,scale+.04]) {
+    for (let y = dy-2; y <= dy+2; y++) {
+      for (let x = dx-2; x <= dx+2; x++) {
+        const next = cost(x,y,z,points);
+        if (next.coverage >= .72 && next.loss < best.loss) best = next;
+      }
     }
+  }
+  // Reject a local coincidence where the surrounding video does not support
+  // the same geometry. A person can obscure the target without matching it.
+  if (reference.anchor.length > 90) {
+    const distant = cost(best.dx,best.dy,best.scale,reference.anchor,220);
+    if (distant.fit < .40) return {...best,fit:0};
   }
   return best;
 }
@@ -79,12 +102,13 @@ export function traceFrame(reference, current, {register = true} = {}) {
   const {width, height, gray, mask} = current;
   const source = reference.frame;
   if (source.width !== width || source.height !== height) return {state: cut, time: current.time};
-  const {dx, dy, fit} = register ? alignment(reference, current) : {dx: 0, dy: 0, fit: null};
+  const {dx,dy,scale,cx,cy,fit,coverage} = register ? alignment(reference,current) :
+    {dx:0,dy:0,scale:1,cx:0,cy:0,fit:null,coverage:1};
   const shifted = ([x,y]) => {
-    const u = x + dx, v = y + dy;
+    const u = warp(x,cx,scale,dx), v = warp(y,cy,scale,dy);
     return u > 0 && u < width - 1 && v > 0 && v < height - 1 ? v * width + u : -1;
   };
-  if (fit !== null && fit < .63) return {state: cut, time: current.time};
+  if (fit !== null && (fit < .66 || coverage < .72)) return {state:cut,time:current.time,fit};
   let bgMatches = 0;
   for (const point of reference.background) {
     const i = shifted(point);
@@ -92,7 +116,7 @@ export function traceFrame(reference, current, {register = true} = {}) {
   }
   const visibility = bgMatches / reference.background.length;
   if (visibility < .76 || current.polarity !== source.polarity) {
-    return {state: unclear, time: current.time, visibility, dx, dy};
+    return {state: unclear, time: current.time, visibility, dx, dy, scale};
   }
   let strong = 0, nearby = 0;
   for (const point of reference.strokes) {
@@ -103,23 +127,32 @@ export function traceFrame(reference, current, {register = true} = {}) {
   }
   const support = (strong + .48 * nearby) / reference.strokes.length;
   const state = support >= .78 ? present : support <= .34 ? earlier : unclear;
-  return {state, time: current.time, support, visibility, dx, dy};
+  return {state, time: current.time, support, visibility, dx, dy, scale};
 }
 
 export function appearanceBracket(rows) {
-  // Locate the beginning of the latest sustained match. Require two samples
-  // on either side and bound the gap across ambiguous frames.
-  let match = null, old = null;
-  for (let i = rows.length - 1; i > 0; i--) {
-    const a = rows[i], b = rows[i - 1];
-    if (a.state === cut || b.state === cut) break;
-    if (a.time - b.time > .76) continue;
-    if (a.state === present && b.state === present) { match = b; old = null; }
-    if (a.state === earlier && b.state === earlier && match) { old = a; break; }
+  // Two observations per side can straddle brief occlusion. A contradictory
+  // visible state resets half-confirmed evidence; an unaligned shot stops the trace.
+  let match = null, latestMatch = null, latestEarlier = null;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i];
+    if (row.state === cut) break;
+    if (row.state === present) {
+      if (latestMatch && latestMatch.time - row.time <= 2.5) match = row;
+      latestMatch = row;
+      latestEarlier = null;
+    } else if (row.state === earlier) {
+      if (latestEarlier && match && latestEarlier.time - row.time <= 1.5) {
+        if (match.time - latestEarlier.time > 6) return null;
+        return {before:latestEarlier.time,after:match.time,gap:match.time-latestEarlier.time,
+          earlierShift:[latestEarlier.dx ?? 0,latestEarlier.dy ?? 0,latestEarlier.scale ?? 1],
+          laterShift:[match.dx ?? 0,match.dy ?? 0,match.scale ?? 1]};
+      }
+      latestEarlier = row;
+      latestMatch = null;
+    }
   }
-  if (!old || !match || match.time - old.time > 6) return null;
-  return {before: old.time, after: match.time, gap: match.time - old.time,
-    earlierShift: [old.dx ?? 0, old.dy ?? 0], laterShift: [match.dx ?? 0, match.dy ?? 0]};
+  return null;
 }
 
 export function tracePixels(rgba, width, height, time) {

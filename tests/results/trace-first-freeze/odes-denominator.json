@@ -1,0 +1,186 @@
+{
+  "at": 10.5,
+  "box": [
+    0.472,
+    0.277,
+    0.557,
+    0.388
+  ],
+  "reference": {
+    "strokes": 106,
+    "background": 185,
+    "anchors": 2971
+  },
+  "registered": null,
+  "unregistered": null,
+  "rows": [
+    {
+      "state": "earlier",
+      "time": 0,
+      "support": 0.32037735849056603,
+      "visibility": 1,
+      "dx": -2,
+      "dy": -5
+    },
+    {
+      "state": "earlier",
+      "time": 0.5,
+      "support": 0.32037735849056603,
+      "visibility": 1,
+      "dx": 1,
+      "dy": -4
+    },
+    {
+      "state": "earlier",
+      "time": 1,
+      "support": 0.2079245283018868,
+      "visibility": 0.9945945945945946,
+      "dx": 0,
+      "dy": -4
+    },
+    {
+      "state": "earlier",
+      "time": 1.5,
+      "support": 0.30566037735849055,
+      "visibility": 1,
+      "dx": -1,
+      "dy": -3
+    },
+    {
+      "state": "earlier",
+      "time": 2,
+      "support": 0.3150943396226415,
+      "visibility": 0.9243243243243243,
+      "dx": -1,
+      "dy": -3
+    },
+    {
+      "state": "occluded",
+      "time": 2.5,
+      "support": 0.3475471698113208,
+      "visibility": 0.8108108108108109,
+      "dx": -1,
+      "dy": -3
+    },
+    {
+      "state": "occluded",
+      "time": 3,
+      "visibility": 0.5243243243243243,
+      "dx": -1,
+      "dy": -3
+    },
+    {
+      "state": "occluded",
+      "time": 3.5,
+      "visibility": 0.745945945945946,
+      "dx": -2,
+      "dy": -2
+    },
+    {
+      "state": "occluded",
+      "time": 4,
+      "visibility": 0.6756756756756757,
+      "dx": -2,
+      "dy": -2
+    },
+    {
+      "state": "matches",
+      "time": 4.5,
+      "support": 0.9166037735849056,
+      "visibility": 0.9891891891891892,
+      "dx": -2,
+      "dy": -1
+    },
+    {
+      "state": "occluded",
+      "time": 5,
+      "support": 0.749056603773585,
+      "visibility": 0.8918918918918919,
+      "dx": -2,
+      "dy": -1
+    },
+    {
+      "state": "occluded",
+      "time": 5.5,
+      "support": 0.6630188679245284,
+      "visibility": 0.8162162162162162,
+      "dx": -2,
+      "dy": -1
+    },
+    {
+      "state": "occluded",
+      "time": 6,
+      "visibility": 0.7135135135135136,
+      "dx": -1,
+      "dy": 0
+    },
+    {
+      "state": "occluded",
+      "time": 6.5,
+      "visibility": 0.745945945945946,
+      "dx": -1,
+      "dy": -1
+    },
+    {
+      "state": "occluded",
+      "time": 7,
+      "support": 0.5818867924528301,
+      "visibility": 0.772972972972973,
+      "dx": -1,
+      "dy": -1
+    },
+    {
+      "state": "occluded",
+      "time": 7.5,
+      "support": 0.7732075471698112,
+      "visibility": 0.918918918918919,
+      "dx": -1,
+      "dy": -1
+    },
+    {
+      "state": "matches",
+      "time": 8,
+      "support": 0.791320754716981,
+      "visibility": 0.8594594594594595,
+      "dx": -1,
+      "dy": -1
+    },
+    {
+      "state": "occluded",
+      "time": 8.5,
+      "visibility": 0.7405405405405405,
+      "dx": -1,
+      "dy": -1
+    },
+    {
+      "state": "occluded",
+      "time": 9,
+      "visibility": 0.6810810810810811,
+      "dx": -1,
+      "dy": -1
+    },
+    {
+      "state": "occluded",
+      "time": 9.5,
+      "visibility": 0.6702702702702703,
+      "dx": -1,
+      "dy": -1
+    },
+    {
+      "state": "occluded",
+      "time": 10,
+      "support": 0.7656603773584906,
+      "visibility": 0.8810810810810811,
+      "dx": -1,
+      "dy": 0
+    },
+    {
+      "state": "matches",
+      "time": 10.5,
+      "support": 0.9509433962264151,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0
+    }
+  ]
+}
