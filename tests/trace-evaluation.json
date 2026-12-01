@@ -1,0 +1,13 @@
+{
+  "protocol": "Box and reference emulate a user pausing after a change, and were defined from source frames before running the frozen trace on these excerpts. Positive brackets are verified against the original video for absence/presence of the selected target. Controls expect abstention. Gold windows are relative to each local excerpt.",
+  "development": {"clip": 1, "ref": 124, "box": "0.68,0.665,0.79,0.74", "window": 18, "event": [120, 121.5], "target": "two zeros below the right-hand matrix"},
+  "heldOut": [
+    {"id": "derivatives-arrow", "clip": 5, "ref": 12.5, "box": "0.68,0.365,0.725,0.515", "window": 13, "event": [9, 12], "target": "downward arrow and 1 under the limit factor"},
+    {"id": "derivatives-theta", "clip": 6, "ref": 11.5, "box": "0.716,0.31,0.797,0.40", "window": 12, "event": [8, 10], "target": "theta symbol inside the circle angle"},
+    {"id": "derivatives-p", "clip": 6, "ref": 5, "box": "0.854,0.157,0.918,0.259", "window": 8, "event": [2, 4], "target": "P label beside the diagonal endpoint"},
+    {"id": "odes-denominator", "clip": 7, "ref": 10.5, "box": "0.472,0.277,0.557,0.388", "window": 11, "event": [3, 6], "target": "dt under the fraction bar"},
+    {"id": "derivatives-pointing", "clip": 5, "ref": 12.5, "box": "0.64,0.16,0.78,0.355", "window": 13, "control": "already-written fraction with pointing nearby"},
+    {"id": "odes-numerator", "clip": 7, "ref": 10.5, "box": "0.466,0.20,0.562,0.268", "window": 11, "control": "already-written numerator during occlusion and pointing"},
+    {"id": "derivatives-cut", "clip": 4, "ref": 14.5, "box": "0.77,0.09,0.95,0.21", "window": 13, "control": "hard reframing before same-shot before evidence can be established"}
+  ]
+}

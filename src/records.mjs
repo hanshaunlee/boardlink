@@ -1,19 +1,21 @@
 function recordingMatches(value, source) {
-  return value?.version === 14 && /^[a-f0-9]{64}$/.test(value.key) && value.key === source.key
+  return [14, 15].includes(value?.version) && /^[a-f0-9]{64}$/.test(value.key) && value.key === source.key
     && Number.isFinite(value.duration) && Math.abs(value.duration - source.duration) <= .25;
 }
 
 function validateStep(item, duration) {
   if (!item || typeof item.id !== 'string' || !item.id || item.id.length > 80 ||
     !Number.isFinite(item.before) || !Number.isFinite(item.after) || item.before < 0 ||
-    item.after <= item.before || item.after > duration || !['manual', 'scan'].includes(item.origin) ||
+    item.after <= item.before || item.after > duration || !['manual', 'scan', 'trace'].includes(item.origin) ||
     typeof item.prompt !== 'string' || item.prompt.length > 180 ||
     typeof item.notes !== 'string' || item.notes.length > 2000) throw new Error('Invalid step.');
-  if (item.box !== undefined && (!Array.isArray(item.box) || item.box.length !== 4 ||
-    !item.box.every(x => Number.isFinite(x) && x >= 0 && x <= 1) ||
-    item.box[0] >= item.box[2] || item.box[1] >= item.box[3])) throw new Error('Invalid step region.');
-  const {id, before, after, origin, box, prompt, notes} = item;
-  return {id, before, after, origin, box, prompt, notes};
+  for (const box of [item.box, item.beforeBox, item.afterBox]) {
+    if (box !== undefined && (!Array.isArray(box) || box.length !== 4 ||
+      !box.every(x => Number.isFinite(x) && x >= 0 && x <= 1) ||
+      box[0] >= box[2] || box[1] >= box[3])) throw new Error('Invalid step region.');
+  }
+  const {id, before, after, origin, box, beforeBox, afterBox, prompt, notes} = item;
+  return {id, before, after, origin, box, ...(beforeBox && {beforeBox}), ...(afterBox && {afterBox}), prompt, notes};
 }
 
 export function validatedSteps(value, source) {
@@ -25,16 +27,16 @@ export function validatedSteps(value, source) {
 }
 
 export function makeChallenge(source, step, includeNotes, id) {
-  const {before, after, origin, box} = step;
+  const {before, after, origin, box, beforeBox, afterBox} = step;
   const prompt = step.prompt.trim() || 'What changed between these two frames?';
   return {
-    version: 14, kind: 'boardlink-challenge', key: source.key, duration: source.duration,
-    step: {id, before, after, origin, box, prompt, notes: includeNotes ? step.notes : ''},
+    version: 15, kind: 'boardlink-challenge', key: source.key, duration: source.duration,
+    step: {id, before, after, origin, box, beforeBox, afterBox, prompt, notes: includeNotes ? step.notes : ''},
   };
 }
 
 export function readChallenge(value, source = null) {
-  if (value?.kind !== 'boardlink-challenge' || value.version !== 14 ||
+  if (value?.kind !== 'boardlink-challenge' || ![14, 15].includes(value.version) ||
     !/^[a-f0-9]{64}$/.test(value.key) || !Number.isFinite(value.duration) || value.duration <= 0) {
     throw new Error('Choose a Boardlink challenge file.');
   }

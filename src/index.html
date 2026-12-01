@@ -53,10 +53,10 @@
       <section class="side">
         <div class="panel">
           <h2>Find a change</h2>
-          <p class="muted">Scan around the playhead for persistent ink changes. Narrow the scan area if there’s movement around the board.</p>
-          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="cancel" hidden>Stop</button></div>
+          <p class="muted">Scan for changes, or pause on a visible edit, draw a tight area around it, and trace that region backward.</p>
+          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="trace">Trace selected ink</button><button id="cancel" hidden>Stop</button></div>
           <p id="scanStatus" class="status" role="status"></p>
-          <div id="suggestions" class="stack"></div>
+          <div id="suggestions" class="stack"></div><div id="traceTimeline" hidden></div>
         </div>
         <div class="panel">
           <h2>Saved steps <span id="numSaved"></span></h2>

@@ -1,7 +1,8 @@
-import {EditScan, inkFrame} from './detector.mjs';
+import {EditScan} from './detector.mjs';
 import {checkMath} from './math.mjs';
 import {validatedSteps, makeChallenge, readChallenge} from './records.mjs';
 import {moveBracket, probeTime, startBracket} from './bracket.mjs';
+import {appearanceBracket, traceFrame, traceReference, tracePixels} from './trace.mjs';
 
 const el = id => document.getElementById(id);
 const video = el('player');
@@ -135,7 +136,8 @@ async function openRecording(file) {
     message('sessionStatus', '');
     message('scanStatus', '');
     el('suggestions').replaceChildren();
-    el('scan').disabled = false;
+    el('scan').disabled = el('trace').disabled = false;
+    el('traceTimeline').hidden = true;
     el('cancel').hidden = true;
     if (pendingChallenge) showChallenge();
   } catch (error) {
@@ -214,7 +216,7 @@ el('resetArea').onclick = () => { active.box = [...full]; syncArea(); closeArea(
 el('areaForm').onsubmit = event => {
   event.preventDefault();
   const [a, b, c, d] = ['left', 'top', 'right', 'bottom'].map(id => Number(el(id).value) / 100);
-  if (a + c > .9 || b + d > .9) { message('scanStatus', 'Leave at least 10% of the frame on each axis.'); return; }
+  if (a + c > .96 || b + d > .96) { message('scanStatus', 'Leave at least 4% of the frame on each axis.'); return; }
   active.box = [a, b, 1 - c, 1 - d];
   syncArea(); closeArea();
 };
@@ -236,7 +238,7 @@ el('drawArea').onpointermove = event => {
   paintOutline();
 };
 el('drawArea').onpointerup = () => {
-  if (drawBox && drawBox[2] - drawBox[0] >= .1 && drawBox[3] - drawBox[1] >= .1) {
+  if (drawBox && drawBox[2] - drawBox[0] >= .04 && drawBox[3] - drawBox[1] >= .04) {
     active.box = drawBox;
     syncArea(); closeArea();
   } else {
@@ -248,33 +250,99 @@ el('drawArea').onpointercancel = () => { drawStart = drawBox = null; paintOutlin
 window.addEventListener('resize', paintOutline);
 window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) closeArea(); });
 
-el('scan').onclick = async () => {
+el('scan').onclick = () => runScan(false);
+el('trace').onclick = () => runScan(true);
+
+function paintTrace(rows) {
+  const panel = el('traceTimeline'), tray = document.createElement('div'), title = document.createElement('h3');
+  panel.hidden = false;
+  title.textContent = 'Evidence timeline';
+  tray.className = 'timeline';
+  const stride = Math.max(1, Math.ceil(rows.length / 48));
+  const labels = {matches:'Matches selected ink', earlier:'Earlier appearance', occluded:'Obscured or uncertain', unaligned:'Could not align scene'};
+  for (const [index, row] of rows.entries()) {
+    if (index % stride && index !== rows.length - 1) continue;
+    const name = clock(row.time) + ' · ' + labels[row.state];
+    const cell = button('', () => jump(row.time));
+    cell.className = row.state;
+    cell.title = name;
+    cell.setAttribute('aria-label', name);
+    tray.append(cell);
+  }
+  const key = document.createElement('p');
+  key.className = 'trace-key';
+  key.textContent = 'Gold: earlier appearance. Green: match. Striped: uncertain. Gray: scene mismatch.';
+  panel.replaceChildren(title, tray, key);
+}
+
+function tracePresentation(rows, reference, crop) {
+  paintTrace(rows);
+  const hit = appearanceBracket(rows);
+  if (!hit) {
+    message('scanStatus', 'No supported earlier state in this window. Browse the frames, or select a smaller region.');
+    el('suggestions').append(button('Browse nearby frames', () => openStrip(video.currentTime)));
+    return;
+  }
+  const shifted = ([dx, dy]) => crop.map((x, i) => i % 2
+    ? clamp(x + dy / reference.frame.height, 0, 1) : clamp(x + dx / reference.frame.width, 0, 1));
+  message('scanStatus', 'Found a ' + hit.gap.toFixed(1) + '-second evidence interval. Check the original frames.');
+  el('suggestions').append(button(clock(hit.before) + ' → ' + clock(hit.after) + ' · Compare evidence', () => {
+    setPair({before: hit.before, after: hit.after, beforeBox: shifted(hit.earlierShift),
+      afterBox: shifted(hit.laterShift), origin: 'trace'}, true);
+  }));
+}
+
+async function runScan(tracing) {
   const source = active;
   if (!source || source.scan) return;
   closeArea();
   const length = Math.min(source.duration, Number(el('scanLength').value));
-  const start = clamp(video.currentTime - length / 2, 0, source.duration - length);
-  const stop = Math.min(start + length, clipEnd(source.duration));
+  const at = clamp(video.currentTime, 0, clipEnd(source.duration));
+  const start = tracing ? Math.max(0, at - length) : clamp(at - length / 2, 0, source.duration - length);
+  const stop = tracing ? at : Math.min(start + length, clipEnd(source.duration));
   const crop = [...source.box];
+  if (tracing && (crop[2] - crop[0]) * (crop[3] - crop[1]) > .24) {
+    message('scanStatus', 'Pause where the ink is visible. Select a small area around the exact strokes to trace.');
+    el('region').focus();
+    return;
+  }
   const ctrl = new AbortController();
   const media = makeReader(), scanner = new EditScan();
   source.scan = ctrl;
-  el('scan').disabled = true;
+  el('scan').disabled = el('trace').disabled = true;
+  el('traceTimeline').hidden = true;
   el('cancel').hidden = false;
   el('suggestions').replaceChildren();
-  message('scanStatus', 'Scanning ' + clock(start) + '–' + clock(stop) + '…');
+  message('scanStatus', (tracing ? 'Tracing ' : 'Scanning ') + clock(start) + '–' + clock(stop) + '…');
   try {
     await mediaEvent(media, 'loadeddata', () => { media.src = source.url; }, ctrl.signal);
-    const samples = Math.floor((stop - start) * 2) + 1;
-    for (let index = 0; index < samples; index++) {
-      const time = start + index / 2;
+    const readFrame = async (time, area, limit) => {
       await seek(media, time, ctrl.signal);
-      const frame = snap(media, 240, crop);
-      const data = frame.getContext('2d').getImageData(0, 0, frame.width, frame.height).data;
-      scanner.push({...inkFrame(data, frame.width, frame.height), time});
-      if (index % 6 === 0 && active === source) message('scanStatus', 'Scanning ' + (index + 1) + ' of ' + samples + ' frames…');
+      const frame = snap(media, limit, area);
+      const bytes = frame.getContext('2d').getImageData(0, 0, frame.width, frame.height).data;
+      return tracePixels(bytes, frame.width, frame.height, time);
+    };
+    let reference;
+    if (tracing) {
+      reference = traceReference(await readFrame(at, full, 320), crop);
+      if (!reference) {
+        if (active === source) message('scanStatus', 'The selected region needs more visible strokes and background. Try a clearer frame or a slightly larger area.');
+        return;
+      }
+    }
+    const rows = [];
+    const samples = Math.floor((stop - start) * 2) + 1;
+    // Align the trace sample grid to the reference so that the final two samples
+    // test the visual state near exactly where the student paused.
+    for (let index = 0; index < samples; index++) {
+      const time = tracing ? stop - (samples - 1 - index) / 2 : start + index / 2;
+      const pixels = await readFrame(time, tracing ? full : crop, tracing ? 320 : 240);
+      if (tracing) rows.push(traceFrame(reference, pixels));
+      else scanner.push(pixels);
+      if (index % 6 === 0 && active === source) message('scanStatus', (tracing ? 'Tracing ' : 'Scanning ') + (index + 1) + ' of ' + samples + ' frames…');
     }
     if (active !== source || ctrl.signal.aborted) return;
+    if (tracing) { tracePresentation(rows, reference, crop); return; }
     const results = scanner.results();
     const shown = results.length > 12
       ? [...results].sort((a, b) => b.score - a.score).slice(0, 12).sort((a, b) => a.time - b.time) : results;
@@ -297,11 +365,11 @@ el('scan').onclick = async () => {
     unload(media);
     source.scan = null;
     if (active === source) {
-      el('scan').disabled = false;
+      el('scan').disabled = el('trace').disabled = false;
       el('cancel').hidden = true;
     }
   }
-};
+}
 el('cancel').onclick = () => active?.scan?.abort();
 
 async function openStrip(center, moveFocus = true) {
@@ -373,12 +441,12 @@ function updatePair(next) {
   el('saveStep').disabled = el('makeChallenge').disabled = !valid;
   el('pinpoint').disabled = !valid || pair.after - pair.before <= .5;
   message('saveStep', pair.id ? 'Update step' : 'Save step');
-  const label = pair.origin === 'scan' ? 'Scan suggestion. Review the outlined region against both full source frames.' : 'Frames selected by you.';
+  const label = pair.origin === 'scan' ? 'Scan suggestion. Review the outlined region against both full source frames.' : pair.origin === 'trace' ? 'Trace suggestion. Compare the marked regions in their original frames.' : 'Frames selected by you.';
   message('pairStatus', !visible ? '' : valid ? label : 'Mark two frames in chronological order.');
   for (const side of ['before', 'after']) {
     const canvas = el(side + 'Frame'), empty = el(side + 'Empty');
     const jumpButton = el(side === 'before' ? 'jumpBefore' : 'jumpAfter');
-    const at = pair[side], box = pair.box;
+    const at = pair[side], box = pair[side + 'Box'] ?? pair.box;
     jumpButton.disabled = !Number.isFinite(at);
     jumpButton.textContent = Number.isFinite(at) ? 'Jump to ' + clock(at) : 'Jump';
     jumpButton.onclick = () => jump(at, true);
@@ -410,7 +478,7 @@ function updatePair(next) {
 function mark(side, focus) {
   video.pause();
   setPair({...pair, [side]: clamp(video.currentTime, 0, clipEnd(active.duration)),
-    origin: 'manual', box: undefined, prompt: el('prompt').value, notes: el('notes').value}, focus);
+    origin: 'manual', box: undefined, beforeBox: undefined, afterBox: undefined, prompt: el('prompt').value, notes: el('notes').value}, focus);
   if (!focus) message('stripStatus', (side === 'before' ? 'Before' : 'After') + ' marked at ' + clock(video.currentTime) + '.');
 }
 el('markBefore').onclick = () => mark('before', true);
@@ -462,7 +530,7 @@ for (const [id, choice] of [...probeChoices.map((id, i) => [id, ['later', 'earli
 }
 el('useBracket').onclick = () => {
   el('pinpointDialog').close();
-  setPair({...pair, before: bracket.before, after: bracket.after, origin: 'manual', box: undefined,
+  setPair({...pair, before: bracket.before, after: bracket.after, origin: 'manual', box: undefined, beforeBox: undefined, afterBox: undefined,
     prompt: el('prompt').value, notes: el('notes').value}, true);
 };
 
@@ -541,7 +609,7 @@ function downloadJson(value, name) {
 
 el('export').onclick = () => {
   const {key, duration, file, steps} = active;
-  downloadJson({version: 14, key, duration, steps}, file.name.replace(/\.[^.]+$/, '') + '.boardlink.json');
+  downloadJson({version: 15, key, duration, steps}, file.name.replace(/\.[^.]+$/, '') + '.boardlink.json');
   active.dirty = false;
   message('sessionStatus', 'Session file prepared. Reopen it with this video to continue.');
 };
