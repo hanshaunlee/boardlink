@@ -9,8 +9,12 @@ import {setTimeout as delay} from 'node:timers/promises';
 
 const clipUrl = new URL('../fixtures/Original board exercise.mp4', import.meta.url);
 const source = readFileSync(clipUrl);
-const output = execFileSync('ffmpeg', ['-v','error','-i',fileURLToPath(clipUrl),'-an',
-  '-vf','fps=10,scale=320:180,format=rgba','-f','rawvideo','-'], {maxBuffer: 70_000_000});
+const codeUrl = new URL('../fixtures/Original code walkthrough.mp4', import.meta.url);
+function decode(url) {
+  return execFileSync('ffmpeg',['-v','error','-i',fileURLToPath(url),'-an',
+    '-vf','fps=10,scale=320:180,format=rgba','-f','rawvideo','-'],{maxBuffer:70_000_000});
+}
+const output=decode(clipUrl), codeOutput=decode(codeUrl);
 const width = 320, height = 180, bytesPerFrame = width * height * 4;
 const html = readFileSync(new URL('../dist/Boardlink Demo.html', import.meta.url), 'utf8');
 const [, script] = html.match(/<script>([\s\S]+)<\/script>/);
@@ -50,11 +54,14 @@ class Video extends Element {
   time = 0;
   videoWidth = width;
   videoHeight = height;
-  duration = output.length / bytesPerFrame / 10;
+  frames=output;
+  get duration(){return this.frames.length/bytesPerFrame/10}
+  get src(){return this.media}
   readyState = 2;
   seeking = false;
   set src(key) {
     this.media = key;
+    this.frames=blobs.get(key)?.name==='Original code walkthrough.mp4'?codeOutput:output;
     this.time = 0;
     queueMicrotask(() => this.dispatchEvent(new Event('loadeddata')));
   }
@@ -80,7 +87,7 @@ class Canvas extends Element {
     return {
       drawImage: (img, x, y, sw, sh) => {
         const data = img instanceof Video
-          ? output.subarray(Math.floor(img.currentTime * 10 + 1e-5) * bytesPerFrame)
+          ? img.frames.subarray(Math.floor(img.currentTime * 10 + 1e-5) * bytesPerFrame)
           : img.data;
         const w = img instanceof Video ? width : img.width;
         const h = img instanceof Video ? height : img.height;
@@ -150,6 +157,17 @@ await expectPair();
 assert.match(el('pairStatus').textContent,/Trace suggestion/);
 assert.equal(el('player').currentTime,12);
 
+await el('codeExample').click();
+assert.equal(el('sourceTitle').textContent,'Original code walkthrough');
+await el('traceExample').click();
+assert.match(el('scanStatus').textContent,/evidence interval/);
+assert.match(el('suggestions').children[0].textContent,/0:07\.\d → 0:09\.\d/);
+const traceTurns=el('traceTimeline').children[1].children;
+assert.ok(traceTurns.some(node=>(node.getAttribute('aria-label')??'').includes('partial selected strokes')));
+el('suggestions').children[0].click();
+await expectPair();
+assert.equal(el('player').currentTime,13);
+
 await choose('videoFile', file);
 await waitFor(() => el('sourceTitle').textContent === 'My own recording');
 el('player').currentTime = 12;
@@ -216,6 +234,7 @@ for (const [mode, a, b, expected] of [
   ['relation','x/(x-1)>0','x*(x-1)>0', /^Equivalent/],
   ['derivative','1/(x-2)','-1/(x-2)^2', /^Correct derivative/],
   ['convex','2,1;1,2','', /^Positive definite/],
+  ['row','2,1,5;1,-1,4','3,0,9', /^Exact row combination/],
 ]) {
   el('mathMode').value = mode;
   el('mathMode').onchange();
@@ -225,4 +244,4 @@ for (const [mode, a, b, expected] of [
   assert.match(el('mathResult').textContent, expected);
 }
 assert.match(html, /connect-src 'none'/);
-console.log('Built entry point passed in VM with real decoded frames: sample search and trace, local file, abstention, manual recovery, guided narrowing, session and challenge round trips, bounded replay, captions, and math.');
+console.log('Built entry point passed in VM with real decoded frames: board and code trace with bounded refinement, local file, abstention, manual recovery, guided narrowing, session and challenge round trips, bounded replay, captions, and math.');

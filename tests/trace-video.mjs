@@ -1,6 +1,8 @@
 // Run the same target-trace core on a locally decoded, authorized recording.
 import {spawn, execFileSync} from 'node:child_process';
 import {traceReference, traceFrame, tracePixels, appearanceBracket} from '../src/trace.mjs';
+import {evidenceReference} from '../src/evidence-features.mjs';
+import {verifyFrame} from '../src/evidence.mjs';
 
 const [file, ref, normalized, seconds = '30'] = process.argv.slice(2);
 const box = normalized?.split(',').map(Number);
@@ -17,7 +19,8 @@ const start = at - Math.floor(Math.min(length,at)*2)/2, filter = 'scale='+width+
 const rgba = execFileSync('ffmpeg',['-nostdin','-v','error','-ss',String(at),'-i',file,'-an','-vf',filter,
   '-frames:v','1','-f','rawvideo','-'],{maxBuffer:500_000});
 if (rgba.length !== bytes) throw new Error('Reference frame is outside the recording.');
-const reference = traceReference(tracePixels(rgba, width, height, at), box);
+const selected=tracePixels(rgba,width,height,at);
+const reference=traceReference(selected,box), signature=evidenceReference(selected,box);
 if (!reference) {
   console.log(JSON.stringify({at, box, reason:'insufficient reference texture'}, null, 2));
   process.exit(0);
@@ -30,17 +33,19 @@ const done = new Promise((resolve,reject) => {
   proc.on('close',code => code === 0 ? resolve() : reject(new Error('FFmpeg exit code '+code)));
 });
 let tail = Buffer.alloc(0), index = 0;
-const rows = [], stationary = [];
+const rows = [], stationary = [], verified = [];
 for await (const chunk of proc.stdout) {
   const raw = Buffer.concat([tail,chunk]);
   let offset = 0;
   for (; offset+bytes <= raw.length; offset+=bytes) {
     const pixels = tracePixels(raw.subarray(offset,offset+bytes), width,height,start + (index++)/2);
-    rows.push(traceFrame(reference,pixels));
+    const coarse=traceFrame(reference,pixels);
+    rows.push(coarse);
+    verified.push(verifyFrame(signature,pixels,coarse));
     stationary.push(traceFrame(reference,pixels,{register:false}));
   }
   tail = raw.subarray(offset);
 }
 await done;
 console.log(JSON.stringify({at,box,reference:{strokes:reference.strokes.length,background:reference.background.length,anchors:reference.anchor.length},
-  registered:appearanceBracket(rows),unregistered:appearanceBracket(stationary),rows},null,2));
+  registered:appearanceBracket(rows),unregistered:appearanceBracket(stationary),verified:appearanceBracket(verified),rows,verifiedRows:verified},null,2));

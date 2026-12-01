@@ -17,7 +17,7 @@
 <section id="study">
   <div class="intro">
     <div><h1>Rewind the step.</h1><p>Find what changed in a recording, compare the source frames, and save the explanation in your own words.</p></div>
-    <div class="actions"><label class="button primary" for="videoFile">Open recording</label><input class="visually-hidden" type="file" id="videoFile" accept="video/*"><button id="sample">Try a sample</button><label class="button" for="challengeFile">Open challenge</label><input class="visually-hidden" id="challengeFile" type="file" accept=".json,application/json"></div>
+    <div class="actions"><label class="button primary" for="videoFile">Open recording</label><input class="visually-hidden" type="file" id="videoFile" accept="video/*"><button id="sample">Try a board replay</button><button id="codeExample">Try a code replay</button><label class="button" for="challengeFile">Open challenge</label><input class="visually-hidden" id="challengeFile" type="file" accept=".json,application/json"></div>
   </div>
   <p id="notice" class="notice" role="status">Open a recording to play it right away. Scanning and captions are optional.</p>
   <section id="empty" class="empty">
@@ -54,7 +54,7 @@
         <div class="panel">
           <h2>Find a change</h2>
           <p class="muted">Scan for changes, or pause on a visible edit, draw a tight area around it, and trace that region backward.</p>
-          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="trace">Trace selected ink</button><button id="traceExample" hidden>Trace the sample equation</button><button id="cancel" hidden>Stop</button></div>
+          <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" class="primary">Scan</button><button id="trace">Trace selected ink</button><button id="traceExample" hidden>Trace the sample</button><button id="cancel" hidden>Stop</button></div>
           <p id="scanStatus" class="status" role="status"></p>
           <div id="suggestions" class="stack"></div><div id="traceTimeline" hidden></div>
         </div>
@@ -91,7 +91,7 @@
   <h1>Math checker</h1>
   <p>Enter expressions you transcribed from the source. The checker reports exact results within its supported scope.</p>
   <form id="mathForm" class="panel math-form">
-    <label>Check <select id="mathMode"><option value="relation">Same equation or inequality solutions</option><option value="derivative">Derivative, with domain comparison</option><option value="convex">Constant Hessian block</option></select></label>
+    <label>Check <select id="mathMode"><option value="relation">Same equation or inequality solutions</option><option value="derivative">Derivative, with domain comparison</option><option value="convex">Constant Hessian block</option><option value="row">Exact linear row combination</option></select></label>
     <label id="leftMathLabel"><span>Original relation</span><input id="mathA" spellcheck="false" required placeholder="(x^2-1)/(x-1) = 2"></label>
     <label id="rightMathLabel"><span>Proposed relation</span><input id="mathB" spellcheck="false" placeholder="x+1 = 2"></label>
     <p id="mathHelp" class="muted">Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, &lt;, &lt;=, &gt;, &gt;=.</p>

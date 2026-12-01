@@ -3,6 +3,8 @@ import {checkMath} from './math.mjs';
 import {validatedSteps, makeChallenge, readChallenge} from './records.mjs';
 import {moveBracket, probeTime, startBracket} from './bracket.mjs';
 import {appearanceBracket, traceFrame, traceReference, tracePixels} from './trace.mjs';
+import {evidenceReference} from './evidence-features.mjs';
+import {refineEvidence, verifyFrame} from './evidence.mjs';
 
 const el = id => document.getElementById(id);
 const video = el('player');
@@ -98,7 +100,7 @@ async function fingerprint(file) {
   return [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, '0')).join('');
 }
 
-async function openRecording(file, {sample = false} = {}) {
+async function openRecording(file, {sample = null} = {}) {
   if (!file) return;
   if (active?.dirty && !confirm('Open a different recording and discard this session’s unsaved changes?')) return;
   const request = ++loadRequest;
@@ -118,7 +120,7 @@ async function openRecording(file, {sample = false} = {}) {
       URL.revokeObjectURL(active.url);
     }
     video.pause();
-    active = {file, url, reader, duration, key, life, stills: Promise.resolve(), box: [...full], cues: [], steps: [], dirty: false};
+    active = {file, url, reader, duration, key, life, sample, stills: Promise.resolve(), box: [...full], cues: [], steps: [], dirty: false};
     video.src = url;
     video.load();
     el('workspace').hidden = false;
@@ -139,6 +141,7 @@ async function openRecording(file, {sample = false} = {}) {
     el('scan').disabled = el('trace').disabled = el('traceExample').disabled = false;
     el('traceTimeline').hidden = true;
     el('traceExample').hidden = !sample;
+    if (sample) message('traceExample',sample.label);
     el('cancel').hidden = true;
     if (pendingChallenge) showChallenge();
   } catch (error) {
@@ -153,10 +156,14 @@ el('videoFile').onchange = event => {
   event.target.value = '';
   void openRecording(file);
 };
-el('sample').onclick = () => {
-  const bytes = Uint8Array.from(atob(SAMPLE_MP4), character => character.charCodeAt(0));
-  void openRecording(new File([bytes], 'Original board exercise.mp4', {type: 'video/mp4'}), {sample:true});
-};
+function openSample(bytes,name,sample){
+  const content=Uint8Array.from(atob(bytes),character=>character.charCodeAt(0));
+  return openRecording(new File([content],name,{type:'video/mp4'}),{sample});
+}
+el('sample').onclick = ()=>openSample(SAMPLE_MP4,'Original board exercise.mp4',
+  {box:[.147,.58,.408,.78],time:12,label:'Trace the new equation'});
+el('codeExample').onclick = ()=>openSample(CODE_MP4,'Original code walkthrough.mp4',
+  {box:[.19,.456,.495,.592],time:13,label:'Trace the new code'});
 window.addEventListener('beforeunload', event => {
   if (active?.dirty) { event.preventDefault(); event.returnValue = ''; }
 });
@@ -254,11 +261,12 @@ window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el(
 el('scan').onclick = () => runScan(false);
 el('trace').onclick = () => runScan(true);
 el('traceExample').onclick = () => {
-  if (!active) return;
-  active.box = [.147,.58,.408,.78];
+  if (!active?.sample) return;
+  const {box,time}=active.sample;
+  active.box=[...box];
   syncArea();
-  jump(12);
-  return runScan(true,12);
+  jump(time);
+  return runScan(true,time);
 };
 
 function paintTrace(rows) {
@@ -267,10 +275,10 @@ function paintTrace(rows) {
   title.textContent = 'Evidence timeline';
   tray.className = 'timeline';
   const stride = Math.max(1, Math.ceil(rows.length / 48));
-  const labels = {matches:'Matches selected ink', earlier:'Earlier appearance', occluded:'Obscured or uncertain', unaligned:'Could not align scene'};
+  const labels = {matches:'Complete selected strokes', earlier:'Earlier appearance', occluded:'Partial, obscured or uncertain', unaligned:'Could not align scene'};
   for (const [index, row] of rows.entries()) {
     if (index % stride && index !== rows.length - 1) continue;
-    const name = clock(row.time) + ' · ' + labels[row.state];
+    const name = clock(row.time) + ' · ' + labels[row.state] + (row.why ? ' · ' + row.why : '');
     const cell = button('', () => jump(row.time));
     cell.className = row.state;
     cell.title = name;
@@ -283,23 +291,24 @@ function paintTrace(rows) {
   panel.replaceChildren(title, tray, key);
 }
 
-function tracePresentation(rows, reference, crop) {
+function tracePresentation(rows, reference, crop, hit, coarse) {
   paintTrace(rows);
-  const hit = appearanceBracket(rows);
-  if (!hit) {
-    message('scanStatus', 'No supported earlier state in this window. Browse the frames, or select a smaller region.');
-    el('suggestions').append(button('Browse nearby frames', () => openStrip(video.currentTime)));
-    return;
-  }
   const shifted = ([dx,dy,scale]) => crop.map((x,i) => {
     const center = (crop[i%2] + crop[i%2+2]) / 2;
     return clamp(center + (x-center)*scale + (i%2 ? dy/reference.frame.height : dx/reference.frame.width),0,1);
   });
-  message('scanStatus', 'Found a ' + hit.gap.toFixed(1) + '-second evidence interval. Check the original frames.');
-  el('suggestions').append(button(clock(hit.before) + ' → ' + clock(hit.after) + ' · Compare evidence', () => {
-    setPair({before: hit.before, after: hit.after, beforeBox: shifted(hit.earlierShift),
-      afterBox: shifted(hit.laterShift), origin: 'trace'}, true);
-  }));
+  const compare = (pair, label, verified) => button(label, () => {
+    setPair({before:pair.before,after:pair.after,beforeBox:shifted(pair.earlierShift),
+      afterBox:shifted(pair.laterShift),origin:verified?'trace':'review'},true);
+  });
+  if (!hit) {
+    message('scanStatus','Could not confirm both appearances. Check a frame manually or browse nearby.');
+    if(coarse) el('suggestions').append(compare(coarse,'Inspect unverified interval',false));
+    el('suggestions').append(button('Browse nearby frames', () => openStrip(video.currentTime)));
+    return;
+  }
+  message('scanStatus','Found a '+hit.gap.toFixed(1)+'-second evidence interval. Check the original frames.');
+  el('suggestions').append(compare(hit,clock(hit.before)+' → '+clock(hit.after)+' · Compare evidence',true));
 }
 
 async function runScan(tracing, referenceTime = video.currentTime) {
@@ -332,27 +341,43 @@ async function runScan(tracing, referenceTime = video.currentTime) {
       const bytes = frame.getContext('2d').getImageData(0, 0, frame.width, frame.height).data;
       return tracePixels(bytes, frame.width, frame.height, time);
     };
-    let reference;
+    let reference, signature;
     if (tracing) {
-      reference = traceReference(await readFrame(at, full, 320), crop);
-      if (!reference) {
+      const selected = await readFrame(at,full,320);
+      reference = traceReference(selected,crop);
+      signature = evidenceReference(selected,crop);
+      if (!reference || !signature) {
         if (active === source) message('scanStatus', 'The selected region needs more visible strokes and background. Try a clearer frame or a slightly larger area.');
         return;
       }
     }
-    const rows = [];
+    const rows = [], coarseRows = [];
     const samples = Math.floor((stop - start) * 2) + 1;
     // Align the trace sample grid to the reference so that the final two samples
     // test the visual state near exactly where the student paused.
     for (let index = 0; index < samples; index++) {
       const time = tracing ? stop - (samples - 1 - index) / 2 : start + index / 2;
       const pixels = await readFrame(time, tracing ? full : crop, tracing ? 320 : 240);
-      if (tracing) rows.push(traceFrame(reference, pixels));
+      if (tracing) {
+        const coarse = traceFrame(reference,pixels);
+        coarseRows.push(coarse);
+        rows.push(verifyFrame(signature,pixels,coarse));
+      }
       else scanner.push(pixels);
       if (index % 6 === 0 && active === source) message('scanStatus', (tracing ? 'Tracing ' : 'Scanning ') + (index + 1) + ' of ' + samples + ' frames…');
     }
     if (active !== source || ctrl.signal.aborted) return;
-    if (tracing) { tracePresentation(rows, reference, crop); return; }
+    if (tracing) {
+      const hit=appearanceBracket(rows), coarse=appearanceBracket(coarseRows);
+      const result=await refineEvidence(hit,async time=>{
+        const frame=await readFrame(time,full,320);
+        return verifyFrame(signature,frame,traceFrame(reference,frame));
+      });
+      if(active===source && !ctrl.signal.aborted){
+        tracePresentation([...rows,...result.probes].sort((a,b)=>a.time-b.time),reference,crop,result.hit,coarse);
+      }
+      return;
+    }
     const results = scanner.results();
     const shown = results.length > 12
       ? [...results].sort((a, b) => b.score - a.score).slice(0, 12).sort((a, b) => a.time - b.time) : results;
@@ -451,7 +476,7 @@ function updatePair(next) {
   el('saveStep').disabled = el('makeChallenge').disabled = !valid;
   el('pinpoint').disabled = !valid || pair.after - pair.before <= .5;
   message('saveStep', pair.id ? 'Update step' : 'Save step');
-  const label = pair.origin === 'scan' ? 'Scan suggestion. Review the outlined region against both full source frames.' : pair.origin === 'trace' ? 'Trace suggestion. Compare the marked regions in their original frames.' : 'Frames selected by you.';
+  const label = pair.origin === 'scan' ? 'Scan suggestion. Review the outlined region against both full source frames.' : pair.origin === 'trace' ? 'Trace suggestion. Compare the marked regions in their original frames.' : pair.origin === 'review' ? 'Unverified comparison. Check both source frames before keeping this pair.' : 'Frames selected by you.';
   message('pairStatus', !visible ? '' : valid ? label : 'Mark two frames in chronological order.');
   for (const side of ['before', 'after']) {
     const canvas = el(side + 'Frame'), empty = el(side + 'Empty');
@@ -643,7 +668,7 @@ function downloadJson(value, name) {
 
 el('export').onclick = () => {
   const {key, duration, file, steps} = active;
-  downloadJson({version: 15, key, duration, steps}, file.name.replace(/\.[^.]+$/, '') + '.boardlink.json');
+  downloadJson({version: 16, key, duration, steps}, file.name.replace(/\.[^.]+$/, '') + '.boardlink.json');
   active.dirty = false;
   message('sessionStatus', 'Session file prepared. Reopen it with this video to continue.');
 };
@@ -772,17 +797,25 @@ function mathView(isMath) {
 }
 el('showStudy').onclick = () => mathView(false);
 el('showMath').onclick = () => mathView(true);
+const mathFields = {
+  relation:['Original relation','Proposed relation','(x^2-1)/(x-1) = 2','x+1 = 2',
+    'Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, <, <=, >, >=.'],
+  derivative:['Original function','Proposed derivative','1/(x-2)','-1/(x-2)^2',
+    'Use x, ^, *, /, parentheses, and explicit multiplication. The checker tracks the domain.'],
+  convex:['Hessian matrix, rows separated by semicolons','','2, 1; 1, 2','',
+    'Enter a symmetric matrix up to 4 × 4. Entries may be exact fractions or finite decimals.'],
+  row:['Earlier augmented rows','Proposed augmented row','2, 1, 5; 1, -1, 4','3, 0, 9',
+    'Use comma-separated entries and semicolons between earlier rows. Put the right-hand side last. For 2x + y = 5, enter 2, 1, 5.'],
+};
 el('mathMode').onchange = () => {
-  const mode = el('mathMode').value;
-  const names = mode === 'convex' ? ['Hessian matrix, rows separated by semicolons', ''] :
-    mode === 'derivative' ? ['Original function', 'Proposed derivative'] : ['Original relation', 'Proposed relation'];
-  for (const [index, side] of ['left', 'right'].entries()) el(side + 'MathLabel').querySelector('span').textContent = names[index];
-  el('rightMathLabel').hidden = mode === 'convex';
-  el('mathA').placeholder = mode === 'convex' ? '2, 1; 1, 2' : mode === 'derivative' ? '1/(x-2)' : '(x^2-1)/(x-1) = 2';
-  el('mathB').placeholder = mode === 'derivative' ? '-1/(x-2)^2' : 'x+1 = 2';
-  message('mathHelp', mode === 'convex' ? 'Enter a symmetric matrix up to 4 × 4. Entries may be exact fractions or finite decimals.' :
-    'Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, <, <=, >, >=.');
-  message('mathResult', '');
+  const [left,right,a,b,help]=mathFields[el('mathMode').value];
+  el('leftMathLabel').querySelector('span').textContent=left;
+  el('rightMathLabel').querySelector('span').textContent=right;
+  el('rightMathLabel').hidden=!right;
+  el('mathA').placeholder=a;
+  el('mathB').placeholder=b;
+  message('mathHelp',help);
+  message('mathResult','');
 };
 el('mathForm').onsubmit = event => {
   event.preventDefault();

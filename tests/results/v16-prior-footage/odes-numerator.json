@@ -1,0 +1,651 @@
+{
+  "at": 10.5,
+  "box": [
+    0.466,
+    0.2,
+    0.562,
+    0.268
+  ],
+  "reference": {
+    "strokes": 49,
+    "background": 132,
+    "anchors": 2987
+  },
+  "registered": {
+    "before": 4,
+    "after": 4.5,
+    "gap": 0.5,
+    "earlierShift": [
+      -10,
+      -3,
+      0.96
+    ],
+    "laterShift": [
+      -1,
+      -1,
+      1
+    ]
+  },
+  "unregistered": null,
+  "verified": null,
+  "rows": [
+    {
+      "state": "matches",
+      "time": 0,
+      "support": 0.8351020408163266,
+      "visibility": 0.9924242424242424,
+      "dx": -2,
+      "dy": -5,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 0.5,
+      "support": 0.9044897959183673,
+      "visibility": 1,
+      "dx": 1,
+      "dy": -4,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 1,
+      "support": 0.7910204081632652,
+      "visibility": 0.9924242424242424,
+      "dx": 0,
+      "dy": -4,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 1.5,
+      "support": 0.8726530612244897,
+      "visibility": 1,
+      "dx": -1,
+      "dy": -3,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 2,
+      "support": 0.883265306122449,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -3,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 2.5,
+      "support": 0.7591836734693879,
+      "visibility": 0.9696969696969697,
+      "dx": 0,
+      "dy": -3,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 3,
+      "support": 0.7273469387755103,
+      "visibility": 0.9924242424242424,
+      "dx": -1,
+      "dy": -3,
+      "scale": 1
+    },
+    {
+      "state": "earlier",
+      "time": 3.5,
+      "support": 0.20081632653061224,
+      "visibility": 0.9242424242424242,
+      "dx": -6,
+      "dy": -2,
+      "scale": 1
+    },
+    {
+      "state": "earlier",
+      "time": 4,
+      "support": 0.12897959183673469,
+      "visibility": 0.9090909090909091,
+      "dx": -10,
+      "dy": -3,
+      "scale": 0.96
+    },
+    {
+      "state": "matches",
+      "time": 4.5,
+      "support": 0.803265306122449,
+      "visibility": 0.9772727272727273,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 5,
+      "support": 0.7918367346938775,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 5.5,
+      "support": 0.76,
+      "visibility": 0.9772727272727273,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 6,
+      "support": 0.7363265306122448,
+      "visibility": 1,
+      "dx": -1,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 6.5,
+      "support": 0.7191836734693878,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 7,
+      "support": 0.6065306122448979,
+      "visibility": 0.946969696969697,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 7.5,
+      "support": 0.7502040816326531,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 8,
+      "support": 0.7706122448979591,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 8.5,
+      "support": 0.7706122448979591,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 9,
+      "support": 0.72,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 9.5,
+      "support": 0.7306122448979592,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1
+    },
+    {
+      "state": "occluded",
+      "time": 10,
+      "support": 0.7485714285714286,
+      "visibility": 1,
+      "dx": -1,
+      "dy": 0,
+      "scale": 1
+    },
+    {
+      "state": "matches",
+      "time": 10.5,
+      "support": 0.946938775510204,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1
+    }
+  ],
+  "verifiedRows": [
+    {
+      "state": "matches",
+      "time": 0,
+      "support": 0.8351020408163266,
+      "visibility": 0.9924242424242424,
+      "dx": -2,
+      "dy": -5,
+      "scale": 1,
+      "why": "complete selected strokes",
+      "evidence": {
+        "complete": 0.8559632649900188,
+        "earlier": 0.00035466406164235065,
+        "partial": 0.11199132259757309,
+        "unsafe": 0.03169074835076582,
+        "support": 0.8418367334774562,
+        "weakComponent": 0.7174999982118606,
+        "weakTile": 0.5449999988079071
+      }
+    },
+    {
+      "state": "matches",
+      "time": 0.5,
+      "support": 0.9044897959183673,
+      "visibility": 1,
+      "dx": 1,
+      "dy": -4,
+      "scale": 1,
+      "why": "complete selected strokes",
+      "evidence": {
+        "complete": 0.9921022168903219,
+        "earlier": 0.00005779518256424574,
+        "partial": 0.003039843709458131,
+        "unsafe": 0.0048001442176557494,
+        "support": 0.8989795896471763,
+        "weakComponent": 0.8166666626930237,
+        "weakTile": 0.8349999964237214
+      }
+    },
+    {
+      "state": "matches",
+      "time": 1,
+      "support": 0.7910204081632652,
+      "visibility": 0.9924242424242424,
+      "dx": 0,
+      "dy": -4,
+      "scale": 1,
+      "why": "complete selected strokes",
+      "evidence": {
+        "complete": 0.9828323887453757,
+        "earlier": 0.00011014819737162182,
+        "partial": 0.008583935951492308,
+        "unsafe": 0.008473527105760176,
+        "support": 0.7836734664683439,
+        "weakComponent": 0.7708333283662796,
+        "weakTile": 0.6
+      }
+    },
+    {
+      "state": "matches",
+      "time": 1.5,
+      "support": 0.8726530612244897,
+      "visibility": 1,
+      "dx": -1,
+      "dy": -3,
+      "scale": 1,
+      "why": "complete selected strokes",
+      "evidence": {
+        "complete": 0.9905765246160684,
+        "earlier": 0.00006899547173390277,
+        "partial": 0.004496858834461133,
+        "unsafe": 0.0048576210777366196,
+        "support": 0.8653061195295684,
+        "weakComponent": 0.7708333283662796,
+        "weakTile": 0.7642857091767448
+      }
+    },
+    {
+      "state": "matches",
+      "time": 2,
+      "support": 0.883265306122449,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -3,
+      "scale": 1,
+      "why": "complete selected strokes",
+      "evidence": {
+        "complete": 0.9835466432549124,
+        "earlier": 0.00008406899720090666,
+        "partial": 0.006706917042006383,
+        "unsafe": 0.009662370705880488,
+        "support": 0.876530609568771,
+        "weakComponent": 0.7708333283662796,
+        "weakTile": 0.7642857091767448
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 2.5,
+      "support": 0.7591836734693879,
+      "visibility": 0.9696969696969697,
+      "dx": 0,
+      "dy": -3,
+      "scale": 1,
+      "why": "insufficient support",
+      "evidence": {
+        "complete": 0.9370987000628294,
+        "earlier": 0.0002531390649992437,
+        "partial": 0.03595408006232865,
+        "unsafe": 0.026694080809842854,
+        "support": 0.7612244863899387,
+        "weakComponent": 0.7174999982118606,
+        "weakTile": 0.5449999988079071
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 3,
+      "support": 0.7273469387755103,
+      "visibility": 0.9924242424242424,
+      "dx": -1,
+      "dy": -3,
+      "scale": 1,
+      "why": "partial selected strokes",
+      "evidence": {
+        "complete": 0.5200097654648612,
+        "earlier": 0.01245358729682261,
+        "partial": 0.4126832569024218,
+        "unsafe": 0.0548533903358945,
+        "support": 0.7275510162723308,
+        "weakComponent": 0.6349999964237213,
+        "weakTile": 0.6
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 3.5,
+      "support": 0.20081632653061224,
+      "visibility": 0.9242424242424242,
+      "dx": -6,
+      "dy": -2,
+      "scale": 1,
+      "why": "insufficient support",
+      "evidence": {
+        "complete": 1.6435936204669127e-7,
+        "earlier": 0.0027127815655849626,
+        "partial": 0.0011148478752499213,
+        "unsafe": 0.9961722061998032,
+        "support": 0.19591836540066465,
+        "weakComponent": 0,
+        "weakTile": 0
+      }
+    },
+    {
+      "state": "earlier",
+      "time": 4,
+      "support": 0.12897959183673469,
+      "visibility": 0.9090909090909091,
+      "dx": -10,
+      "dy": -3,
+      "scale": 0.96,
+      "why": "earlier visible state",
+      "evidence": {
+        "complete": 0.000022571501087638967,
+        "earlier": 0.9129127547350494,
+        "partial": 0.07252566864401759,
+        "unsafe": 0.014539005119845272,
+        "support": 0.12346938556554365,
+        "weakComponent": 0,
+        "weakTile": 0
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 4.5,
+      "support": 0.803265306122449,
+      "visibility": 0.9772727272727273,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "partial selected strokes",
+      "evidence": {
+        "complete": 0.11676887646574598,
+        "earlier": 0.003749339995024178,
+        "partial": 0.8172247528799755,
+        "unsafe": 0.06225703065925435,
+        "support": 0.7989795901337449,
+        "weakComponent": 0.6449999988079071,
+        "weakTile": 0.4
+      }
+    },
+    {
+      "state": "matches",
+      "time": 5,
+      "support": 0.7918367346938775,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "complete selected strokes",
+      "evidence": {
+        "complete": 0.8362895062782031,
+        "earlier": 0.00044260498760716335,
+        "partial": 0.13091230685081132,
+        "unsafe": 0.03235558188337851,
+        "support": 0.7857142832814431,
+        "weakComponent": 0.6949999988079071,
+        "weakTile": 0.4449999988079071
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 5.5,
+      "support": 0.76,
+      "visibility": 0.9772727272727273,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "partial selected strokes",
+      "evidence": {
+        "complete": 0.17746971883550505,
+        "earlier": 0.00737895534697776,
+        "partial": 0.6987062570697383,
+        "unsafe": 0.11644506874777874,
+        "support": 0.7520408131638352,
+        "weakComponent": 0.6399999976158142,
+        "weakTile": 0.4449999988079071
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 6,
+      "support": 0.7363265306122448,
+      "visibility": 1,
+      "dx": -1,
+      "dy": 0,
+      "scale": 1,
+      "why": "partial selected strokes",
+      "evidence": {
+        "complete": 0.16183035178642402,
+        "earlier": 0.009818243941759874,
+        "partial": 0.7970241247037142,
+        "unsafe": 0.031327279568101954,
+        "support": 0.7234693826461325,
+        "weakComponent": 0.6474999934434891,
+        "weakTile": 0.40499998927116393
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 6.5,
+      "support": 0.7191836734693878,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "insufficient support",
+      "evidence": {
+        "complete": 0.9292347233496785,
+        "earlier": 0.00039755288771039935,
+        "partial": 0.05419371008240835,
+        "unsafe": 0.016174013680202777,
+        "support": 0.7112244866332229,
+        "weakComponent": 0.6674999982118607,
+        "weakTile": 0.5
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 7,
+      "support": 0.6065306122448979,
+      "visibility": 0.946969696969697,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "insufficient support",
+      "evidence": {
+        "complete": 0.01811228107332168,
+        "earlier": 0.004123894112724692,
+        "partial": 0.31360552815179826,
+        "unsafe": 0.6641582966621553,
+        "support": 0.5979591802674897,
+        "weakComponent": 0.649999996026357,
+        "weakTile": 0.27142856802259174
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 7.5,
+      "support": 0.7502040816326531,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "insufficient support",
+      "evidence": {
+        "complete": 0.9128296131888171,
+        "earlier": 0.0004071916095976956,
+        "partial": 0.06601916833144654,
+        "unsafe": 0.020744026870138755,
+        "support": 0.7428571399377317,
+        "weakComponent": 0.6949999988079071,
+        "weakTile": 0.5
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 8,
+      "support": 0.7706122448979591,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "insufficient support",
+      "evidence": {
+        "complete": 0.8619618243238842,
+        "earlier": 0.0005088013424552781,
+        "partial": 0.11480894577988664,
+        "unsafe": 0.022720428553773757,
+        "support": 0.7632653032030378,
+        "weakComponent": 0.6949999988079071,
+        "weakTile": 0.5
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 8.5,
+      "support": 0.7706122448979591,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "insufficient support",
+      "evidence": {
+        "complete": 0.8619618243238842,
+        "earlier": 0.0005088013424552781,
+        "partial": 0.11480894577988664,
+        "unsafe": 0.022720428553773757,
+        "support": 0.7632653032030378,
+        "weakComponent": 0.6949999988079071,
+        "weakTile": 0.5
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 9,
+      "support": 0.72,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "insufficient support",
+      "evidence": {
+        "complete": 0.703806663340524,
+        "earlier": 0.0008360047837174029,
+        "partial": 0.26286823027344763,
+        "unsafe": 0.03248910160231095,
+        "support": 0.7244897934855247,
+        "weakComponent": 0.6949999988079071,
+        "weakTile": 0.4142857108797346
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 9.5,
+      "support": 0.7306122448979592,
+      "visibility": 0.9848484848484849,
+      "dx": -1,
+      "dy": -1,
+      "scale": 1,
+      "why": "insufficient support",
+      "evidence": {
+        "complete": 0.7778419081150981,
+        "earlier": 0.000706718909258393,
+        "partial": 0.19461575005389242,
+        "unsafe": 0.02683562292175118,
+        "support": 0.7244897934855247,
+        "weakComponent": 0.6949999988079071,
+        "weakTile": 0.4142857108797346
+      }
+    },
+    {
+      "state": "occluded",
+      "time": 10,
+      "support": 0.7485714285714286,
+      "visibility": 1,
+      "dx": -1,
+      "dy": 0,
+      "scale": 1,
+      "why": "partial selected strokes",
+      "evidence": {
+        "complete": 0.01651724356512048,
+        "earlier": 0.0033399591289918137,
+        "partial": 0.9708162519364002,
+        "unsafe": 0.009326545369487581,
+        "support": 0.7387755063115334,
+        "weakComponent": 0.552499994635582,
+        "weakTile": 0.31499999165534975
+      }
+    },
+    {
+      "state": "matches",
+      "time": 10.5,
+      "support": 0.946938775510204,
+      "visibility": 1,
+      "dx": 0,
+      "dy": 0,
+      "scale": 1,
+      "why": "complete selected strokes",
+      "evidence": {
+        "complete": 0.9956429049829665,
+        "earlier": 0.00003063921776043674,
+        "partial": 0.0010345296277508532,
+        "unsafe": 0.0032919261715222883,
+        "support": 0.9438775498039869,
+        "weakComponent": 0.9449999988079071,
+        "weakTile": 0.8428571394511631
+      }
+    }
+  ]
+}

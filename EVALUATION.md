@@ -1,36 +1,42 @@
-# v15 evidence audit
+# Boardlink v16 evidence audit
 
-## What changed
+## Trained verifier
 
-The broad v14 detector searches for any persistent change. v15 also accepts a **visually selected result** and rewinds through original frames looking for a previous appearance. This is a different interaction, so the comparison below gives the old detector the exact same crop. We also ran v14 on full frames. The added user input is part of the feature, and there is no claim about improved unguided detection.
+The product follows a user-marked result across original video. The v15 search estimates translation and zoom from surrounding context at 2 Hz. v16 adds a trained four-class network with 11 inputs, 24 hidden units and 388 parameters. It examines connected-component and per-tile stroke support, background match, and visibility. It separates complete, earlier, partial and unverifiable states. If the simpler rule has a suggestion that the trained stage cannot support, the user can choose “Inspect unverified interval.”
 
-The prototype extracts local contrast at 2 Hz, estimates a translation and isotropic scale from context around the target, then tests surrounding background consistency separately from stroke support. It can return four frame states. It requires two corroborating observations on each side of an interval, stops at an unaligned view, and declines gaps wider than six seconds. Frame spacing is 0.5 seconds. All timestamps are candidate source anchors, and an “earlier appearance” classification can be wrong.
+Once both states have support, the player can request up to six targeted reads. It keeps the coarser boundary when additional frames are ambiguous. A scene mismatch or contradictory order withdraws the verified pair and leaves manual recovery available.
 
-## Real footage
+## Generated classifier test
 
-The tests reuse MIT OpenCourseWare excerpts available on disk from the prior project. The positive target prompts consist of a reference frame, a selected region and a lookback window defined from source frames before running the corresponding freeze. Controls are selected visible regions where no qualifying change should be returned. A positive counts only if both emitted frames show the target's earlier state and the completed selected state. Developer review of the original frames confirmed or rejected each proposal. Cases are correlated by source and evaluator.
+The generator renders pairs of original images with variable glyphs, strokes, light and dark surfaces, shifts, and occlusion. It uses 1,680 training pairs, 280 validation pairs, and 400 separately seeded test pairs. The test family adds a cover shape and stronger noise. All splits share a renderer. The selected epoch uses validation loss. The model and complete confusion matrix are included.
 
-| Evaluation stage | Complete selected edits | Negative controls flagged | Detail |
-| --- | ---: | ---: | --- |
-| Development clip, two chalk zeros | 1/1 | — | Trace returns 120.0–121.5 s. The broad v14 detector missed the marked edit. |
-| First frozen trace, different instructors | 0/4 | 0/3 | Nearly all frames were rejected in some cases after modest zoom, motion, or a shot change. Fixed-coordinate trace scored 1/4 in this pass. |
-| Refined trace on those same examples, after inspecting first-freeze failures | 2/4 | 1/3 | “P” and “dt” recovered. The arrow proposal shows only a partial edit. Theta was missed. A wrong shift made the unchanged numerator look new. |
-| Refined trace, fresh excerpts, same instructor as development | 1/2 | 0/1 | 2.0–4.0 s shows the addition of the complete second matrix row. The “E” label had no result. |
-| Frozen v14 broad detector on the fresh excerpts | 0/2 | 0/1 | Both full-frame and same-region passes missed the two marked edits. |
-| Refined trace with fixed coordinates on the fresh excerpts | 1/2 | 0/1 | The valid second-row example had negligible camera motion. This audit does not isolate a registration benefit on fresh footage. |
+| Frame-state test | v15-like thresholds | Network |
+| --- | ---: | ---: |
+| Four-way accuracy | 82.50% | 94.25% |
+| Partial frame classified as complete | 8/100 | 3/100 |
+| Unverifiable frame classified as complete | 17/100 | 2/100 |
+| Complete frame classified as complete | 100/100 | 100/100 |
 
-Labels live in `trace-evaluation.json` and `trace-validation.json`. Results include on/off registration rows and v14 crop controls. Registration improved recall on the revisited denominator case but also caused the wrong-shift false positive above. The ten generated cases with a translated/scaled background and an obscured transition bracketed all edits with and without registration. No comparative benefit was demonstrated in the generated cases.
+The rule baseline uses the same features with v15-style stroke-support and background thresholds. It isolates the decision on a single frame pair. The deployed cascade also applies geometric and confidence checks. The synthetic scores do not estimate real recording accuracy.
 
-### Cases to inspect
+## Regression on previously viewed footage
 
-- **Valid plus held out:** The first display of the second row in the elementary matrix at 2.0–4.0 s, with the new row visible at the later anchor.
-- **Partial:** The Derivatives sample compares 9.5–10.5 s. Its output stops during the downward arrow. The “1” in the selected final result appears later.
-- **False suggestion:** In the differential equations sample, the numerator was already present. At 4.0 s, a shift put the highlighted comparison to the left of the real numerator. Geometry confidence needs reliable local landmarks and an explicit disagreement check.
+Both versions ran at 2 Hz on the same marked targets, crop and lookback. Complete recovery requires usable original frames on either side and the whole target in the final frame. The first verifier over-abstained and we adjusted its earlier-state gate after viewing these cases. This audit tests the initial 2 Hz phase. Adaptive reads were exercised in the decoded-video integration harness.
 
-Sources are [MIT 18.06 Lecture 2, Elimination with matrices](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-2-elimination-with-matrices/), [MIT 18.01 Lecture 3, Derivatives](https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-3-derivatives/) and [MIT 18.03 Lecture 3, Solving first-order linear ODEs](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-3-solving-first-order-linear-odes/). The ZIP contains the original generated exercise only. The earlier Stanford lecture was unavailable for reproduction.
+| Real regression set | v15 with registration | v16 verified tier |
+| --- | ---: | ---: |
+| Complete marked edits recovered | 4/7 | 3/7 |
+| Partial edit proposed on positive cases | 1/7 | 0/7 |
+| False suggestion on no-edit controls | 1/4 | 0/4 |
 
-## Product checks
+v16 withholds the premature arrow-plus-one pair and the spurious numerator edit. It preserves the chalk zeros, handwritten P, and matrix row. It loses a previously valid differential-equation denominator. Two missed events remain unresolved. The raw v15-style candidate is available for manual review where the rule proposed one.
 
-The 43 unit tests cover the original workflow and exact checker, trace state boundaries, translated and occluded fixtures, and no-edit controls. The executable script in the actual distribution HTML also passed the deterministic media harness with FFmpeg-decoded MP4 frames. It tested general scan, target trace, manual fallback, writing and reopening a challenge, bounded replay, and the math checker. Native desktop Chrome integration and mobile behavior could not be confirmed by the build runtime. No student study or deployment was performed.
+Per-frame scores and older frozen results are in the tests. These selected examples are correlated by recorder and reviewer. They are not a fresh test of real-world generalization. The Stanford lecture remains unavailable for rerun. No participant outcomes were measured or lecture recordings distributed.
 
-A challenge includes a sampled source fingerprint and timestamps the recipient can check against their own recording. The app includes only prompts and explicitly selected explanation text. It cannot validate authorship, permission, semantic truth or cancellation once a file is shared. Viewers can compare the original frames after every suggested step.
+## Outside a board
+
+The original code walkthrough adds an if guard and its continuation in two stages. At 2 Hz it proposed 7.5–9.0 s and labeled 8.0 and 8.5 s as partial. Both replays use the same no-install entry point. The screen example uses a different renderer from training and contains authored code, while remaining a generated example.
+
+## Product verification
+
+49 unit tests passed. The actual distribution HTML also ran in a deterministic media harness on FFmpeg-decoded MP4 frames. It tested both replays, local import, trace refinement, manual fallback, challenge/session round trips, playback of the source interval, captions, and exact math. Native Chrome and mobile execution remain unverified on this host. Mathematical checks run on supplied input.

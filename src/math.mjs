@@ -291,9 +291,46 @@ function convexCheck(text) {
     'Positive definite. This constant Hessian block is strictly convex.';
 }
 
+function rowWitness(previous, next) {
+  const readRow = row => row.split(',').map(value => parse(value, false).num[0]);
+  const entries = previous.trim().split(/[;\n]/);
+  const target = readRow(next);
+  if (entries.length > 10 || target.length < 2 || target.length > 11) {
+    throw new Error('Use up to 10 input rows and 10 variable coefficients plus a right-hand side.');
+  }
+  const source = entries.map(readRow);
+  if (source.some(row => row.length !== target.length)) throw new Error('Each row needs the same number of entries.');
+  const data = target.map((value, i) => [...source.map(row => row[i]), value]);
+  const size = source.length;
+  const pivots = [];
+  for (let col = 0; col < size && pivots.length < data.length; col++) {
+    const base = pivots.length;
+    const selected = data.findIndex((row, i) => i >= base && sign(row[col]));
+    if (selected < 0) continue;
+    [data[base], data[selected]] = [data[selected], data[base]];
+    const scale = data[base][col];
+    data[base] = data[base].map(value => div(value, scale));
+    for (let row = 0; row < data.length; row++) {
+      if (row === base || !sign(data[row][col])) continue;
+      const weight = data[row][col];
+      data[row] = data[row].map((value, j) => sub(value, mul(weight, data[base][j])));
+    }
+    pivots.push(col);
+  }
+  if (data.some(row => row.slice(0, size).every(value => !sign(value)) && sign(row[size]))) {
+    return 'Outside the row span. Those input rows cannot produce the proposed augmented row.';
+  }
+  const coefficients = Array(size).fill(zero);
+  for (const [i, col] of pivots.entries()) coefficients[col] = data[i][size];
+  const terms = coefficients.flatMap((c, i) => sign(c) ? ['(' + valueLabel(c) + ') × row ' + (i+1)] : []);
+  return 'Exact row combination. ' + (terms.length ? terms.join(' + ') : 'All coefficients can be zero.') +
+    ' This produces the proposed row, including the right-hand side.';
+}
+
 export function checkMath(mode, left, right) {
   if (mode === 'relation') return relationCheck(left, right);
   if (mode === 'derivative') return derivativeCheck(left, right);
   if (mode === 'convex') return convexCheck(left);
+  if (mode === 'row') return rowWitness(left, right);
   throw new Error('Unknown math check.');
 }

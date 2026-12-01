@@ -35,3 +35,16 @@ v15 implements a light reference-guided baseline in plain JavaScript. It registe
 Freeze an instructor- and recording-level split. Give all systems the same visible reference marking and time budget. Compare current registered local contrast, the same matcher without registration, and tracked context landmarks with a separate visibility head. Run all three with unchanged controls for pointing, temporarily covered ink, similar symbols, camera cuts, and changes the camera never captured. Benchmarks should include complete before/after evidence, partial-edit rate, false suggestions on negative cases, source box overlap, and wall time. A separate paired task compares manual frame browsing with trace-assisted search for learner time and correctness.
 
 The user-facing claim to earn is “a peer can verify why this thing changed from two original frames in less time.” The distribution mechanism is a local challenge file that references a recording recipients are already allowed to open. It adds value when a student has a useful question and can articulate the supporting evidence. Virality and learning improvement remain open questions.
+
+## What made it into v16
+
+| Research thread | Built or tested in v16 | Next comparison |
+| --- | --- | --- |
+| TAPNext++, CoTracker3, TAPNext, dense V-JEPA features | Match context outside the target. A near-identity view can veto a fitted absence when the target is still present. | Test learned multi-point correspondence and dense features under the same decode budgets. |
+| SAM 3, SAM 3.1, Cutie, EdgeTAM | Separate visibility and identity, track the weakest connected components, and train on missing marks, shifts and overlaps. | Compare scene and occluder masks on authentic material and measure device memory. |
+| Ground, Cover, and Refine, Video ReCap, TimeChat | Cover the lookback at 2 Hz and add up to six reads inside a supported interval. Keep caption search as a source-navigation route. | Measure adaptive against equally budgeted uniform reads in longer recordings. |
+| VideoGLaMM, ScreenSpot-Pro | Carry distinct spatial coordinates for both source frames and test a small code edit in the original reader. | Compare local language grounding with user selection on real small-text walkthroughs. |
+| E.T. Bench, Ego-Exo4D, VideoHallucer | Require complete evidence, count partial and false cases separately, and offer manual recovery for physically different tasks. | Add fresh hardware, workshop, sports, and skill recordings plus discriminating negative controls. |
+| Whiteboard extraction and lecturer removal | Compare original visible strokes and expose uncertain gaps. | Compare transformed views for legibility separately from source evidence for timing or truth. |
+
+The model shipped here was trained for Boardlink. None of the external research model weights run in the app.
