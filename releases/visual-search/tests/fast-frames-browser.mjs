@@ -101,6 +101,26 @@ try {
   });
   assert.deepEqual(fallback, [['htmlvideo',.27,256],['htmlvideo',4.31,256]]);
   console.log('Cancellation and unsupported-decoder recovery passed.');
+  await page.goto(new URL('../dist/index.html',import.meta.url).href);
+  await page.locator('#videoFile').setInputFiles(vfr);
+  await page.waitForFunction(()=>document.querySelector('#player').readyState>=2);
+  const png=await page.locator('#player').evaluate(async video=>{
+    await new Promise(resolve=>{
+      video.addEventListener('seeked',resolve,{once:true});
+      video.currentTime=2.32;
+    });
+    const image=document.createElement('canvas');
+    image.width=video.videoWidth; image.height=video.videoHeight;
+    image.getContext('2d').drawImage(video,0,0);
+    return image.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#visualQuery').setInputFiles({name:'moment.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('sampled every'));
+  assert.equal(await page.locator('#queryStatus').getAttribute('data-decoder'),'htmlvideo');
+  const found=await page.locator('#player').evaluate(video=>video.currentTime);
+  assert.ok(Math.abs(found-2.32)<.38,'Variable-rate recording returned '+found);
+  console.log('Imported VFR recording, screenshot at 2.32 s, top source time:',found);
+
 } finally {
   await browser?.close();
   await rm(scratch,{recursive:true,force:true});
