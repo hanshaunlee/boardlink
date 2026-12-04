@@ -221,16 +221,16 @@ export async function* sampledPictures(file, timestamps, signal) {
         if (readable && !hdr && Math.abs(first) <= .001 && await track.getRotation() === 0) {
           const sink = new CanvasSink(track, {...sampleDimensions(width, height), fit:'contain', poolSize:1});
           if (await matchesPlayer(sink,file,times,signal)) {
-          for await (const picture of sink.canvasesAtTimestamps(times)) {
-            checkSampleAbort(signal);
-            if (!picture) break;
-            const {canvas, timestamp, duration} = picture, time = times[completed];
-            // A gap or a timestamp before the first sample needs player semantics.
-            if (timestamp > time + .0001 || time >= timestamp + duration + .0001) break;
-            const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
-            completed++;
-            yield {time, frameTime:timestamp, pixels, path:'webcodecs'};
-          }
+            for await (const picture of sink.canvasesAtTimestamps(times)) {
+              checkSampleAbort(signal);
+              if (!picture) break;
+              const {canvas, timestamp, duration} = picture, time = times[completed];
+              // A gap or a timestamp before the first sample needs player semantics.
+              if (timestamp > time + .0001 || time >= timestamp + duration + .0001) break;
+              const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+              completed++;
+              yield {time, frameTime:timestamp, pixels, path:'webcodecs'};
+            }
           }
         }
       }
