@@ -21,6 +21,8 @@ try {
   await writeFile(testPage,'<!doctype html><input id="file" type="file">' +
     '<script>' + (vendor + '\n' + sampler).replace(/<\/script/gi,'<\\/script') + '</script>');
   // VFR source uses unambiguous image changes and B-frame reordering.
+  const cfr = join(scratch,'cfr.mp4');
+  ffmpeg(['-f','lavfi','-i','testsrc2=size=320x180:duration=4:rate=12','-c:v','libx264','-bf','2','-pix_fmt','yuv420p',cfr]);
   const vfr = join(scratch, 'vfr.mp4'), portrait = join(scratch, 'rotated.mp4');
   ffmpeg(['-f','lavfi','-i','testsrc2=size=320x180:duration=3:rate=12',
     '-vf',"setpts='if(lt(N,12),N,12+(N-12)*3)'",'-fps_mode','vfr',
@@ -28,9 +30,9 @@ try {
   // New FFmpeg writes display side data with -display_rotation. Older Ubuntu
   // builds accept the equivalent rotate metadata on stream copy.
   try {
-    ffmpeg(['-display_rotation:v:0','90','-i',vfr,'-c','copy',portrait]);
+    ffmpeg(['-display_rotation:v:0','90','-i',cfr,'-c','copy',portrait]);
   } catch {
-    ffmpeg(['-i',vfr,'-c','copy','-metadata:s:v:0','rotate=90',portrait]);
+    ffmpeg(['-i',cfr,'-c','copy','-metadata:s:v:0','rotate=90',portrait]);
   }
   const rotation = execFileSync('ffprobe',['-v','error','-select_streams','v:0',
     '-show_entries','stream_side_data=rotation','-of','default=nw=1:nk=1',portrait],{encoding:'utf8'});
@@ -40,6 +42,7 @@ try {
   await page.goto(pathToFileURL(testPage).href);
   const fixture = fileURLToPath(new URL('../fixtures/mit-visual-search.mp4', import.meta.url));
   for (const [file,times] of [
+    [cfr,[.013,.26,.934,1.11,1.41,2.32,3.4]],
     [vfr,[.013,.26,.934,1.11,1.41,2.32,3.4]],
     [portrait,[.013,.26,.934,1.11,1.41,2.32,3.4]],
     [fixture, Array.from({length:40},(_,i)=>i+.009)],
@@ -62,10 +65,12 @@ try {
       }
       return {fastMs:Math.round(fastMs), slowMs:Math.round(performance.now()-slowStart), count:samples.length,
         paths:[...new Set(samples.map(s=>s.path))], dimensions:dimensions[0], maxMeanError:Math.max(...errors),
-        correctTimes: samples.every((sample,index)=>sample.time===times[index] && sample.frameTime<=sample.time+.0001)};
+        correctTimes: samples.every((sample,index)=>sample.time===times[index] && (sample.path==='htmlvideo' || sample.frameTime<=sample.time+.0001))};
     },times);
     console.log(file.split('/').at(-1), JSON.stringify(result));
-    assert.deepEqual(result.paths,['webcodecs']);
+    const fallbackExpected=file===vfr || file===portrait;
+    assert.deepEqual(result.paths,[fallbackExpected?'htmlvideo':'webcodecs']);
+    if(fallbackExpected) assert.equal(result.maxMeanError,0);
     assert.equal(result.count,times.length);
     assert.equal(result.dimensions[0],result.dimensions[2]);
     assert.equal(result.dimensions[1],result.dimensions[3]);

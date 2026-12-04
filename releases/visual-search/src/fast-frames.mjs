@@ -34,6 +34,7 @@ function simpleMovieTimeline(view, start, end, depth = 0) {
     const box = boxHeader(view, p, end);
     if (!box || box.type === 'mvex') return false;
     const body = p + box.header, next = p + box.size;
+    if (box.type === 'trak' && !regularVideoTimes(view,{start:body,end:next})) return false;
     if (box.type === 'trak' || box.type === 'edts') {
       if (!simpleMovieTimeline(view, body, next, depth + 1)) return false;
     } else if (box.type === 'elst') {
@@ -48,6 +49,58 @@ function simpleMovieTimeline(view, start, end, depth = 0) {
       }
     }
     p = next;
+  }
+  return true;
+}
+
+// Only accelerate a track when both decoding and presentation timestamps
+// describe a regular grid. B-frames may permute that grid in decoding order.
+function timingChild(view, parent, type) {
+  if (!parent) return null;
+  for (let p=parent.start; p<parent.end;) {
+    const child=boxHeader(view,p,parent.end);
+    if (!child) return null;
+    if (child.type===type) return {start:p+child.header,end:p+child.size};
+    p+=child.size;
+  }
+  return null;
+}
+
+function regularVideoTimes(view, track) {
+  const media=timingChild(view,track,'mdia');
+  const handler=timingChild(view,media,'hdlr');
+  if (!handler || handler.end-handler.start<12) return false;
+  if (view.getUint32(handler.start+8)!==0x76696465) return true; // non-video track
+  const table=timingChild(view,timingChild(view,media,'minf'),'stbl');
+  const decode=timingChild(view,table,'stts');
+  if (!decode || decode.end-decode.start!==16 || view.getUint32(decode.start+4)!==1) return false;
+  const count=view.getUint32(decode.start+8), delta=view.getUint32(decode.start+12);
+  if (!count || !delta || count>2000000) return false;
+  const compose=timingChild(view,table,'ctts');
+  if (!compose) return true;
+  if (compose.end-compose.start<8) return false;
+  const version=view.getUint8(compose.start), entries=view.getUint32(compose.start+4);
+  if (version>1 || compose.end-compose.start!==8+entries*8) return false;
+  let samples=0, origin=Infinity, residue;
+  const offsets=[];
+  for (let i=0;i<entries;i++) {
+    const p=compose.start+8+i*8, length=view.getUint32(p);
+    const offset=version===1 ? view.getInt32(p+4) : view.getUint32(p+4);
+    const phase=((offset%delta)+delta)%delta;
+    if (!length || samples+length>count || (residue!==undefined && phase!==residue)) return false;
+    residue=phase;
+    const first=samples+Math.floor(offset/delta);
+    offsets.push([first,length]); origin=Math.min(origin,first); samples+=length;
+  }
+  if (samples!==count) return false;
+  const occupied=new Uint8Array(count);
+  for (const [first,length] of offsets) {
+    const start=first-origin;
+    if (start+length>count) return false;
+    for (let j=start;j<start+length;j++) {
+      if (occupied[j]) return false;
+      occupied[j]=1;
+    }
   }
   return true;
 }
@@ -137,7 +190,7 @@ export async function* sampledPictures(file, timestamps, signal) {
           track.canDecode(), track.hasHighDynamicRange(), track.getFirstTimestamp(),
           track.getDisplayWidth(), track.getDisplayHeight(),
         ]);
-        if (readable && !hdr && Math.abs(first) <= .001) {
+        if (readable && !hdr && Math.abs(first) <= .001 && await track.getRotation() === 0) {
           const sink = new CanvasSink(track, {...sampleDimensions(width, height), fit:'contain', poolSize:1});
           for await (const picture of sink.canvasesAtTimestamps(times)) {
             checkSampleAbort(signal);
