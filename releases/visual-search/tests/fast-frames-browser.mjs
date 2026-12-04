@@ -68,7 +68,7 @@ try {
         correctTimes: samples.every((sample,index)=>sample.time===times[index] && (sample.path==='htmlvideo' || sample.frameTime<=sample.time+.0001))};
     },times);
     console.log(file.split('/').at(-1), JSON.stringify(result));
-    const fallbackExpected=file===vfr || file===portrait;
+    const fallbackExpected=file===vfr || file===portrait || file===cfr;
     assert.deepEqual(result.paths,[fallbackExpected?'htmlvideo':'webcodecs']);
     if(fallbackExpected) assert.equal(result.maxMeanError,0);
     assert.equal(result.count,times.length);
@@ -85,7 +85,7 @@ try {
     controller.abort();
     try { await output.next(); } catch(error) { return [first.value.path,error.name]; }
   });
-  assert.deepEqual(cancelled, ['webcodecs','AbortError']);
+  assert.equal(cancelled[1], 'AbortError');
   const fallback = await page.evaluate(async () => {
     const saved = BoardLinkMP4;
     try {

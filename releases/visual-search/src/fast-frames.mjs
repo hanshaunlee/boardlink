@@ -170,6 +170,34 @@ async function* playerPictures(file, times, signal) {
   }
 }
 
+// Browser rendering and the hardware decoder can differ even with regular
+// timestamps. Compare presentation pixels before emitting accelerated frames.
+async function matchesPlayer(sink,file,times,signal) {
+  const count=Math.min(7,times.length);
+  const probes=Array.from({length:count},(_,i)=>times[Math.round(i*(times.length-1)/Math.max(1,count-1))]);
+  const displayed=playerPictures(file,probes,signal);
+  let compared=0;
+  try {
+    for await (const picture of sink.canvasesAtTimestamps(probes)) {
+      checkSampleAbort(signal);
+      const {value:actual}=await displayed.next();
+      if (!actual || !picture) return false;
+      const {canvas,timestamp,duration}=picture;
+      if (timestamp>actual.time+.0001 || actual.time>=timestamp+duration+.0001 ||
+          canvas.width!==actual.pixels.width || canvas.height!==actual.pixels.height) return false;
+      const fast=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+      const shown=actual.pixels.data;
+      let error=0;
+      for (let i=0;i<fast.length;i+=4) {
+        error+=Math.abs(fast[i]-shown[i])+Math.abs(fast[i+1]-shown[i+1])+Math.abs(fast[i+2]-shown[i+2]);
+      }
+      if (error/(fast.length*.75)>=3) return false;
+      compared++;
+    }
+    return compared===probes.length;
+  } finally {await displayed.return();}
+}
+
 export async function* sampledPictures(file, timestamps, signal) {
   const times = Array.from(timestamps);
   if (times.some(t => !Number.isFinite(t) || t < 0)) throw new RangeError('Invalid video sample time');
@@ -192,6 +220,7 @@ export async function* sampledPictures(file, timestamps, signal) {
         ]);
         if (readable && !hdr && Math.abs(first) <= .001 && await track.getRotation() === 0) {
           const sink = new CanvasSink(track, {...sampleDimensions(width, height), fit:'contain', poolSize:1});
+          if (await matchesPlayer(sink,file,times,signal)) {
           for await (const picture of sink.canvasesAtTimestamps(times)) {
             checkSampleAbort(signal);
             if (!picture) break;
@@ -201,6 +230,7 @@ export async function* sampledPictures(file, timestamps, signal) {
             const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
             completed++;
             yield {time, frameTime:timestamp, pixels, path:'webcodecs'};
+          }
           }
         }
       }
