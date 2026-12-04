@@ -1,7 +1,7 @@
 // Browser-only dependency. The product itself has no install step.
 import {chromium} from 'playwright-core';
 import {fileURLToPath} from 'node:url';
-import {writeFile} from 'node:fs/promises';
+
 import assert from 'node:assert/strict';
 
 const browser=await chromium.launch({
@@ -22,14 +22,14 @@ try {
   await page.getByRole('button',{name:'Try this search'}).click();
   const start=Date.now();
   await finished();
-  console.log('Bundled sample:',await status.textContent(), 'Search time:',(Date.now()-start)/1000,'seconds.');
+  console.log('Bundled sample:',await status.textContent(), await status.getAttribute('data-decoder'), 'Search time:',(Date.now()-start)/1000,'seconds.');
   const first=page.locator('#queryHits button').first();
   assert.ok(await first.count(),'No result for sample');
   const best=await first.textContent();
   const time=await player.evaluate(p=>p.currentTime);
   assert.ok(Math.abs(time-17)<=2,'Expected screenshot near 17 s, received '+time);
   if(process.env.BOARDLINK_UI_CAPTURE) await page.screenshot({path:process.env.BOARDLINK_UI_CAPTURE});
-  await page.locator('#videoFile').setInputFiles(file('mit-visual-search.mp4'));
+  await page.locator('#videoFile').setInputFiles([file('mit-visual-search.mp4'),file('mit-visual-search.vtt')]);
   await page.waitForFunction(()=>document.querySelector('#sourceTitle').textContent==='mit-visual-search');
   await page.locator('#visualQuery').setInputFiles(file('mit-query.jpg'));
   await finished();
@@ -40,6 +40,10 @@ try {
   await player.evaluate(p=>p.pause());
   await page.locator('#firstMatch').click();
   await page.locator('#traceMatch').click();
+  if(await page.locator('#drawArea').isVisible()){
+    for(const [id,value] of Object.entries({left:'72',right:'12',top:'49',bottom:'34'})) await page.locator('#'+id).fill(value);
+    await page.getByRole('button',{name:'Set area',exact:true}).click();
+  }
   await page.waitForFunction(()=>document.querySelector('#scanStatus').textContent && !document.querySelector('#trace').disabled,{},{timeout:60000});
   console.log('Poster trace:',await page.locator('#scanStatus').textContent());
   await player.evaluate(p=>{p.currentTime=17;});

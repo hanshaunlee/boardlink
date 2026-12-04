@@ -1,0 +1,11 @@
+Mediabunny 1.66.5 by Vanilagy and contributors
+License: Mozilla Public License 2.0 (Mediabunny-LICENSE.txt)
+Corresponding upstream source, including package/src and package/LICENSE:
+https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.5.tgz
+
+mediabunny-mp4.js is a browser bundle built from the unmodified npm sources
+with the following entry:
+  export { Input, MP4, BlobSource, CanvasSink } from 'mediabunny';
+Build with esbuild --bundle --platform=browser --format=iife
+  --global-name=BoardLinkMP4 --minify --target=es2022 --legal-comments=inline.
+The bundle is used with BlobSource on the local recording.

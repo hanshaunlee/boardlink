@@ -175,11 +175,24 @@ async function openRecording(file, {sample = null} = {}) {
   }
 }
 
+async function openLocalFiles(list) {
+  const files=Array.from(list);
+  const file=files.find(f=>f.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|ogv|mkv)$/i.test(f.name));
+  if(!file) {message('notice','Choose a video recording. You can include its captions and a screenshot.');return;}
+  const source=await openRecording(file);
+  if(!source || source!==active) return;
+  const captions=files.find(f=>/\.(srt|vtt)$/i.test(f.name));
+  if(captions) await importCaptionFile(captions,source);
+  const query=files.find(f=>f.type.startsWith('image/'));
+  if(query && active===source) await choosePicture(query);
+}
 el('videoFile').onchange = event => {
-  const [file] = event.target.files;
-  event.target.value = '';
-  void openRecording(file);
+  const files=Array.from(event.target.files);
+  event.target.value='';
+  return openLocalFiles(files);
 };
+el('lectureDemo').ondragover=event=>event.preventDefault();
+el('lectureDemo').ondrop=event=>{event.preventDefault();return openLocalFiles(event.dataTransfer.files);};
 function openSample(bytes,name,sample){
   const content=Uint8Array.from(atob(bytes),character=>character.charCodeAt(0));
   return openRecording(new File([content],name,{type:'video/mp4'}),{sample});
@@ -353,7 +366,9 @@ function paintOutline() {
   const area = el('outline');
   const box = drawBox ?? active?.box;
   const editing = el('region').getAttribute('aria-pressed') === 'true';
-  area.hidden = !box || (box.every((v, i) => v === full[i]) && !drawBox);
+  area.hidden = !box || (box.every((v, i) => v === full[i]) && !drawBox)
+    || (!editing && !drawBox && pickedMoment?.source===active
+      && box.every((value,i)=>value===pickedMoment.peak.box[i]) && (!video.paused || Math.abs(video.currentTime-pickedMoment.peak.time)>.25));
   area.className = editing ? '' : 'selection-kept';
   if (area.hidden || !video.videoWidth) return;
   const {left, top, width, height} = videoBounds();
@@ -369,10 +384,6 @@ function syncArea() {
   }
   const cropped = active.box.some((value, i) => Math.abs(value - full[i]) > .0001);
   message('region', cropped ? 'Adjust mark' : 'Mark a detail');
-  if(cropped) {
-    const manual=el('rewindTitle').parentElement;
-    if(manual) manual.open=true;
-  }
   paintOutline();
 }
 
@@ -384,13 +395,13 @@ function closeArea() {
   paintOutline();
 }
 el('region').onclick = () => {
-  if (el('region').getAttribute('aria-pressed') === 'true') { markingForSearch=false; closeArea(); return; }
+  if (el('region').getAttribute('aria-pressed') === 'true') { markingForSearch=false; traceAfterMark=false; closeArea(); return; }
   video.pause();
   el('region').setAttribute('aria-pressed', 'true');
   el('areaForm').hidden = el('drawArea').hidden = false;
   paintOutline();
 };
-el('resetArea').onclick = () => { active.box = [...full]; syncArea(); closeArea(); };
+el('resetArea').onclick = () => { markingForSearch=false; traceAfterMark=false; active.box = [...full]; syncArea(); closeArea(); };
 el('areaForm').onsubmit = event => {
   event.preventDefault();
   const [a, b, c, d] = ['left', 'top', 'right', 'bottom'].map(id => Number(el(id).value) / 100);
@@ -426,7 +437,7 @@ el('drawArea').onpointerup = () => {
 };
 el('drawArea').onpointercancel = () => { drawStart = drawBox = null; paintOutline(); };
 window.addEventListener('resize', paintOutline);
-window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) { markingForSearch=false; closeArea(); } });
+window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) { markingForSearch=false; traceAfterMark=false; closeArea(); } });
 
 el('scan').onclick = () => runScan(false);
 el('trace').onclick = () => {
@@ -1156,13 +1167,23 @@ function showPairCaption(side, at) {
   caption.textContent = text;
 }
 function updateCaption() {
-  message('liveCaption', captionAt(active, video.currentTime));
+  const text=captionAt(active,video.currentTime);
+  message('liveCaption',text);
+  if(pickedMoment?.source===active && active) {
+    paintOutline();
+    if(Math.abs(video.currentTime-pickedMoment.peak.time)>.25 || !video.paused) {
+      message('matchContext','Source at '+clock(video.currentTime)+(text ? ' · “'+text+'”' : ''));
+    }
+  }
 }
 el('captionQuery').oninput = renderCaptions;
 video.addEventListener('timeupdate', updateCaption);
-el('captions').onchange = async event => {
-  const [file] = event.target.files, source = active;
-  event.target.value = '';
+el('captions').onchange = event => {
+  const [file]=event.target.files;
+  event.target.value='';
+  return importCaptionFile(file,active);
+};
+async function importCaptionFile(file,source) {
   if (!file || !source) return;
   try {
     if (file.size > 5000000) throw new Error('Caption file is too large.');
@@ -1181,7 +1202,7 @@ el('captions').onchange = async event => {
   } catch (error) {
     if (source === active) message('captionResults', error.message);
   }
-};
+}
 
 function mathView(isMath) {
   el('study').hidden = isMath;

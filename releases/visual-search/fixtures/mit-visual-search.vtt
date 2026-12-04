@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.270
+Like, everything's very cursive
+at this -- this is like --
+
+00:00:02.270 --> 00:00:05.240
+such a basic algorithm
+and you've seen it,
+
+00:00:05.240 --> 00:00:10.670
+but carry me through
+one last step.
+
+00:00:10.670 --> 00:00:13.490
+So this is still
+the first pivot.
+
+00:00:13.490 --> 00:00:17.060
+Now the second pivot is this
+guy, who has appeared there.
+
+00:00:17.060 --> 00:00:21.620
+And what's the multiplier, the
+appropriate multiplier now?
+
+00:00:21.620 --> 00:00:23.130
+And what's my purpose?
+
+00:00:23.130 --> 00:00:29.560
+Is it to wipe out the
+3, 2 position, right?
+
+00:00:29.560 --> 00:00:32.640
+This was the 2, 1 step.
+
+00:00:32.640 --> 00:00:38.010
+And now I'm going to
+take the 3, 2 step.
+
+00:00:38.010 --> 00:00:45.000
+So this all stays the
+same, 1 2 1, 0 2 -1

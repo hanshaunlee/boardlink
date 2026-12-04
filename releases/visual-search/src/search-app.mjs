@@ -1,6 +1,6 @@
 // The sample and file picker both pass decoded images to runPictureSearch.
 let pictureJob, pictureImage, pickedMoment, pictureURL, imageRequest=0;
-let earliestGroup, markingForSearch=false;
+let earliestGroup, markingForSearch=false, traceAfterMark=false;
 function resetMatches() {
   pickedMoment=null; earliestGroup=null;
   el('firstMatch').hidden=el('matchContext').hidden=true;
@@ -8,7 +8,7 @@ function resetMatches() {
   el('replayMatch').hidden=el('traceMatch').hidden=true;
 }
 function clearVisualSearch() {
-  imageRequest++; markingForSearch=false;
+  imageRequest++; markingForSearch=false; traceAfterMark=false;
   pictureJob?.abort();
   pictureJob=null;
   pictureImage=null;
@@ -57,7 +57,7 @@ function activateResult(source, group, card) {
     +(caption ? ' · “'+caption+'”' : '. Replay for the surrounding explanation.');
 }
 
-function showSearchResults(source,groups) {
+function showSearchResults(source,groups,activate=true) {
   resetMatches();
   const holder=el('queryHits');
   for(const group of groups.slice(0,5)) {
@@ -75,7 +75,7 @@ function showSearchResults(source,groups) {
     queuedStill(source,peak.time,240).then(still=>drawComparison(thumb,still,peak.box,false)).catch(()=>{});
   }
   if(groups.length) {
-    activateResult(source,groups[0],holder.children[0]);
+    if(activate) activateResult(source,groups[0],holder.children[0]);
     earliestGroup=groups.reduce((a,b)=>a.start<b.start?a:b);
     el('firstMatch').hidden=false;
   }
@@ -85,7 +85,8 @@ async function runPictureSearch(dense=false) {
   const source=active, image=pictureImage;
   if(!source || !image) return;
   pictureJob?.abort();
-  const job=new AbortController(),reader=makeReader();
+  const job=new AbortController();
+  let pictures;
   pictureJob=job;
   resetMatches();
   el('queryStop').hidden=false;
@@ -99,18 +100,37 @@ async function runPictureSearch(dense=false) {
       message('queryStatus','This image has too little visible detail. Include some writing, an object, or a distinct edge.');
       return;
     }
-    await mediaEvent(reader,'loadeddata',()=>{reader.src=source.url;},job.signal);
+    enableFastFrames();
+    // Reuse decoded default-grid frames for the next query. Cache at regular
+    // intervals so coverage is even, with at most 64 MiB per open recording.
+    source.pictureFrames ??= new Map();
+    const dims=sampleDimensions(source.reader.videoWidth,source.reader.videoHeight);
+    const bytesPerFrame=4*dims.width*dims.height;
+    const cacheStride=Math.max(1,Math.ceil(times.length*bytesPerFrame/(64*1024*1024)));
+    const missing=times.filter(time=>!source.pictureFrames.has(Math.round(time*1e6)));
+    pictures=sampledPictures(source.file,missing,job.signal);
+    let previewShown=false;
     for(const time of times) {
-      await seek(reader,time,job.signal);
-      const still=snap(reader,256);
-      const rgba=still.getContext('2d',{willReadFrequently:true}).getImageData(0,0,still.width,still.height);
-      const frame=prepareVideoFrame({data:rgba.data,width:still.width,height:still.height});
+      const key=Math.round(time*1e6);
+      let pixels=source.pictureFrames.get(key);
+      if(!pixels) {
+        const next=await pictures.next();
+        if(next.done || next.value.time!==time) throw new Error('Video sample unavailable. Reopen the recording to retry.');
+        pixels=next.value.pixels;
+        el('queryStatus').dataset.decoder=next.value.path;
+        if(!dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
+      }
+      const frame=prepareVideoFrame(pixels);
       const coarse=matchVisualQuery(query,frame);
       const verified=verifyVisualMatch(reference,frame,coarse);
       if(coarse && Math.max(coarse.score,verified?.score ?? 0)>=MATCH_FLOOR) {
         const score=verified ? coarse.score*.45+verified.score*.55 : coarse.score;
         const box=verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box;
         rows.push({time,score,box});
+        if(!previewShown) {
+          showSearchResults(source,intervalList(rows,step),false);
+          previewShown=true;
+        }
       }
       seen++;
       if(seen===1 || seen%3===0) message('queryStatus','Searching '+clock(time)+' of '+clock(source.duration)+' · '+Math.round(seen/times.length*100)+'%');
@@ -124,12 +144,17 @@ async function runPictureSearch(dense=false) {
       return;
     }
   } finally {
-    unload(reader);
+    await pictures?.return();
     if(job===pictureJob) el('queryStop').hidden=true;
   }
   if(job!==pictureJob || active!==source) return;
   const groups=intervalList(rows,step);
-  showSearchResults(source,groups);
+  const chosen=pickedMoment;
+  showSearchResults(source,groups,!chosen);
+  if(chosen) {
+    const index=groups.findIndex(group=>chosen.peak.time>=group.start && chosen.peak.time<=group.end);
+    if(index>=0) activateResult(source,{...groups[index],peak:chosen.peak},el('queryHits').children[index]);
+  }
   const result=groups.length ? groups.length+' matching '+(groups.length===1?'interval':'intervals')+(groups.length>5?' · showing the closest five':'')
     : 'No close match';
   message('queryStatus',result+' · '+(completed?'sampled every '+Number(step.toFixed(3))+' s':'stopped after '+seen+' frames')
@@ -189,6 +214,14 @@ el('traceMatch').onclick=()=>{
   if(!pickedMoment) return;
   const {peak}=pickedMoment;
   active.box=[...peak.box]; syncArea(); jump(peak.time);
+  if((peak.box[2]-peak.box[0])*(peak.box[3]-peak.box[1])>.24) {
+    traceAfterMark=true;
+    if(el('drawArea').hidden) el('region').click();
+    message('scanStatus','Mark the writing or smaller object inside this match. BoardLink will trace that detail backward.');
+    message('matchContext','Mark the specific detail to trace within the matched frame at '+clock(peak.time)+'.');
+    el('region').focus();
+    return;
+  }
   return runScan(true,peak.time,true);
 };
 el('firstMatch').onclick=()=>{
@@ -212,17 +245,28 @@ el('searchMarked').onclick=async()=>{
 };
 el('useMarkedQuery').onclick=()=>{
   if(!active) return;
-  video.pause(); markingForSearch=true;
+  video.pause(); traceAfterMark=false; markingForSearch=true;
   if(el('drawArea').hidden) el('region').click();
   message('queryStatus','Draw around the detail in the player. Search starts when you release.');
   el('region').focus();
 };
 function completeMarkedSearch() {
-  if(!markingForSearch) return;
+  if(traceAfterMark) {
+    traceAfterMark=false;
+    return runScan(true,video.currentTime,true);
+  }
+  if(!markingForSearch) {
+    const manual=el('rewindTitle').parentElement;
+    if(manual) manual.open=true;
+    return;
+  }
   markingForSearch=false;
   return el('searchMarked').onclick();
 }
 el('querySample').onclick=async()=>{
   const source=await openSample(SEARCH_VIDEO,'MIT 18.06 · Finding the pivots.mp4',null);
-  if(active===source && source) return setPicture(SEARCH_IMAGE);
+  if(active===source && source) {
+    await importCaptionFile(new File([SEARCH_CAPTIONS],'MIT 18.06.vtt',{type:'text/vtt'}),source);
+    if(active===source) return setPicture(SEARCH_IMAGE);
+  }
 };

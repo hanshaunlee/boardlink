@@ -1,0 +1,163 @@
+// The browser bundle supplies BoardLinkMP4 from the local, MPL-2.0 vendor file.
+// A missing bundle, unsupported container, or decoder failure resumes at the
+// first unreturned timestamp using the same HTMLVideo display path as playback.
+
+function checkSampleAbort(signal) {
+  if (signal?.aborted) throw new DOMException('Sampling stopped', 'AbortError');
+}
+
+function sampleDimensions(width, height) {
+  if (!(width > 0 && height > 0)) throw new Error('Unknown video dimensions');
+  const factor = Math.min(1, 256 / Math.max(width, height));
+  return {width: Math.max(1, Math.round(width * factor)), height: Math.max(1, Math.round(height * factor))};
+}
+
+function boxHeader(view, start, boundary) {
+  if (start + 8 > boundary || start + 8 > view.byteLength) return null;
+  let size = view.getUint32(start), header = 8;
+  const type = String.fromCharCode(...new Uint8Array(view.buffer, view.byteOffset + start + 4, 4));
+  if (size === 1) {
+    if (start + 16 > view.byteLength) return null;
+    size = Number(view.getBigUint64(start + 8));
+    header = 16;
+  } else if (size === 0) size = boundary - start;
+  if (!Number.isSafeInteger(size) || size < header || start + size > boundary) return null;
+  return {type, size, header};
+}
+
+// An HTML player can apply multiple edit-list segments or rate changes.
+// Mediabunny 1.66 supports a single normal-speed edit. Reject other timelines
+// before exposing any sample, including fragmented inputs and malformed boxes.
+function simpleMovieTimeline(view, start, end) {
+  for (let p = start; p < end;) {
+    const box = boxHeader(view, p, end);
+    if (!box || box.type === 'mvex') return false;
+    const body = p + box.header, next = p + box.size;
+    if (box.type === 'trak' || box.type === 'edts') {
+      if (!simpleMovieTimeline(view, body, next)) return false;
+    } else if (box.type === 'elst') {
+      if (next - body < 8) return false;
+      const version = view.getUint8(body), count = view.getUint32(body + 4);
+      if (version > 1 || count > 1) return false;
+      if (count) {
+        const entrySize = version ? 20 : 12;
+        if (next - body < 8 + entrySize || view.getInt32(body + 8 + entrySize - 4) !== 65536) return false;
+        const mediaTime = version ? view.getBigInt64(body + 16) : BigInt(view.getInt32(body + 12));
+        if (mediaTime < 0n) return false;
+      }
+    }
+    p = next;
+  }
+  return true;
+}
+
+async function hasSimpleMovieTimeline(file, signal) {
+  // Skip media payloads by length. Bound metadata work before falling back.
+  for (let pos = 0, count = 0; pos < file.size && count < 128; count++) {
+    checkSampleAbort(signal);
+    const buf = await file.slice(pos, pos + 16).arrayBuffer();
+    const box = boxHeader(new DataView(buf), 0, file.size - pos);
+    if (!box || box.type === 'moof' || (count === 0 && !['ftyp','wide','free','moov','mdat'].includes(box.type))) return false;
+    if (box.type === 'moov') {
+      if (box.size > 32 * 1024 * 1024) return false;
+      const metadata = new DataView(await file.slice(pos + box.header, pos + box.size).arrayBuffer());
+      return simpleMovieTimeline(metadata, 0, metadata.byteLength);
+    }
+    pos += box.size;
+  }
+  return false;
+}
+
+function waitForSampleEvent(video, type, change, signal) {
+  return new Promise((resolve, reject) => {
+    function settle(error) {
+      clearTimeout(timer);
+      video.removeEventListener(type, ready);
+      video.removeEventListener('error', failed);
+      signal?.removeEventListener('abort', aborted);
+      if (error) reject(error);
+      else resolve();
+    }
+    const ready = () => settle();
+    const failed = () => settle(new Error('The browser could not decode the recording.'));
+    const aborted = () => settle(new DOMException('Sampling stopped', 'AbortError'));
+    const timer = setTimeout(() => settle(new Error('Timed out reading a video frame.')), 15000);
+    video.addEventListener(type, ready);
+    video.addEventListener('error', failed);
+    signal?.addEventListener('abort', aborted, {once:true});
+    try { checkSampleAbort(signal); change(); } catch (error) { settle(error); }
+  });
+}
+
+async function* playerPictures(file, times, signal) {
+  const video = document.createElement('video');
+  const url = URL.createObjectURL(file);
+  try {
+    video.preload = 'auto';
+    video.muted = true;
+    video.playsInline = true;
+    await waitForSampleEvent(video, 'loadeddata', () => { video.src = url; }, signal);
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas, sampleDimensions(video.videoWidth, video.videoHeight));
+    const context = canvas.getContext('2d', {willReadFrequently: true});
+    for (const time of times) {
+      checkSampleAbort(signal);
+      if (time > video.duration + .001) throw new RangeError('Frame time exceeds video duration');
+      if (Math.abs(video.currentTime - time) > .00001 || video.seeking || video.readyState < 2) {
+        await waitForSampleEvent(video, 'seeked', () => { video.currentTime = time; }, signal);
+      }
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      yield {time, pixels: context.getImageData(0, 0, canvas.width, canvas.height), path: 'htmlvideo'};
+    }
+  } finally {
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function* sampledPictures(file, timestamps, signal) {
+  const times = Array.from(timestamps);
+  if (times.some(t => !Number.isFinite(t) || t < 0)) throw new RangeError('Invalid video sample time');
+  checkSampleAbort(signal);
+  if (!times.length) return;
+  let completed = 0;
+  if (typeof BoardLinkMP4 !== 'undefined' && typeof VideoDecoder !== 'undefined' && await hasSimpleMovieTimeline(file, signal)) {
+    const {Input, MP4, BlobSource, CanvasSink} = BoardLinkMP4;
+    const input = new Input({formats:[MP4], source:new BlobSource(file)});
+    const dispose = () => input.dispose();
+    signal?.addEventListener('abort', dispose, {once:true});
+    try {
+      checkSampleAbort(signal);
+      const tracks = await input.getVideoTracks();
+      if (tracks.length === 1) {
+        const track = tracks[0];
+        const [readable, hdr, first, width, height] = await Promise.all([
+          track.canDecode(), track.hasHighDynamicRange(), track.getFirstTimestamp(),
+          track.getDisplayWidth(), track.getDisplayHeight(),
+        ]);
+        if (readable && !hdr && Math.abs(first) <= .001) {
+          const sink = new CanvasSink(track, {...sampleDimensions(width, height), fit:'contain', poolSize:1});
+          for await (const picture of sink.canvasesAtTimestamps(times)) {
+            checkSampleAbort(signal);
+            if (!picture) break;
+            const {canvas, timestamp, duration} = picture, time = times[completed];
+            // A gap or a timestamp before the first sample needs player semantics.
+            if (timestamp > time + .0001 || time >= timestamp + duration + .0001) break;
+            const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+            completed++;
+            yield {time, frameTime:timestamp, pixels, path:'webcodecs'};
+          }
+        }
+      }
+    } catch (error) {
+      checkSampleAbort(signal);
+      // A decodable HTMLVideo track may lack a usable WebCodecs configuration.
+    } finally {
+      signal?.removeEventListener('abort', dispose);
+      dispose();
+    }
+  }
+  checkSampleAbort(signal);
+  if (completed < times.length) yield* playerPictures(file, times.slice(completed), signal);
+}
