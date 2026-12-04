@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>BoardLink · Find a moment by screenshot</title>
+<style>/* BOARDLINK_STYLE */</style>
+</head>
+<body>
+<header class="site">
+  <div class="brand"><span class="logo" aria-hidden="true"></span>BoardLink</div>
+  <nav aria-label="Workspace views"><button id="showStudy" aria-pressed="true">Recordings</button><button id="showMath" aria-pressed="false">Math checker</button></nav>
+</header>
+<main>
+<section id="study">
+  <section class="workspace-head" id="lectureDemo" aria-labelledby="heroTitle">
+    <div class="workspace-copy">
+      <h1 id="heroTitle"><span class="landing-title">Find the moment behind a <em>screenshot.</em></span><span class="opened-title">Find a moment</span></h1>
+      <p class="hero-description">Open a recording and search with a screenshot of the screen, slide, or board. Use the matching moment to replay what happened around it.</p>
+      <div class="open-actions"><label class="button primary open-video" for="videoFile"><span aria-hidden="true">＋</span> Open my video</label><input class="visually-hidden" type="file" id="videoFile" accept="video/*"></div>
+      <p id="notice" class="notice" role="status">Your recording stays on this device.</p>
+    </div>
+    <figure id="empty" class="sample-frame">
+      <img src="/* DISCOVERY_PREVIEW */" width="960" height="540" alt="A sample frame from an MIT OpenCourseWare chalkboard lecture.">
+      <figcaption>
+        <span><small>MIT OpenCourseWare</small><strong>Find this chalkboard moment</strong></span>
+        <button id="querySample"><span class="play-icon" aria-hidden="true"></span> Try this search</button>
+      </figcaption>
+    </figure>
+  </section>
+  <div id="workspace" hidden>
+    <div class="layout">
+      <section class="player-panel" aria-labelledby="sourceTitle">
+        <div class="source-head"><h2 id="sourceTitle"></h2><button id="region" aria-pressed="false">Mark a detail</button></div>
+        <div id="stage"><video id="player" controls playsinline preload="metadata" aria-label="Source recording"></video><div id="drawArea" hidden></div><div id="outline" hidden></div></div>
+        <p id="matchContext" class="match-context" role="status" hidden></p>
+        <form id="areaForm" hidden>
+          <p>Draw around the detail you want to rewind, or enter the area using margins.</p>
+          <div class="actions" id="margins">
+            <label>Left <input id="left" type="number" min="0" max="90" value="0"></label>
+            <label>Top <input id="top" type="number" min="0" max="90" value="0"></label>
+            <label>Right <input id="right" type="number" min="0" max="90" value="0"></label>
+            <label>Bottom <input id="bottom" type="number" min="0" max="90" value="0"></label>
+            <button type="submit">Set area</button><button type="button" id="resetArea">Full frame</button>
+          </div>
+        </form>
+        <details class="player-tools"><summary>Playback and clip tools</summary><div class="toolbar">
+          <div class="actions"><button id="back" aria-label="Back 5 seconds">−5 s</button><button id="forward" aria-label="Forward 5 seconds">+5 s</button><button id="nearby">Browse frames</button></div>
+          <div class="actions"><button id="keepRecent" disabled>Keep last 15 s</button><button id="markBefore">Set in</button><button id="markAfter">Set out</button></div>
+        </div>
+        </details>
+        <div class="clip-strip" id="clipStrip" hidden><output id="clipBounds"></output><button id="reviewClip" disabled>Review and save</button></div>
+        <details class="caption-tools">
+          <summary>Captions <span id="liveCaption"></span></summary>
+          <div class="actions"><label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt"><label class="search">Search <input type="search" id="captionQuery"></label></div>
+          <ul id="captionResults"></ul>
+        </details>
+      </section>
+      <section class="side">
+        <section id="queryPanel" class="panel query-panel" aria-labelledby="queryTitle">
+          <h2 id="queryTitle">Search by screenshot</h2>
+          <div class="query-input">
+            <img id="queryPreview" hidden alt="Your search image">
+            <div><label class="button primary" for="visualQuery"><span aria-hidden="true">＋</span> Choose image</label><input class="visually-hidden" type="file" id="visualQuery" accept="image/*">
+              <p>Or drop an image here or paste it from your clipboard. A crop is fine.</p></div>
+          </div>
+          <p class="mark-hint">You can also pause the video and use <strong>Mark a detail</strong> to search with part of the frame.</p>
+          <p id="queryStatus" role="status" aria-live="polite"></p>
+          <div id="queryHits" role="group" aria-label="Suggested source moments"></div>
+          <div class="actions query-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="firstMatch" hidden>Earliest matching frame</button><button id="traceMatch" hidden>Trace matched area</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
+        </section>
+        <section id="visualTools" class="panel rewind" aria-labelledby="rewindTitle">
+          <details class="manual-trace"><summary id="rewindTitle">Find or trace a marked detail</summary>
+            <p class="muted">Pause where a detail is visible and mark it in the player.</p>
+            <button type="button" id="searchMarked">Find this detail throughout the video</button>
+            <p id="taskPrompt" hidden></p>
+            <button id="traceExample" class="trace-example" hidden>Find the change</button>
+            <label class="scan-label">Compare <select id="traceMode"><option value="ink">Writing &amp; text</option><option value="graphic">Color &amp; graphics</option></select></label>
+            <div class="actions"><label class="scan-label">Window <select id="scanLength"><option value="16">16 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></label><button id="scan" hidden>Scan</button><button id="trace">Rewind selection</button></div>
+          </details>
+          <button id="cancel" hidden>Stop trace</button>
+          <p id="scanStatus" class="status" role="status"></p>
+          <div id="suggestions" class="stack"></div><div id="traceTimeline" hidden></div>
+        </section>
+        <details class="panel video-map">
+          <summary>Browse the recording</summary><button id="cancelMap" hidden>Stop scan</button>
+          <div class="actions map-tabs" aria-label="Video map filters">
+            <button id="mapChapters" aria-pressed="true">Chapters</button><button id="mapChanges" aria-pressed="false">Visual changes</button>
+          </div>
+          <p id="mapStatus" role="status"></p>
+          <div id="mapCards" aria-label="Jump to a moment"></div>
+        </details>
+        <details class="panel saved-clips">
+          <summary>Saved clips <span id="numSaved"></span></summary>
+          <p class="muted">Replay a saved range or open its notes.</p>
+          <div class="actions"><button id="export" disabled>Export clips</button><label class="button" for="restore">Import clips</label><input class="visually-hidden" id="restore" type="file" accept=".json,application/json"></div>
+          <p id="sessionStatus" class="status" role="status"></p>
+          <div id="saved" class="stack"></div>
+        </details>
+      </section>
+    </div>
+    <section id="recovery" class="panel" hidden aria-labelledby="recoveryTitle">
+      <div class="section-head"><div><h2 id="recoveryTitle" tabindex="-1">Check two readable frames</h2><p>Pick one clear frame for each state. Skip any frame where the detail is obscured.</p></div></div>
+      <div id="recoveryFrames" aria-label="Candidate crops"></div>
+      <div class="actions recovery-controls">
+        <button id="recoveryBefore" disabled>Mark as before</button>
+        <button id="recoveryAfter" disabled>Mark as after</button>
+        <button id="recoveryCompare" class="primary" disabled>Compare my frames</button>
+      </div>
+      <p id="recoveryStatus" role="status"></p>
+    </section>
+    <section id="filmstrip" class="panel" hidden aria-labelledby="browseTitle">
+      <div class="section-head"><div><h2 id="browseTitle" tabindex="-1">Browse nearby frames</h2><p class="muted">Select a frame to preview it in the player. Then mark it as before or after.</p></div>
+      <div class="actions"><button id="earlier">Earlier</button><button id="later">Later</button><button id="stripBefore">Mark before</button><button id="stripAfter">Mark after</button><button id="hideFrames">Close</button></div></div>
+      <p id="stripStatus" role="status"></p>
+      <div id="frames"></div>
+    </section>
+    <section id="comparison" class="panel" hidden aria-labelledby="compareTitle">
+      <div class="section-head"><div><h2 id="compareTitle" tabindex="-1">Compare the source evidence</h2><p id="pairStatus" role="status"></p></div><div class="actions"><button id="playClip" class="primary" disabled>Play range</button><button id="zoomPair" aria-pressed="false" disabled>Zoom to highlight</button><button id="pinpoint" disabled>Pinpoint the change</button><button id="resetPair">Clear pair</button></div></div>
+      <div class="pair">
+        <figure><div class="evidence"><canvas id="beforeFrame" hidden></canvas><span id="beforeEmpty">Choose a before frame</span></div><figcaption><b>Before</b><button id="jumpBefore" disabled>Jump</button></figcaption><p id="beforeCaption" class="pair-caption" hidden></p></figure>
+        <figure><div class="evidence"><canvas id="afterFrame" hidden></canvas><span id="afterEmpty">Choose an after frame</span></div><figcaption><b>After</b><button id="jumpAfter" disabled>Jump</button></figcaption><p id="afterCaption" class="pair-caption" hidden></p></figure>
+      </div>
+      <details class="wipe" id="wipe" hidden>
+        <summary>Scrub the difference</summary>
+        <div class="wipe-stack"><canvas id="wipeBefore" aria-hidden="true"></canvas><canvas id="wipeAfter" aria-hidden="true"></canvas></div>
+        <div class="wipe-control"><span>Earlier</span><input id="wipeAmount" type="range" aria-label="Reveal later source frame" min="0" max="100" value="50"><span>Later</span></div>
+      </details>
+      <form id="savePair">
+        <label>Clip title or question <input id="prompt" maxlength="180" placeholder="What should I come back to?"></label>
+        <label>Notes <textarea id="notes" maxlength="2000" rows="3" placeholder="Add context to revisit later."></textarea></label>
+        <div class="actions"><button id="saveStep" class="primary" disabled>Save clip</button><button id="makeChallenge" type="button" disabled>Export challenge</button></div>
+      </form>
+    </section>
+  </div>
+  <details class="panel source-credits">
+    <summary>Project background and sample recordings</summary>
+    <div class="actions replay-examples"><button id="startDemo">Trace the code edit</button><button id="startBoard">Trace a matrix row</button></div>
+    <p>Developed from the CS193T poster “BoardLink: When the Lecturer Says ‘This’.” The original workflow pauses a captioned recording, traces selected writing backward, and checks the original frames. Color and graphics extend the same workflow to stable views without writing.</p>
+    <p>The lecture replays use excerpts from MIT OpenCourseWare with the original lecture audio.</p>
+    <ul>
+      <li>Arthur Mattuck, MIT 18.03. <a href="https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-3-solving-first-order-linear-odes/">Lecture 3, Solving first-order linear ODEs</a>. The demo replays a trimmed excerpt.</li>
+      <li>Gilbert Strang, 18.06 Linear Algebra, Spring 2010. <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-2-elimination-with-matrices/" target="_blank" rel="noopener noreferrer">Lecture 2, Elimination with matrices</a>.</li>
+      <li>David Jerison, 18.01 Single Variable Calculus, Fall 2006 course edition. <a href="https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-3-derivatives/" target="_blank" rel="noopener noreferrer">Lecture 3, Derivatives</a>.</li>
+    </ul>
+    <p>The video excerpts were trimmed for this demo and are available under <a href="https://ocw.mit.edu/terms/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>
+    <div class="actions"><label class="button" for="challengeFile">Open challenge</label><input class="visually-hidden" id="challengeFile" type="file" accept=".json,application/json">
+      <button id="lectureCooling" aria-pressed="false">Differential equations</button><button id="lectureAlgebra" aria-pressed="false">Linear algebra</button><button id="lectureCalculus" aria-pressed="false">Calculus</button>
+      <button id="sample">Board exercise</button><button id="codeExample">Screen recording</button>
+    </div>
+  </details>
+</section>
+<section id="math" hidden>
+  <h1>Math checker</h1>
+  <p>Enter expressions you transcribed from the source. The checker reports exact results within its supported scope.</p>
+  <form id="mathForm" class="panel math-form">
+    <label>Check <select id="mathMode"><option value="relation">Same equation or inequality solutions</option><option value="derivative">Derivative, with domain comparison</option><option value="convex">Constant Hessian block</option><option value="row">Exact linear row combination</option></select></label>
+    <label id="leftMathLabel"><span>Original relation</span><input id="mathA" spellcheck="false" required placeholder="(x^2-1)/(x-1) = 2"></label>
+    <label id="rightMathLabel"><span>Proposed relation</span><input id="mathB" spellcheck="false" placeholder="x+1 = 2"></label>
+    <p id="mathHelp" class="muted">Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, &lt;, &lt;=, &gt;, &gt;=.</p>
+    <button class="primary" type="submit">Run check</button>
+    <p id="mathResult" role="status"></p>
+  </form>
+</section>
+</main>
+<dialog id="recall"><form method="dialog"><button class="close" value="close" aria-label="Close review">×</button></form><h2 id="recallPrompt"></h2><p id="recallContext">Predict what changes, then compare your answer with the source.</p><div class="recall-evidence"><figure><canvas id="recallBefore" role="img" hidden></canvas><figcaption>Before</figcaption></figure><figure id="recallAfterFigure" hidden><canvas id="recallAfter" role="img" hidden></canvas><figcaption>After</figcaption></figure></div><label id="predictionLabel">Your prediction <textarea id="prediction" rows="2" maxlength="2000" placeholder="Optional. This stays in this dialog."></textarea></label><div id="recallAnswer" hidden></div><div class="actions"><button id="reveal">Reveal explanation</button><button id="replayStep" hidden>Replay the change</button><button id="openRecallPair" hidden>Open source pair</button></div><video id="stepReplay" controls playsinline hidden aria-label="Source playback around the change"></video></dialog>
+<dialog id="pinpointDialog" aria-labelledby="pinpointTitle">
+  <form method="dialog"><button class="close" value="close" aria-label="Cancel pinpointing">×</button></form>
+  <h2 id="pinpointTitle">When did the change first appear?</h2>
+  <p>Use this for a single change. Start with a before frame without it and an after frame where it’s visible.</p>
+  <p id="bracketStatus" role="status"></p>
+  <canvas id="probeFrame" role="img" hidden></canvas>
+  <div class="actions"><button id="probeLater">Not yet visible</button><button id="probeEarlier">Already visible</button><button id="probeBlocked">Obscured</button><button id="probeUndo">Undo</button></div>
+  <p><button class="primary" id="useBracket">Use narrowed pair</button></p>
+</dialog>
+<dialog id="challengeDialog">
+  <form method="dialog"><button class="close" value="close" aria-label="Cancel challenge export">×</button></form>
+  <h2>Export this challenge</h2>
+  <p>The file carries the question and start and end times. The recipient needs their own authorized copy of the same recording.</p>
+  <blockquote id="challengePreview"></blockquote>
+  <p><label><input type="checkbox" id="includeAnswer"> Include my explanation</label></p>
+  <button class="primary" id="downloadChallenge">Download challenge</button>
+</dialog>
+<script>/* BOARDLINK_SCRIPT */</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+name: BoardLink offline browser
+on:
+  push:
+    paths:
+      - 'releases/visual-search/**'
+      - '.github/workflows/visual-search.yml'
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: releases/visual-search
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: node build.mjs && node --test tests/*.test.mjs && node tests/recovery.mjs
+      - run: node tests/search-browser.mjs
+        env:
+          BOARDLINK_CHROME: /usr/bin/google-chrome

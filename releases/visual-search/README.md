@@ -1,0 +1,20 @@
+# BoardLink · Visual Search
+
+Open a screenshot and find the original video moment. BoardLink searches locally for an upright crop at different positions and scales, fits it to the source pixels, and returns matching intervals. Pick a result to see the outlined area, replay four seconds on either side, or trace the detail backward using the poster's original workflow. If you only have the video, pause it, mark an area and choose **Find this detail throughout the video**.
+
+Double-click **dist/index.html** in desktop Chrome. All application code and samples are in that file. It runs offline. The sample button supplies a real video and a JPEG to the same search used by the file picker. No API key or account is required for the downloaded copy.
+
+The initial pass examines one frame per second or 240 evenly spaced frames on longer videos. You can stop, keep partial results, or rescan every half second. Matching patches on a persistent slide can occur at many times. The earliest match means the earliest sampled match. A small crop, quick appearance, rotated camera photo or changed rendering can be missed. Captions can be imported as SRT or VTT.
+
+## Rebuild and test
+
+Use Node 24. Run `node build.mjs`, `node --test tests/*.test.mjs`, and `node tests/recovery.mjs`. The last test needs FFmpeg and ffprobe. `node tests/search-browser.mjs` exercises the built HTML with a real desktop Chromium browser. Set BOARDLINK_CHROME to its executable path if needed.
+
+## Samples and attribution
+
+The new sample is an excerpt of Gilbert Strang, MIT OpenCourseWare 18.06 Linear Algebra, Spring 2010, “Lecture 2: Elimination with Matrices.” It is trimmed and transcoded; the query is a cropped still from it. The player credits this and the two additional MIT recordings with their individual source links. MIT OpenCourseWare material is under CC BY-NC-SA 4.0 and retains its separate terms. The original code walkthrough and drawn board exercise are project-authored fixtures. No Stanford lecture footage is included.
+
+https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-2-elimination-with-matrices/
+https://ocw.mit.edu/terms/
+
+The original CS193T poster evaluated an earlier region-tracing system. Its findings do not evaluate screenshot retrieval. The project uses the earlier verifiers for an optional follow-up after finding a source moment.
