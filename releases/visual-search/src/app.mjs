@@ -384,7 +384,7 @@ function closeArea() {
   paintOutline();
 }
 el('region').onclick = () => {
-  if (el('region').getAttribute('aria-pressed') === 'true') { closeArea(); return; }
+  if (el('region').getAttribute('aria-pressed') === 'true') { markingForSearch=false; closeArea(); return; }
   video.pause();
   el('region').setAttribute('aria-pressed', 'true');
   el('areaForm').hidden = el('drawArea').hidden = false;
@@ -396,7 +396,7 @@ el('areaForm').onsubmit = event => {
   const [a, b, c, d] = ['left', 'top', 'right', 'bottom'].map(id => Number(el(id).value) / 100);
   if (a + c > .96 || b + d > .96) { message('scanStatus', 'Leave at least 4% of the frame on each axis.'); return; }
   active.box = [a, b, 1 - c, 1 - d];
-  syncArea(); closeArea();
+  syncArea(); closeArea(); void completeMarkedSearch();
 };
 
 function pointerPoint(event) {
@@ -418,7 +418,7 @@ el('drawArea').onpointermove = event => {
 el('drawArea').onpointerup = () => {
   if (drawBox && drawBox[2] - drawBox[0] >= .04 && drawBox[3] - drawBox[1] >= .04) {
     active.box = drawBox;
-    syncArea(); closeArea();
+    syncArea(); closeArea(); void completeMarkedSearch();
   } else {
     drawStart = drawBox = null;
     paintOutline();
@@ -426,7 +426,7 @@ el('drawArea').onpointerup = () => {
 };
 el('drawArea').onpointercancel = () => { drawStart = drawBox = null; paintOutline(); };
 window.addEventListener('resize', paintOutline);
-window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) closeArea(); });
+window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) { markingForSearch=false; closeArea(); } });
 
 el('scan').onclick = () => runScan(false);
 el('trace').onclick = () => {

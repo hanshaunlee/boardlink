@@ -1,6 +1,6 @@
 // The sample and file picker both pass decoded images to runPictureSearch.
 let pictureJob, pictureImage, pickedMoment, pictureURL, imageRequest=0;
-let earliestGroup;
+let earliestGroup, markingForSearch=false;
 function resetMatches() {
   pickedMoment=null; earliestGroup=null;
   el('firstMatch').hidden=el('matchContext').hidden=true;
@@ -8,7 +8,7 @@ function resetMatches() {
   el('replayMatch').hidden=el('traceMatch').hidden=true;
 }
 function clearVisualSearch() {
-  imageRequest++;
+  imageRequest++; markingForSearch=false;
   pictureJob?.abort();
   pictureJob=null;
   pictureImage=null;
@@ -22,7 +22,7 @@ function clearVisualSearch() {
 }
 
 function searchTimes(duration,dense) {
-  const step=dense ? .5 : Math.max(1,duration/240);
+  const step=dense ? .125 : Math.max(.125,duration/480);
   const times=[],end=clipEnd(duration);
   for(let at=0;at<end-.01;at+=step) times.push(at);
   times.push(end);
@@ -105,8 +105,13 @@ async function runPictureSearch(dense=false) {
       const still=snap(reader,256);
       const rgba=still.getContext('2d',{willReadFrequently:true}).getImageData(0,0,still.width,still.height);
       const frame=prepareVideoFrame({data:rgba.data,width:still.width,height:still.height});
-      const result=verifyVisualMatch(reference,frame,matchVisualQuery(query,frame));
-      if(result && result.score>=MATCH_FLOOR) rows.push({time,...result});
+      const coarse=matchVisualQuery(query,frame);
+      const verified=verifyVisualMatch(reference,frame,coarse);
+      if(coarse && Math.max(coarse.score,verified?.score ?? 0)>=MATCH_FLOOR) {
+        const score=verified ? coarse.score*.45+verified.score*.55 : coarse.score;
+        const box=verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box;
+        rows.push({time,score,box});
+      }
       seen++;
       if(seen===1 || seen%3===0) message('queryStatus','Searching '+clock(time)+' of '+clock(source.duration)+' · '+Math.round(seen/times.length*100)+'%');
       if(seen%3===0) await new Promise(resolve=>setTimeout(resolve,0));
@@ -127,10 +132,10 @@ async function runPictureSearch(dense=false) {
   showSearchResults(source,groups);
   const result=groups.length ? groups.length+' matching '+(groups.length===1?'interval':'intervals')+(groups.length>5?' · showing the closest five':'')
     : 'No close match';
-  message('queryStatus',result+' · '+(completed?'sampled every '+Number(step.toFixed(1))+' s':'stopped after '+seen+' frames')
+  message('queryStatus',result+' · '+(completed?'sampled every '+Number(step.toFixed(3))+' s':'stopped after '+seen+' frames')
     +(groups.length ? '. The outline marks the matched area.' : '. Try a larger crop from the recording.'));
-  el('searchAgain').hidden=dense && completed;
-  message('searchAgain',dense && !completed?'Restart finer search':'Search every ½ second');
+  el('searchAgain').hidden=completed && (dense || step<=.125);
+  message('searchAgain',dense && !completed?'Restart finer search':'Search every ⅛ second');
 }
 async function setPicture(url, owned=false) {
   if(!active) {if(owned) URL.revokeObjectURL(url);return;}
@@ -205,6 +210,18 @@ el('searchMarked').onclick=async()=>{
   el('queryPanel').scrollIntoView({block:'nearest'});
   return setPicture(crop.toDataURL('image/png'));
 };
+el('useMarkedQuery').onclick=()=>{
+  if(!active) return;
+  video.pause(); markingForSearch=true;
+  if(el('drawArea').hidden) el('region').click();
+  message('queryStatus','Draw around the detail in the player. Search starts when you release.');
+  el('region').focus();
+};
+function completeMarkedSearch() {
+  if(!markingForSearch) return;
+  markingForSearch=false;
+  return el('searchMarked').onclick();
+}
 el('querySample').onclick=async()=>{
   const source=await openSample(SEARCH_VIDEO,'MIT 18.06 · Finding the pivots.mp4',null);
   if(active===source && source) return setPicture(SEARCH_IMAGE);

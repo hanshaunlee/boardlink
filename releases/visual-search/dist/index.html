@@ -279,10 +279,10 @@ dialog::backdrop { background: #17201abc; }
           <h2 id="queryTitle">Search by screenshot</h2>
           <div class="query-input">
             <img id="queryPreview" hidden alt="Your search image">
-            <div><label class="button primary" for="visualQuery"><span aria-hidden="true">＋</span> Choose image</label><input class="visually-hidden" type="file" id="visualQuery" accept="image/*">
+            <div><label class="button primary" for="visualQuery"><span aria-hidden="true">＋</span> Choose image</label><button id="useMarkedQuery" type="button">Use part of this video</button><input class="visually-hidden" type="file" id="visualQuery" accept="image/*">
               <p>Or drop an image here or paste it from your clipboard. A crop is fine.</p></div>
           </div>
-          <p class="mark-hint">You can also pause the video and use <strong>Mark a detail</strong> to search with part of the frame.</p>
+          
           <p id="queryStatus" role="status" aria-live="polite"></p>
           <div id="queryHits" role="group" aria-label="Suggested source moments"></div>
           <div class="actions query-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="firstMatch" hidden>Earliest matching frame</button><button id="traceMatch" hidden>Trace matched area</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
@@ -1972,7 +1972,7 @@ function closeArea() {
   paintOutline();
 }
 el('region').onclick = () => {
-  if (el('region').getAttribute('aria-pressed') === 'true') { closeArea(); return; }
+  if (el('region').getAttribute('aria-pressed') === 'true') { markingForSearch=false; closeArea(); return; }
   video.pause();
   el('region').setAttribute('aria-pressed', 'true');
   el('areaForm').hidden = el('drawArea').hidden = false;
@@ -1984,7 +1984,7 @@ el('areaForm').onsubmit = event => {
   const [a, b, c, d] = ['left', 'top', 'right', 'bottom'].map(id => Number(el(id).value) / 100);
   if (a + c > .96 || b + d > .96) { message('scanStatus', 'Leave at least 4% of the frame on each axis.'); return; }
   active.box = [a, b, 1 - c, 1 - d];
-  syncArea(); closeArea();
+  syncArea(); closeArea(); void completeMarkedSearch();
 };
 
 function pointerPoint(event) {
@@ -2006,7 +2006,7 @@ el('drawArea').onpointermove = event => {
 el('drawArea').onpointerup = () => {
   if (drawBox && drawBox[2] - drawBox[0] >= .04 && drawBox[3] - drawBox[1] >= .04) {
     active.box = drawBox;
-    syncArea(); closeArea();
+    syncArea(); closeArea(); void completeMarkedSearch();
   } else {
     drawStart = drawBox = null;
     paintOutline();
@@ -2014,7 +2014,7 @@ el('drawArea').onpointerup = () => {
 };
 el('drawArea').onpointercancel = () => { drawStart = drawBox = null; paintOutline(); };
 window.addEventListener('resize', paintOutline);
-window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) closeArea(); });
+window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) { markingForSearch=false; closeArea(); } });
 
 el('scan').onclick = () => runScan(false);
 el('trace').onclick = () => {
@@ -2811,7 +2811,7 @@ el('mathForm').onsubmit = event => {
 
 // The sample and file picker both pass decoded images to runPictureSearch.
 let pictureJob, pictureImage, pickedMoment, pictureURL, imageRequest=0;
-let earliestGroup;
+let earliestGroup, markingForSearch=false;
 function resetMatches() {
   pickedMoment=null; earliestGroup=null;
   el('firstMatch').hidden=el('matchContext').hidden=true;
@@ -2819,7 +2819,7 @@ function resetMatches() {
   el('replayMatch').hidden=el('traceMatch').hidden=true;
 }
 function clearVisualSearch() {
-  imageRequest++;
+  imageRequest++; markingForSearch=false;
   pictureJob?.abort();
   pictureJob=null;
   pictureImage=null;
@@ -2833,7 +2833,7 @@ function clearVisualSearch() {
 }
 
 function searchTimes(duration,dense) {
-  const step=dense ? .5 : Math.max(1,duration/240);
+  const step=dense ? .125 : Math.max(.125,duration/480);
   const times=[],end=clipEnd(duration);
   for(let at=0;at<end-.01;at+=step) times.push(at);
   times.push(end);
@@ -2916,8 +2916,13 @@ async function runPictureSearch(dense=false) {
       const still=snap(reader,256);
       const rgba=still.getContext('2d',{willReadFrequently:true}).getImageData(0,0,still.width,still.height);
       const frame=prepareVideoFrame({data:rgba.data,width:still.width,height:still.height});
-      const result=verifyVisualMatch(reference,frame,matchVisualQuery(query,frame));
-      if(result && result.score>=MATCH_FLOOR) rows.push({time,...result});
+      const coarse=matchVisualQuery(query,frame);
+      const verified=verifyVisualMatch(reference,frame,coarse);
+      if(coarse && Math.max(coarse.score,verified?.score ?? 0)>=MATCH_FLOOR) {
+        const score=verified ? coarse.score*.45+verified.score*.55 : coarse.score;
+        const box=verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box;
+        rows.push({time,score,box});
+      }
       seen++;
       if(seen===1 || seen%3===0) message('queryStatus','Searching '+clock(time)+' of '+clock(source.duration)+' · '+Math.round(seen/times.length*100)+'%');
       if(seen%3===0) await new Promise(resolve=>setTimeout(resolve,0));
@@ -2938,10 +2943,10 @@ async function runPictureSearch(dense=false) {
   showSearchResults(source,groups);
   const result=groups.length ? groups.length+' matching '+(groups.length===1?'interval':'intervals')+(groups.length>5?' · showing the closest five':'')
     : 'No close match';
-  message('queryStatus',result+' · '+(completed?'sampled every '+Number(step.toFixed(1))+' s':'stopped after '+seen+' frames')
+  message('queryStatus',result+' · '+(completed?'sampled every '+Number(step.toFixed(3))+' s':'stopped after '+seen+' frames')
     +(groups.length ? '. The outline marks the matched area.' : '. Try a larger crop from the recording.'));
-  el('searchAgain').hidden=dense && completed;
-  message('searchAgain',dense && !completed?'Restart finer search':'Search every ½ second');
+  el('searchAgain').hidden=completed && (dense || step<=.125);
+  message('searchAgain',dense && !completed?'Restart finer search':'Search every ⅛ second');
 }
 async function setPicture(url, owned=false) {
   if(!active) {if(owned) URL.revokeObjectURL(url);return;}
@@ -3016,6 +3021,18 @@ el('searchMarked').onclick=async()=>{
   el('queryPanel').scrollIntoView({block:'nearest'});
   return setPicture(crop.toDataURL('image/png'));
 };
+el('useMarkedQuery').onclick=()=>{
+  if(!active) return;
+  video.pause(); markingForSearch=true;
+  if(el('drawArea').hidden) el('region').click();
+  message('queryStatus','Draw around the detail in the player. Search starts when you release.');
+  el('region').focus();
+};
+function completeMarkedSearch() {
+  if(!markingForSearch) return;
+  markingForSearch=false;
+  return el('searchMarked').onclick();
+}
 el('querySample').onclick=async()=>{
   const source=await openSample(SEARCH_VIDEO,'MIT 18.06 · Finding the pivots.mp4',null);
   if(active===source && source) return setPicture(SEARCH_IMAGE);

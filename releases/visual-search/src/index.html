@@ -62,10 +62,10 @@
           <h2 id="queryTitle">Search by screenshot</h2>
           <div class="query-input">
             <img id="queryPreview" hidden alt="Your search image">
-            <div><label class="button primary" for="visualQuery"><span aria-hidden="true">＋</span> Choose image</label><input class="visually-hidden" type="file" id="visualQuery" accept="image/*">
+            <div><label class="button primary" for="visualQuery"><span aria-hidden="true">＋</span> Choose image</label><button id="useMarkedQuery" type="button">Use part of this video</button><input class="visually-hidden" type="file" id="visualQuery" accept="image/*">
               <p>Or drop an image here or paste it from your clipboard. A crop is fine.</p></div>
           </div>
-          <p class="mark-hint">You can also pause the video and use <strong>Mark a detail</strong> to search with part of the frame.</p>
+          
           <p id="queryStatus" role="status" aria-live="polite"></p>
           <div id="queryHits" role="group" aria-label="Suggested source moments"></div>
           <div class="actions query-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="firstMatch" hidden>Earliest matching frame</button><button id="traceMatch" hidden>Trace matched area</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>

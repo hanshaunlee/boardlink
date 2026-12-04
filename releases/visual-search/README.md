@@ -4,11 +4,11 @@ Open a screenshot and find the original video moment. BoardLink searches locally
 
 Double-click **dist/index.html** in desktop Chrome. All application code and samples are in that file. It runs offline. The sample button supplies a real video and a JPEG to the same search used by the file picker. No API key or account is required for the downloaded copy.
 
-The initial pass examines one frame per second or 240 evenly spaced frames on longer videos. You can stop, keep partial results, or rescan every half second. Matching patches on a persistent slide can occur at many times. The earliest match means the earliest sampled match. A small crop, quick appearance, rotated camera photo or changed rendering can be missed. Captions can be imported as SRT or VTT.
+The initial pass examines up to eight frames per second, with a budget of roughly 480 frames on longer videos. You can stop, keep partial results, or rescan every eighth of a second. Matching patches on a persistent slide can occur at many times. The earliest match means the earliest sampled match. A small crop, quick appearance, rotated camera photo or changed rendering can be missed. Captions can be imported as SRT or VTT.
 
 ## Rebuild and test
 
-Use Node 24. Run `node build.mjs`, `node --test tests/*.test.mjs`, and `node tests/recovery.mjs`. The last test needs FFmpeg and ffprobe. `node tests/search-browser.mjs` exercises the built HTML with a real desktop Chromium browser. Set BOARDLINK_CHROME to its executable path if needed.
+Use Node 24. Run `node build.mjs`, `node --test tests/*.test.mjs`, and `node tests/recovery.mjs`. The last test needs FFmpeg and ffprobe. Install the browser-test dependency with `npm install --ignore-scripts`. Then `node tests/search-browser.mjs` exercises the built HTML with a real desktop Chromium browser. Set BOARDLINK_CHROME to its executable path if needed.
 
 ## Samples and attribution
 
