@@ -1,0 +1,10 @@
+[
+ {"clip":1,"start":86,"end":93,"events":[{"id":"operation-above-first-arrow","box":[0.530,0.275,0.615,0.350],"onset":89,"complete":91.5}]},
+ {"clip":1,"start":98,"end":110,"events":[{"id":"first-new-matrix-row","box":[0.633,0.231,0.798,0.312],"onset":99,"complete":101.5},{"id":"second-new-matrix-row","box":[0.632,0.313,0.797,0.400],"onset":102,"complete":105}]},
+ {"clip":1,"start":6,"end":22,"events":[]},
+ {"clip":1,"start":24,"end":45,"events":[]},
+ {"clip":1,"start":46,"end":59,"events":[]},
+ {"clip":2,"start":23,"end":31,"events":[]},
+ {"clip":2,"start":40,"end":47,"events":[]},
+ {"clip":3,"start":0,"end":17,"events":[]}
+]

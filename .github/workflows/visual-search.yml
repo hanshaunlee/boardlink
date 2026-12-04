@@ -24,3 +24,13 @@ jobs:
       - run: node tests/search-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
+          BOARDLINK_UI_CAPTURE: ${{ runner.temp }}/boardlink-search.png
+      - run: node tests/fast-frames-browser.mjs
+        env:
+          BOARDLINK_CHROME: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boardlink-search-ui
+          path: ${{ runner.temp }}/boardlink-search.png
+          retention-days: 1

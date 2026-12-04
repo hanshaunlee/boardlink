@@ -1,0 +1,393 @@
+{
+  "matcher": "75c8a44b9ef0f42f70c16093a3fbed5e936079620ade6fae72c33fbd169dff13",
+  "manifest": "c22ae442340546d45f3b430e125db3f592a31d855f4b539fd3bf531c63283c9b",
+  "floor": 0.78,
+  "rows": [
+    {
+      "id": "lake-full",
+      "kind": "positive",
+      "time": 13.7,
+      "error": 3.6999999999999993,
+      "iou": 0.9523925781250002,
+      "topWithin2s": false,
+      "intervalCount": 2,
+      "intervals": [
+        {
+          "start": 0,
+          "end": 50,
+          "peak": 10,
+          "score": 0.9481795615468409,
+          "box": [
+            0.01171875,
+            0.013888888888888888,
+            0.984375,
+            0.9930555555555556
+          ]
+        },
+        {
+          "start": 102,
+          "end": 102,
+          "peak": 102,
+          "score": 0.7902705156136529,
+          "box": [
+            0.80078125,
+            0.625,
+            1,
+            0.8263888888888888
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-rocks",
+      "kind": "positive",
+      "time": 43.4,
+      "error": 3.6000000000000014,
+      "iou": 0.9709163879598659,
+      "topWithin2s": false,
+      "intervalCount": 2,
+      "intervals": [
+        {
+          "start": 18,
+          "end": 66,
+          "peak": 47,
+          "score": 0.9095484615412585,
+          "box": [
+            0.1171875,
+            0.2847222222222222,
+            0.77734375,
+            0.9236111111111112
+          ]
+        },
+        {
+          "start": 10,
+          "end": 10,
+          "peak": 10,
+          "score": 0.7807913755485744,
+          "box": [
+            0.11328125,
+            0.2986111111111111,
+            0.75,
+            0.9166666666666666
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-shore",
+      "kind": "positive",
+      "time": 75.7,
+      "error": 0.29999999999999716,
+      "iou": 0.9944048830111902,
+      "topWithin2s": true,
+      "intervalCount": 2,
+      "intervals": [
+        {
+          "start": 7,
+          "end": 106,
+          "peak": 76,
+          "score": 0.9357134879146508,
+          "box": [
+            0.41015625,
+            0.2708333333333333,
+            0.9609375,
+            0.9583333333333334
+          ]
+        },
+        {
+          "start": 0,
+          "end": 5,
+          "peak": 5,
+          "score": 0.8003742397547834,
+          "box": [
+            0.40234375,
+            0.2986111111111111,
+            0.88671875,
+            0.9027777777777778
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-wide",
+      "kind": "positive",
+      "time": 106.2,
+      "error": 0.20000000000000284,
+      "iou": 0.9904784042977656,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 71,
+          "end": 120,
+          "peak": 106,
+          "score": 0.9256463943766746,
+          "box": [
+            0.08203125,
+            0.08333333333333333,
+            0.9296875,
+            0.9375
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matrix-presenter",
+      "kind": "positive",
+      "time": 16.2,
+      "error": 0.1999999999999993,
+      "iou": 0.9598500900900905,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 16,
+          "end": 16,
+          "peak": 16,
+          "score": 0.8882683334076179,
+          "box": [
+            0.0546875,
+            0.17553191489361702,
+            0.7578125,
+            0.9627659574468085
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matrix-writing",
+      "kind": "positive",
+      "time": 101.8,
+      "error": 0.20000000000000284,
+      "iou": 0.9415342769587353,
+      "topWithin2s": true,
+      "intervalCount": 4,
+      "intervals": [
+        {
+          "start": 102,
+          "end": 102,
+          "peak": 102,
+          "score": 0.9001470588235294,
+          "box": [
+            0.30859375,
+            0.0851063829787234,
+            0.9765625,
+            0.8829787234042553
+          ]
+        },
+        {
+          "start": 105,
+          "end": 105,
+          "peak": 105,
+          "score": 0.8297158678286128,
+          "box": [
+            0.28515625,
+            0.06914893617021277,
+            0.984375,
+            0.9042553191489362
+          ]
+        },
+        {
+          "start": 99,
+          "end": 100,
+          "peak": 99,
+          "score": 0.8256880900508352,
+          "box": [
+            0.33984375,
+            0.11170212765957446,
+            0.97265625,
+            0.8670212765957447
+          ]
+        },
+        {
+          "start": 96,
+          "end": 97,
+          "peak": 96,
+          "score": 0.8065573937908497,
+          "box": [
+            0.34765625,
+            0.11170212765957446,
+            1,
+            0.8936170212765957
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inverse-gesture",
+      "kind": "positive",
+      "time": 14.4,
+      "error": 0.40000000000000036,
+      "iou": 0.9776968274964801,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 14,
+          "end": 15,
+          "peak": 14,
+          "score": 0.8756634644931018,
+          "box": [
+            0.1484375,
+            0.05319148936170213,
+            0.93359375,
+            0.824468085106383
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cooling-gesture",
+      "kind": "positive",
+      "time": 6.2,
+      "error": 0.20000000000000018,
+      "iou": 0.9583386047082886,
+      "topWithin2s": true,
+      "intervalCount": 3,
+      "intervals": [
+        {
+          "start": 6,
+          "end": 6,
+          "peak": 6,
+          "score": 0.8791148102759623,
+          "box": [
+            0.2265625,
+            0.046875,
+            0.953125,
+            0.8645833333333334
+          ]
+        },
+        {
+          "start": 8,
+          "end": 11,
+          "peak": 8,
+          "score": 0.8684486201888163,
+          "box": [
+            0.24609375,
+            0.041666666666666664,
+            0.9765625,
+            0.8645833333333334
+          ]
+        },
+        {
+          "start": 1,
+          "end": 2,
+          "peak": 1,
+          "score": 0.8652418073710966,
+          "box": [
+            0.2421875,
+            0.03125,
+            0.97265625,
+            0.8541666666666666
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limit-full",
+      "kind": "positive",
+      "time": 11.6,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-lake-board",
+      "kind": "absent",
+      "time": 43.4,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-board-lake",
+      "kind": "absent",
+      "time": 6.2,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-same-lecture",
+      "kind": "absent",
+      "time": 40.4,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-other-shot",
+      "kind": "absent",
+      "time": 105.1,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-similar-matrices",
+      "kind": "absent",
+      "time": 14.4,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "ambiguous-static-board",
+      "kind": "ambiguous",
+      "time": 12.3,
+      "error": 12.3,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 0,
+          "end": 8,
+          "peak": 0,
+          "score": 0.8127840506756577,
+          "box": [
+            0.65625,
+            0.10638297872340426,
+            0.9375,
+            0.5425531914893617
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-equation",
+      "kind": "ambiguous",
+      "time": 7.3,
+      "error": 5.3,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 0,
+          "end": 10,
+          "peak": 2,
+          "score": 0.9180991285403051,
+          "box": [
+            0.05859375,
+            0.057291666666666664,
+            0.375,
+            0.4583333333333333
+          ]
+        }
+      ]
+    }
+  ]
+}

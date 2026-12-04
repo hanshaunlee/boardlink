@@ -1,0 +1,275 @@
+{
+  "elapsedSeconds": 0.785936834,
+  "comparisons": 254,
+  "stride": 8,
+  "stage": "combined",
+  "matcher": "75c8a44b9ef0f42f70c16093a3fbed5e936079620ade6fae72c33fbd169dff13",
+  "verifier": "47748a5632180eb5ae9ad3b790b043f3a73a712bcec3dc1e4f6c195daf54860b",
+  "manifest": "f052ce791c75659d9ffbf68027bd5ade07a3d94417c103931a59295bbf42da79",
+  "floor": 0.78,
+  "rows": [
+    {
+      "id": "goalkeeper",
+      "kind": "positive",
+      "time": 0.26,
+      "error": 0.74,
+      "iou": 0.9239892667239942,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 0,
+          "end": 1,
+          "peak": 1,
+          "score": 0.8759879864931301,
+          "box": [
+            0.06118687749874999,
+            0.056560039900000025,
+            0.8567818725012499,
+            0.9971649601
+          ]
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "kind": "positive",
+      "time": 6.22,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "dribble",
+      "kind": "positive",
+      "time": 11.78,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "crowd",
+      "kind": "positive",
+      "time": 17.27,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "market",
+      "kind": "positive",
+      "time": 2.31,
+      "error": 0.69,
+      "iou": 0.8720722267194663,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 3,
+          "end": 3,
+          "peak": 3,
+          "score": 0.6594814037723267,
+          "box": [
+            0.0625,
+            0,
+            0.83203125,
+            0.8680555555555556
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "kind": "positive",
+      "time": 5.26,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "bus",
+      "kind": "positive",
+      "time": 7.72,
+      "error": 0.28000000000000025,
+      "iou": 0.8110894097222222,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 8,
+          "end": 8,
+          "peak": 8,
+          "score": 0.7137768807456306,
+          "box": [
+            0.1015625,
+            0.09027777777777778,
+            1,
+            0.9930555555555556
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hikers",
+      "kind": "positive",
+      "time": 14.67,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "gallery",
+      "kind": "positive",
+      "time": 3.78,
+      "error": 0.2200000000000002,
+      "iou": 0.9907360209111469,
+      "topWithin2s": true,
+      "intervalCount": 2,
+      "intervals": [
+        {
+          "start": 2,
+          "end": 9,
+          "peak": 4,
+          "score": 0.9356229268816492,
+          "box": [
+            0.21412050000000002,
+            0.038155248484848484,
+            0.989808,
+            0.948409793939394
+          ]
+        },
+        {
+          "start": 11,
+          "end": 11,
+          "peak": 11,
+          "score": 0.5384809888030426,
+          "box": [
+            0.21484375,
+            0.03636363636363636,
+            0.98828125,
+            0.9454545454545454
+          ]
+        }
+      ]
+    },
+    {
+      "id": "widget",
+      "kind": "positive",
+      "time": 4.28,
+      "error": 0.28000000000000025,
+      "iou": 0.9836628487661551,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 0,
+          "end": 9,
+          "peak": 4,
+          "score": 0.9506369356642472,
+          "box": [
+            0.019560266,
+            0.037232213906285706,
+            0.7402987340000001,
+            0.7812203099062857
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cross-sport",
+      "kind": "absent",
+      "time": 6.22,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "other-sports-shot",
+      "kind": "absent",
+      "time": 11.78,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "other-market-shot",
+      "kind": "absent",
+      "time": 5.26,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "other-ui",
+      "kind": "absent",
+      "time": 4.28,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "repeated-tray",
+      "kind": "ambiguous",
+      "time": 8.42,
+      "error": 0.41999999999999993,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 3,
+          "end": 15,
+          "peak": 8,
+          "score": 0.9314153993745117,
+          "box": [
+            0.288880814241675,
+            0.14656393939300846,
+            0.730650435758325,
+            0.8690255120747828
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeated-widgets",
+      "kind": "ambiguous",
+      "time": 7.16,
+      "error": 2.16,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 0,
+          "end": 9,
+          "peak": 5,
+          "score": 0.9412124603333172,
+          "box": [
+            0.007815687500000001,
+            0.028575028571428573,
+            0.4062468125,
+            0.4785678285714286
+          ]
+        }
+      ]
+    }
+  ]
+}

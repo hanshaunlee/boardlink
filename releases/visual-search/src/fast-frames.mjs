@@ -28,13 +28,14 @@ function boxHeader(view, start, boundary) {
 // An HTML player can apply multiple edit-list segments or rate changes.
 // Mediabunny 1.66 supports a single normal-speed edit. Reject other timelines
 // before exposing any sample, including fragmented inputs and malformed boxes.
-function simpleMovieTimeline(view, start, end) {
+function simpleMovieTimeline(view, start, end, depth = 0) {
+  if (depth > 3) return false;
   for (let p = start; p < end;) {
     const box = boxHeader(view, p, end);
     if (!box || box.type === 'mvex') return false;
     const body = p + box.header, next = p + box.size;
     if (box.type === 'trak' || box.type === 'edts') {
-      if (!simpleMovieTimeline(view, body, next)) return false;
+      if (!simpleMovieTimeline(view, body, next, depth + 1)) return false;
     } else if (box.type === 'elst') {
       if (next - body < 8) return false;
       const version = view.getUint8(body), count = view.getUint32(body + 4);

@@ -1,5 +1,14 @@
 # Boardlink v16 • Rewind the evidence
 
+## Current release · Find the moment behind a screenshot
+
+[Open BoardLink](https://boardlink-demo.harryslee.chatgpt.site) or [download the one-file offline demo](https://github.com/hanshaunlee/boardlink/releases/download/visual-search-v1/BoardLink-Visual-Search.zip). Search with a screenshot or mark part of a paused recording, inspect matching source moments, and replay the surrounding captions. Your video stays on your device.
+
+[Current source and tests](releases/visual-search/) · [Evaluation and failure cases](releases/visual-search/EVALUATION.md)
+
+## Earlier BoardLink release
+
+
 Open **dist/Boardlink Demo.html** in desktop Chrome. It runs as one local file with no account, dependencies, or API key. Use a local recording you are authorized to review. An H.264 MP4 is the intended first format. Both bundled silent exercises use the same import, trace, comparison and export code.
 
 ## Try the full loop

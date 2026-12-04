@@ -2,7 +2,9 @@
 
 Open a screenshot and find the original video moment. BoardLink searches locally for an upright crop at different positions and scales, fits it to the source pixels, and returns matching intervals. Pick a result to see the outlined area, replay four seconds on either side, or trace the detail backward using the poster's original workflow. If you only have the video, pause it, mark an area and choose **Find this detail throughout the video**.
 
-Double-click **dist/index.html** in desktop Chrome. All application code and samples are in that file. It runs offline. The sample button supplies a real video and a JPEG to the same search used by the file picker. No API key or account is required for the downloaded copy.
+Double-click **dist/index.html** in desktop Chrome. All application code and samples are in that file. The MP4 fast path uses the bundled Mediabunny demuxer and browser WebCodecs. Other supported recordings fall back to the browser player. It runs offline. The sample button supplies a real video and a JPEG to the same search used by the file picker. No API key or account is required for the downloaded copy.
+
+[Evaluation, failures and reproducibility](EVALUATION.md)
 
 The initial pass examines up to eight frames per second, with a budget of roughly 480 frames on longer videos. You can stop, keep partial results, or rescan every eighth of a second. Matching patches on a persistent slide can occur at many times. The earliest match means the earliest sampled match. A small crop, quick appearance, rotated camera photo or changed rendering can be missed. Open a video, a screenshot, and its VTT/SRT captions together, or import captions later. During context playback, the caption follows the source time directly under the image. The sample includes the corresponding excerpt of the MIT caption track.
 

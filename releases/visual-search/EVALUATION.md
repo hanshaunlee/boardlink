@@ -1,0 +1,39 @@
+# What BoardLink can recover
+
+## The task
+
+Given a compressed full screenshot or an upright crop, find the original moment, outline its source location, and replay the explanation with any supplied captions. A match is evidence of visual similarity. The same slide, chart or motion can appear several times. Each interval gets its own source control.
+
+## Controlled comparison
+
+The final held-out test used ten off-grid screenshots from previously unused snow and mountain-bike shots. Eight queries were cropped. All were resized to 180 pixels wide and JPEG-compressed. Query times, source restrictions and evaluation criteria were specified before measuring either cadence. Both conditions used identical ranking, acceptance and spatial fitting. Success required the highest-ranked moment to fall within two seconds of the source.
+
+| Held-out result | 1 frame/s | 8 frames/s |
+| --- | ---: | ---: |
+| Snow | 3/5 | 5/5 |
+| Mountain bike | 0/5 | 4/5 |
+| Combined timestamp hits | 3/10 | 9/10 |
+| Absent queries producing a match | 0/4 | 0/4 |
+| Occurrences recovered in a deliberately repeated shot | 0/2 | 2/2 |
+
+The remaining miss was a cyclist landing. The tests used short sequences assembled from installed iMovie footage. They establish a benefit of denser sampling on these shots. They do not measure acceptance by students, usage of accessibility accommodations, or general video understanding. The raw results and reproducibility notes are under evaluation/audits.
+
+## What happened on a longer recording
+
+In a separately constructed ten-minute reel, the default scan sampled every 1.25 seconds. It recovered an eight-second insertion and skipped a half-second insertion positioned between samples. Selecting the exhaustive eight-frames-per-second scan recovered both. Shared sequential decoding and matching took 2.77 and 26.13 seconds respectively in the evaluation harness. Browser latency depends on the codec, machine, playback path and recording.
+
+## Why the product changed
+
+The previous main action required a viewer to know where and when to mark a missed detail. We tested automatic discovery on handwritten material first. A frozen full-frame detector missed all three labeled chalk edits and emitted 39 spurious suggestions across six no-edit windows. The release centers on a query the student can actually verify: a screenshot or visible detail. The poster's marked-region trace, original before/after frames, manual recovery, and exact math checks remain available after retrieval. The original poster and walkthroughs evaluate earlier work.
+
+A second experiment showed why a stronger pixel check alone was insufficient. Switching to verification improved a development set from six to eight timestamp hits out of nine, yet reduced hits from five to three out of ten on separate soccer, travel and screen-tutorial material sampled at 1 Hz. The release preserves broad retrieval and uses registered pixels for ranking; the final held-out cadence comparison is reported above.
+
+## Technical lineage
+
+Local patch matching and spatial verification motivated searching position and scale before fitting a continuous crop. BoardLink implements its own color-integral search and registration. Patch-NetVLAD uses learned descriptors; BoardLink's screenshot matcher is training-free. The earlier learned handwriting verifier is used for the separate trace action.
+
+https://openaccess.thecvf.com/content/CVPR2021/html/Hausler_Patch-NetVLAD_Multi-Scale_Fusion_of_Locally-Global_Descriptors_for_Place_Recognition_CVPR_2021_paper.html
+
+Segment-level video copy localization evaluates time overlap and repeated source material. BoardLink shows independently clickable matching intervals and tests a deliberate replay. The screenshot query, held-out footage and tests here are separate from VCSL.
+
+https://openaccess.thecvf.com/content/CVPR2022/html/He_A_Large-Scale_Comprehensive_Dataset_and_Copy-Overlap_Aware_Evaluation_Protocol_for_CVPR_2022_paper.html

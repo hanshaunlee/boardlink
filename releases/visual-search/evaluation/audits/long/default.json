@@ -1,0 +1,69 @@
+{
+  "manifest": "7c80dae3fd848f993d88de62129777394fc4e1526709daa5c87e8d0f6418c92f",
+  "coarse": "75c8a44b9ef0f42f70c16093a3fbed5e936079620ade6fae72c33fbd169dff13",
+  "dense": "47748a5632180eb5ae9ad3b790b043f3a73a712bcec3dc1e4f6c195daf54860b",
+  "step": 1.25,
+  "samples": 480,
+  "comparisons": 960,
+  "matcherSeconds": 2.719823093999994,
+  "elapsedSeconds": 2.7716664580000003,
+  "rows": [
+    {
+      "id": "brief",
+      "range": [
+        210.375,
+        210.875
+      ],
+      "time": 210.63,
+      "crop": [
+        0.21,
+        0.04,
+        0.78,
+        0.91
+      ],
+      "source": "Control Center gallery tutorial at 3.75 seconds",
+      "target": "0.5-second insertion",
+      "insertionSamples": 0,
+      "hit": false,
+      "error": null,
+      "iou": null,
+      "wrongIntervals": 0,
+      "groups": []
+    },
+    {
+      "id": "long",
+      "range": [
+        440.375,
+        448.375
+      ],
+      "time": 444.63,
+      "crop": [
+        0.41,
+        0.27,
+        0.55,
+        0.69
+      ],
+      "source": "Tahoe Day lake scene at 70 seconds",
+      "target": "8-second insertion",
+      "insertionSamples": 6,
+      "hit": true,
+      "error": 0.37000000000000455,
+      "iou": 0.9759515234576596,
+      "wrongIntervals": 0,
+      "groups": [
+        {
+          "start": 441.25,
+          "end": 447.5,
+          "peak": 445,
+          "score": 0.9363433548624012,
+          "box": [
+            0.40576375,
+            0.2681111111111111,
+            0.95701375,
+            0.9541111111111111
+          ]
+        }
+      ]
+    }
+  ]
+}

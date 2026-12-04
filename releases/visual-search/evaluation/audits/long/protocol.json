@@ -1,0 +1,8 @@
+{
+ "duration":600,"fps":24,"size":[320,180],"defaultStep":1.25,"denseStep":0.125,
+ "cases":[
+  {"id":"brief","range":[210.375,210.875],"time":210.63,"crop":[0.21,0.04,0.78,0.91],"source":"Control Center gallery tutorial at 3.75 seconds","target":"0.5-second insertion"},
+  {"id":"long","range":[440.375,448.375],"time":444.63,"crop":[0.41,0.27,0.55,0.69],"source":"Tahoe Day lake scene at 70 seconds","target":"8-second insertion"}
+ ],
+ "rules":"Source-interval recovery requires the top-ranked accepted timestamp to fall inside the insertion half-open interval. Additionally report exact-origin error (within two seconds), any wrong accepted intervals, number of actual sample times falling inside, normalized crop IoU, and runtime with decoding. Neither query source is present in the filler. Both off-grid screenshots resized to 180 pixels wide and JPEG-encoded qscale 10. Compare frozen combined matcher every 1.25s vs every 0.125s across the entire same reel."
+}

@@ -1,0 +1,412 @@
+{
+  "elapsedSeconds": 5.172048708,
+  "comparisons": 1938,
+  "stride": 1,
+  "stage": "combined",
+  "matcher": "75c8a44b9ef0f42f70c16093a3fbed5e936079620ade6fae72c33fbd169dff13",
+  "verifier": "47748a5632180eb5ae9ad3b790b043f3a73a712bcec3dc1e4f6c195daf54860b",
+  "manifest": "f052ce791c75659d9ffbf68027bd5ade07a3d94417c103931a59295bbf42da79",
+  "floor": 0.78,
+  "rows": [
+    {
+      "id": "goalkeeper",
+      "kind": "positive",
+      "time": 0.26,
+      "error": 0.010000000000000009,
+      "iou": 0.9938271327870262,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 0,
+          "end": 1.375,
+          "peak": 0.25,
+          "score": 0.9469402168800305,
+          "box": [
+            0.05009375,
+            0.026526444444444446,
+            0.8483437500000001,
+            0.9703042222222221
+          ]
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "kind": "positive",
+      "time": 6.22,
+      "error": 0.03000000000000025,
+      "iou": 0.9817416501919052,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 6.25,
+          "end": 6.25,
+          "peak": 6.25,
+          "score": 0.9419246994099036,
+          "box": [
+            0.1086435625,
+            0.11730163888888888,
+            0.8444814375,
+            0.8757539166666667
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dribble",
+      "kind": "positive",
+      "time": 11.78,
+      "error": 0.02999999999999936,
+      "iou": 0.99252865953294,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 11.75,
+          "end": 11.75,
+          "peak": 11.75,
+          "score": 0.883903495635505,
+          "box": [
+            0.15947928125,
+            0.11194111111111112,
+            0.84052071875,
+            0.9469344444444443
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crowd",
+      "kind": "positive",
+      "time": 17.27,
+      "error": 0.019999999999999574,
+      "iou": 0.9892852339409723,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 17.25,
+          "end": 17.375,
+          "peak": 17.25,
+          "score": 0.9055837219160731,
+          "box": [
+            0.0058828125,
+            0,
+            0.9981171875,
+            0.9970277777777778
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "kind": "positive",
+      "time": 2.31,
+      "error": 0.06499999999999995,
+      "iou": 0.9879254046691929,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 2.25,
+          "end": 3,
+          "peak": 2.375,
+          "score": 0.9423654335917224,
+          "box": [
+            0.06640625,
+            0.0625,
+            0.8203125,
+            0.9097222222222222
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "kind": "positive",
+      "time": 5.26,
+      "error": 0.009999999999999787,
+      "iou": 0.9778225037966638,
+      "topWithin2s": true,
+      "intervalCount": 2,
+      "intervals": [
+        {
+          "start": 5.25,
+          "end": 5.625,
+          "peak": 5.25,
+          "score": 0.9593702305974743,
+          "box": [
+            0.108624109375,
+            0.15607930555555552,
+            0.864032140625,
+            0.8866984722222222
+          ]
+        },
+        {
+          "start": 0.5,
+          "end": 0.5,
+          "peak": 0.5,
+          "score": 0.683268946378613,
+          "box": [
+            0.23046875,
+            0.4444444444444444,
+            0.33203125,
+            0.5416666666666666
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "kind": "positive",
+      "time": 7.72,
+      "error": 0.03000000000000025,
+      "iou": 0.9921875,
+      "topWithin2s": true,
+      "intervalCount": 3,
+      "intervals": [
+        {
+          "start": 7.625,
+          "end": 7.75,
+          "peak": 7.75,
+          "score": 0.9453520733958234,
+          "box": [
+            0.00390625,
+            0,
+            0.99609375,
+            1
+          ]
+        },
+        {
+          "start": 7.25,
+          "end": 7.375,
+          "peak": 7.375,
+          "score": 0.7533501306753738,
+          "box": [
+            0.06640625,
+            0,
+            0.984375,
+            0.9236111111111112
+          ]
+        },
+        {
+          "start": 8,
+          "end": 8,
+          "peak": 8,
+          "score": 0.7137768807456306,
+          "box": [
+            0.1015625,
+            0.09027777777777778,
+            1,
+            0.9930555555555556
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hikers",
+      "kind": "positive",
+      "time": 14.67,
+      "error": 0.08000000000000007,
+      "iou": 0.9807281505621591,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 14.5,
+          "end": 14.875,
+          "peak": 14.75,
+          "score": 0.8916894966562782,
+          "box": [
+            0.12422113756250001,
+            0.09431198711111112,
+            0.9077945376875,
+            0.8982435684444443
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "kind": "positive",
+      "time": 3.78,
+      "error": 0.029999999999999805,
+      "iou": 0.9916332164422912,
+      "topWithin2s": true,
+      "intervalCount": 4,
+      "intervals": [
+        {
+          "start": 2,
+          "end": 6.375,
+          "peak": 3.75,
+          "score": 0.9389488978897478,
+          "box": [
+            0.2124921875,
+            0.03818181818181818,
+            0.9898359375,
+            0.9472727272727274
+          ]
+        },
+        {
+          "start": 6.875,
+          "end": 9.875,
+          "peak": 7.625,
+          "score": 0.5428698427487451,
+          "box": [
+            0.21484375,
+            0.03636363636363636,
+            0.9921875,
+            0.9454545454545454
+          ]
+        },
+        {
+          "start": 10.125,
+          "end": 11.125,
+          "peak": 10.25,
+          "score": 0.5409721174823526,
+          "box": [
+            0.21484375,
+            0.03636363636363636,
+            0.98828125,
+            0.9454545454545454
+          ]
+        },
+        {
+          "start": 14.25,
+          "end": 14.875,
+          "peak": 14.75,
+          "score": 0.5404015496032657,
+          "box": [
+            0.21484375,
+            0.03636363636363636,
+            0.98828125,
+            0.9454545454545454
+          ]
+        }
+      ]
+    },
+    {
+      "id": "widget",
+      "kind": "positive",
+      "time": 4.28,
+      "error": 0.09499999999999975,
+      "iou": 0.9778199537756439,
+      "topWithin2s": true,
+      "intervalCount": 2,
+      "intervals": [
+        {
+          "start": 0,
+          "end": 7.625,
+          "peak": 4.375,
+          "score": 0.9529704913842433,
+          "box": [
+            0.019840890327812503,
+            0.037118672504285716,
+            0.7379716096721874,
+            0.7784148989242858
+          ]
+        },
+        {
+          "start": 7.875,
+          "end": 9.125,
+          "peak": 8.375,
+          "score": 0.5897711027996905,
+          "box": [
+            0.16015625,
+            0.14285714285714285,
+            0.375,
+            0.36428571428571427
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cross-sport",
+      "kind": "absent",
+      "time": 6.22,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "other-sports-shot",
+      "kind": "absent",
+      "time": 11.78,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "other-market-shot",
+      "kind": "absent",
+      "time": 5.26,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "other-ui",
+      "kind": "absent",
+      "time": 4.28,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "repeated-tray",
+      "kind": "ambiguous",
+      "time": 8.42,
+      "error": 3.795,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 2.25,
+          "end": 15,
+          "peak": 4.625,
+          "score": 0.9334740124747463,
+          "box": [
+            0.288631680381,
+            0.14621620287456968,
+            0.7308995696189999,
+            0.8688361534107151
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeated-widgets",
+      "kind": "ambiguous",
+      "time": 7.16,
+      "error": 1.5350000000000001,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 0,
+          "end": 9.125,
+          "peak": 5.625,
+          "score": 0.9417023801578687,
+          "box": [
+            0.007815687500000001,
+            0.028575028571428573,
+            0.4062468125,
+            0.4785678285714286
+          ]
+        }
+      ]
+    }
+  ]
+}

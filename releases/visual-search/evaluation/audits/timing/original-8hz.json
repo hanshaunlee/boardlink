@@ -1,0 +1,340 @@
+{
+  "elapsedSeconds": 5.724365792,
+  "comparisons": 2214,
+  "stride": 1,
+  "stage": "combined",
+  "matcher": "75c8a44b9ef0f42f70c16093a3fbed5e936079620ade6fae72c33fbd169dff13",
+  "verifier": "47748a5632180eb5ae9ad3b790b043f3a73a712bcec3dc1e4f6c195daf54860b",
+  "manifest": "237e92d6ecd10818963c45c21ecd670dfad48d2e0fd928b4f98da490f087bc35",
+  "floor": 0.78,
+  "rows": [
+    {
+      "id": "powder",
+      "kind": "positive",
+      "time": 3.34,
+      "error": 0.03500000000000014,
+      "iou": 0.9843559793894651,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 2.125,
+          "end": 3.875,
+          "peak": 3.375,
+          "score": 0.9488750311572504,
+          "box": [
+            0.1875,
+            0.025930555555555554,
+            0.875,
+            0.9495416666666667
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gloves",
+      "kind": "positive",
+      "time": 7.46,
+      "error": 0.040000000000000036,
+      "iou": 0.9897839197850344,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 7.375,
+          "end": 7.625,
+          "peak": 7.5,
+          "score": 0.9319543253659068,
+          "box": [
+            0.07968425000000001,
+            0.11442322488888888,
+            0.85000325,
+            0.9374801137777778
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snowball",
+      "kind": "positive",
+      "time": 9.33,
+      "error": 0.04499999999999993,
+      "iou": 0.9880994830812053,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 9,
+          "end": 9.625,
+          "peak": 9.375,
+          "score": 0.9455115319170796,
+          "box": [
+            0.017148437500000002,
+            0.125,
+            0.7788671875,
+            0.9097222222222222
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wood",
+      "kind": "positive",
+      "time": 12.71,
+      "error": 0.03999999999999915,
+      "iou": 0.9876120029895211,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 10.625,
+          "end": 13.5,
+          "peak": 12.75,
+          "score": 0.9663774379479351,
+          "box": [
+            0.13747656249999998,
+            0.059937500000000005,
+            0.8968046875,
+            0.9158125
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog",
+      "kind": "positive",
+      "time": 22.74,
+      "error": 0.010000000000001563,
+      "iou": 0.9921875,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 22.75,
+          "end": 22.75,
+          "peak": 22.75,
+          "score": 0.9527978205806986,
+          "box": [
+            0.00390625,
+            0,
+            0.99609375,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail",
+      "kind": "positive",
+      "time": 1.39,
+      "error": 0.014999999999999902,
+      "iou": 0.9891335812486619,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 1.375,
+          "end": 1.5,
+          "peak": 1.375,
+          "score": 0.831661404580621,
+          "box": [
+            0.12109375,
+            0.081625,
+            0.890625,
+            0.9357916666666666
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "kind": "positive",
+      "time": 2.79,
+      "error": 0.040000000000000036,
+      "iou": 0.8295479984082247,
+      "topWithin2s": true,
+      "intervalCount": 4,
+      "intervals": [
+        {
+          "start": 2.75,
+          "end": 2.875,
+          "peak": 2.75,
+          "score": 0.8400377115312309,
+          "box": [
+            0.05603621208897093,
+            0.14164729136278195,
+            0.8550333548265586,
+            0.9170912303462002
+          ]
+        },
+        {
+          "start": 3.125,
+          "end": 3.125,
+          "peak": 3.125,
+          "score": 0.6372307964452417,
+          "box": [
+            0.50390625,
+            0.5625,
+            0.64453125,
+            0.7013888888888888
+          ]
+        },
+        {
+          "start": 5.625,
+          "end": 5.75,
+          "peak": 5.75,
+          "score": 0.6295508565439103,
+          "box": [
+            0.65234375,
+            0.3055555555555556,
+            0.8984375,
+            0.5416666666666666
+          ]
+        },
+        {
+          "start": 4.625,
+          "end": 4.625,
+          "peak": 4.625,
+          "score": 0.6019562542110589,
+          "box": [
+            0.46875,
+            0.08333333333333333,
+            0.70703125,
+            0.3125
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jump",
+      "kind": "positive",
+      "time": 4.61,
+      "error": 0.01499999999999968,
+      "iou": 0.9921875,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 4.5,
+          "end": 4.625,
+          "peak": 4.625,
+          "score": 0.9354859582482677,
+          "box": [
+            0.00390625,
+            0,
+            0.99609375,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "kind": "positive",
+      "time": 6.82,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "chase",
+      "kind": "positive",
+      "time": 12.46,
+      "error": 0.03999999999999915,
+      "iou": 0.991162520670638,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 12.5,
+          "end": 12.5,
+          "peak": 12.5,
+          "score": 0.952324519444492,
+          "box": [
+            0.14987075,
+            0.08335455644444444,
+            0.85794175,
+            0.9617430008888888
+          ]
+        }
+      ]
+    },
+    {
+      "id": "absent-snow",
+      "kind": "absent",
+      "time": 7.46,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-trail",
+      "kind": "absent",
+      "time": 1.39,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-bike-angle",
+      "kind": "absent",
+      "time": 4.61,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-dog-shot",
+      "kind": "absent",
+      "time": 22.74,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "repeat-insert",
+      "kind": "ambiguous",
+      "time": 0.87,
+      "error": 0.0050000000000000044,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 2,
+      "intervals": [
+        {
+          "start": 0.875,
+          "end": 0.875,
+          "peak": 0.875,
+          "score": 0.9341137885951698,
+          "box": [
+            0.08045456900000002,
+            0.11360016799999999,
+            0.849232931,
+            0.9350109431111111
+          ]
+        },
+        {
+          "start": 8.125,
+          "end": 8.125,
+          "peak": 8.125,
+          "score": 0.9341137885951698,
+          "box": [
+            0.08045456900000002,
+            0.11360016799999999,
+            0.849232931,
+            0.9350109431111111
+          ]
+        }
+      ]
+    }
+  ]
+}

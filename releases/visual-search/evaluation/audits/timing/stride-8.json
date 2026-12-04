@@ -1,0 +1,201 @@
+{
+  "elapsedSeconds": 0.788929916,
+  "comparisons": 283,
+  "stride": 8,
+  "stage": "combined",
+  "matcher": "75c8a44b9ef0f42f70c16093a3fbed5e936079620ade6fae72c33fbd169dff13",
+  "verifier": "47748a5632180eb5ae9ad3b790b043f3a73a712bcec3dc1e4f6c195daf54860b",
+  "manifest": "237e92d6ecd10818963c45c21ecd670dfad48d2e0fd928b4f98da490f087bc35",
+  "floor": 0.78,
+  "rows": [
+    {
+      "id": "powder",
+      "kind": "positive",
+      "time": 3.34,
+      "error": 0.33999999999999986,
+      "iou": 0.913276808895476,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 3,
+          "end": 3,
+          "peak": 3,
+          "score": 0.8073799893457959,
+          "box": [
+            0.19990642921162696,
+            0.016516736007493947,
+            0.8677260538528728,
+            0.9104347695142074
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gloves",
+      "kind": "positive",
+      "time": 7.46,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "snowball",
+      "kind": "positive",
+      "time": 9.33,
+      "error": 0.33000000000000007,
+      "iou": 0.7772363180910046,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 9,
+          "end": 9,
+          "peak": 9,
+          "score": 0.7958943307001587,
+          "box": [
+            0,
+            0.16470833333333335,
+            0.687607421875,
+            0.8713055555555556
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wood",
+      "kind": "positive",
+      "time": 12.71,
+      "error": 0.28999999999999915,
+      "iou": 0.8256537176921416,
+      "topWithin2s": true,
+      "intervalCount": 1,
+      "intervals": [
+        {
+          "start": 11,
+          "end": 13,
+          "peak": 13,
+          "score": 0.8543316534813624,
+          "box": [
+            0.109375,
+            0.1111111111111111,
+            0.87890625,
+            0.9791666666666666
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog",
+      "kind": "positive",
+      "time": 22.74,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "trail",
+      "kind": "positive",
+      "time": 1.39,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "turn",
+      "kind": "positive",
+      "time": 2.79,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "jump",
+      "kind": "positive",
+      "time": 4.61,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "landing",
+      "kind": "positive",
+      "time": 6.82,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "chase",
+      "kind": "positive",
+      "time": 12.46,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-snow",
+      "kind": "absent",
+      "time": 7.46,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-trail",
+      "kind": "absent",
+      "time": 1.39,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-bike-angle",
+      "kind": "absent",
+      "time": 4.61,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "absent-dog-shot",
+      "kind": "absent",
+      "time": 22.74,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    },
+    {
+      "id": "repeat-insert",
+      "kind": "ambiguous",
+      "time": 0.87,
+      "error": null,
+      "iou": null,
+      "topWithin2s": false,
+      "intervalCount": 0,
+      "intervals": []
+    }
+  ]
+}
