@@ -1,0 +1,27 @@
+name: BoardLink reliability soak
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Minutes of repeated local-recording workflows'
+        default: '15'
+        type: string
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 185
+    defaults:
+      run:
+        working-directory: releases/visual-search
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node build.mjs && node tests/playback-soak.mjs
+        env:
+          BOARDLINK_CHROME: /usr/bin/google-chrome
+          BOARDLINK_SOAK_MINUTES: ${{ inputs.minutes }}

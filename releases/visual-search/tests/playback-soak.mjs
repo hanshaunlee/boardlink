@@ -1,0 +1,74 @@
+// Long-running real-browser reliability test. Keep the app tab open and vary
+// file opens, replacements, interpretation, navigation, and cancellation.
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright-core';
+
+const minutes=Math.max(1,Math.min(175,Number(process.env.BOARDLINK_SOAK_MINUTES)||5));
+const deadline=Date.now()+minutes*60000;
+const file=name=>fileURLToPath(new URL('../fixtures/'+name,import.meta.url));
+const footage=file('mit-visual-search.mp4'), captions=file('mit-visual-search.vtt');
+const image=file('mit-query.jpg');
+const app=new URL('../dist/index.html',import.meta.url).href;
+const browser=await chromium.launch({executablePath:process.env.BOARDLINK_CHROME||'/usr/bin/google-chrome'});
+const faults=[];
+let seen=0;
+try {
+  const context=await browser.newContext({viewport:{width:1360,height:900}});
+  let page=await context.newPage();
+  function observe(p) {
+    p.on('pageerror',error=>faults.push({trial:seen,kind:'pageerror',message:error.message}));
+    p.on('crash',()=>faults.push({trial:seen,kind:'crash'}));
+  }
+  observe(page);
+  await page.goto(app);
+  while(Date.now()<deadline) {
+    const mode=seen%7,last=Date.now();
+    try {
+      await page.getByRole('button',{name:'Recordings',exact:true}).click();
+      await page.locator('#videoFile').setInputFiles([footage,captions]);
+      await page.waitForFunction(()=>document.querySelector('#player').readyState>=2 && document.querySelector('#liveCaption').textContent.length);
+      const query=page.locator('#visualQuery');
+      await query.setInputFiles(image);
+      if(mode===0) {
+        await page.locator('#queryStop').click();
+        await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('stopped'));
+        await query.setInputFiles(image);
+      } else if(mode===1) {
+        await page.locator('#queryAppearance').selectOption('appearance');
+        await page.locator('#queryAppearance').selectOption('screenshot');
+      } else if(mode===2) {
+        await page.locator('#queryRange summary').click();
+        await page.locator('#queryFrom').fill('0:14');
+        await page.locator('#queryTo').fill('0:21');
+        await page.getByRole('button',{name:'Search this range'}).click();
+      } else if(mode===3) {
+        await page.getByRole('button',{name:'Search across files'}).click();
+        await page.getByRole('button',{name:'Recordings',exact:true}).click();
+      } else if(mode===4) {
+        await page.getByRole('button',{name:'Math checker'}).click();
+        await page.getByRole('button',{name:'Recordings',exact:true}).click();
+      } else if(mode===5) {
+        await query.setInputFiles(image);
+        await query.setInputFiles(image);
+      }
+      await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('sampled every'),{},{timeout:60000});
+      const time=await page.locator('#player').evaluate(v=>v.currentTime);
+      assert.ok(Math.abs(time-17)<=2,time);
+      await page.locator('#nextCue').click();
+      await page.waitForFunction(()=>document.querySelector('#liveCaption').textContent.includes('multiplier'));
+      console.log(JSON.stringify({trial:seen,mode,seconds:(Date.now()-last)/1000,time}));
+    } catch(error) {
+      faults.push({trial:seen,mode,message:error.message});
+      console.log(JSON.stringify({trial:seen,mode,error:error.message}));
+      await page.close().catch(()=>{});
+      page=await context.newPage();
+      observe(page);
+      await page.goto(app);
+    }
+    seen++;
+    if(faults.length>=10) break;
+  }
+  console.log(JSON.stringify({trials:seen,faults},null,2));
+  assert.deepEqual(faults,[]);
+} finally {await browser.close();}
