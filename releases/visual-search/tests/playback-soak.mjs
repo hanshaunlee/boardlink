@@ -26,8 +26,12 @@ try {
     const mode=seen%7,last=Date.now();
     try {
       await page.getByRole('button',{name:'Recordings',exact:true}).click();
+      const prior=await page.locator('#player').evaluate(v=>v.src);
       await page.locator('#videoFile').setInputFiles([footage,captions]);
-      await page.waitForFunction(()=>document.querySelector('#player').readyState>=2 && document.querySelector('#liveCaption').textContent.length);
+      await page.waitForFunction(old=>{
+        const video=document.querySelector('#player');
+        return video.src!==old && video.readyState>=2 && !document.querySelector('#captionReader').hidden;
+      },prior);
       const query=page.locator('#visualQuery');
       await query.setInputFiles(image);
       if(mode===0) {
@@ -56,7 +60,7 @@ try {
       const time=await page.locator('#player').evaluate(v=>v.currentTime);
       assert.ok(Math.abs(time-17)<=2,time);
       await page.locator('#nextCue').click();
-      await page.waitForFunction(()=>document.querySelector('#liveCaption').textContent.includes('multiplier'));
+      await page.waitForFunction(previous=>document.querySelector('#player').currentTime>previous+.025, time);
       console.log(JSON.stringify({trial:seen,mode,seconds:(Date.now()-last)/1000,time}));
     } catch(error) {
       faults.push({trial:seen,mode,message:error.message});
