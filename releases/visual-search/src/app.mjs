@@ -150,7 +150,7 @@ async function openRecording(file, {sample = null} = {}) {
     el('traceMode').value = 'ink';
     renderMap(active);
     updatePlayback();
-    void indexVideo(active);
+    if(el('videoMap').open) void indexVideo(active);
     message('sourceTitle', file.name.replace(/\.[^.]+$/, ''));
     message('notice', 'Recording opened. Choose a screenshot to find it in this video.');
     message('sessionStatus', '');
@@ -300,6 +300,9 @@ for (const [id, view] of [['mapChapters','chapter'], ['mapChanges','change']]) {
   };
 }
 el('cancelMap').onclick = () => active?.mapScan?.abort();
+el('videoMap').ontoggle=()=>{
+  if(el('videoMap').open && active && !active.mapScan && !active.mapMessage) void indexVideo(active);
+};
 
 async function indexVideo(source) {
   const controller = new AbortController();

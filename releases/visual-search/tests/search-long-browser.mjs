@@ -32,7 +32,8 @@ try {
   await page.locator('#queryTo').fill('3:35');
   await page.getByRole('button',{name:'Search this range'}).click();
   await waitForSearch();
-  assert.equal(await page.locator('#queryHits button').count(),1);
+  assert.equal(await page.locator('#queryHits button').count(),1,
+    (await page.locator('#queryStatus').textContent())+' via '+(await page.locator('#queryStatus').getAttribute('data-decoder')));
   const time=await page.locator('#player').evaluate(v=>v.currentTime);
   assert.ok(time>=210.375 && time<210.875,time);
   assert.deepEqual(errors,[]);

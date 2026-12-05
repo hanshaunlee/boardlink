@@ -211,6 +211,7 @@ const clipFile = new File([readFileSync(ownCode)], 'Own coding video.mp4', {type
 await choose('videoFile', clipFile);
 await waitFor(() => el('sourceTitle').textContent === 'Own coding video');
 assert.equal(el('mapChapters').getAttribute('aria-pressed'), 'true');
+el('videoMap').open=true; el('videoMap').ontoggle();
 await waitFor(() => el('mapCards').children.every(card => card.children.length === 2));
 assert.ok(el('mapCards').children.length >= 2);
 el('mapCards').children[1].click();
