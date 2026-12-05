@@ -109,6 +109,7 @@ let pictureWork=Promise.resolve(), searchRequest=0;
 function queuePictureSearch(dense=false) {
   const request=++searchRequest;
   const source=active, image=pictureImage, second=nextImage;
+  message('queryStatus','Preparing image search…');
   pictureJob?.abort();
   collectionJob?.abort();
   const collectionPending=collectionWork;
