@@ -2,7 +2,7 @@
 
 ## Current release · Find the moment behind a screenshot
 
-[Open BoardLink](https://boardlink-demo.harryslee.chatgpt.site) or [download the one-file offline demo](https://github.com/hanshaunlee/boardlink/releases/download/visual-search-v1.1/BoardLink-Visual-Search-1.1.zip). Search with a screenshot or mark part of a paused recording, inspect matching source moments, and replay the surrounding captions. Your video stays on your device.
+[Open BoardLink](https://boardlink-demo.harryslee.chatgpt.site) or [download the one-file offline demo](https://github.com/hanshaunlee/boardlink/releases/download/visual-search-v1.2/BoardLink-Visual-Search-1.2.zip). Search with a screenshot or mark part of a paused recording, inspect matching source moments, and replay the surrounding captions. Your video stays on your device.
 
 [Current source and tests](releases/visual-search/) · [Evaluation and failure cases](releases/visual-search/EVALUATION.md)
 
