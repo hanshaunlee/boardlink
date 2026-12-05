@@ -1,6 +1,6 @@
 // The sample and file picker both pass decoded images to runPictureSearch.
 let pictureJob, pictureImage, pickedMoment, pictureURL, imageRequest=0;
-let resultGroups=[], range={}, samplingStep=.125, earliestGroup, markingForSearch=false, traceAfterMark=false;
+let resultGroups=[], range={}, captionPhrase='', samplingStep=.125, earliestGroup, markingForSearch=false, traceAfterMark=false;
 function resetMatches() {
   pickedMoment=null; earliestGroup=null; resultGroups=[];
   el('moreMatches').hidden=true;
@@ -13,7 +13,8 @@ function clearVisualSearch() {
   pictureJob?.abort();
   pictureJob=null;
   pictureImage=null;
-  range={};
+  range={}; captionPhrase='';
+  el('queryPhrase').value=''; el('queryPhraseRow').hidden=true;
   el('queryFrom').value=el('queryTo').value='';
   el('queryRange').open=false;
   message('rangeSummary','Full recording');
@@ -108,9 +109,16 @@ async function runPictureSearch(dense=false) {
   resetMatches();
   el('queryStop').hidden=false;
   el('searchAgain').hidden=true;
-  const {times,step}=makeSearchGrid(source.duration,{...range,dense});
+  const windows=captionPhrase ? captionSearchWindows(source.cues,captionPhrase,range.start??0,range.end??source.duration) : null;
+  const {times,step}=windows ? captionSearchGrid(source.duration,windows,dense)
+    : makeSearchGrid(source.duration,{...range,dense});
+  if(!times.length) {
+    el('queryStop').hidden=true;
+    message('queryStatus','No captions match those words in the selected range. Edit the words or search the full recording.');
+    return;
+  }
   samplingStep=step;
-  const fullSearch=range.start===undefined;
+  const fullSearch=range.start===undefined && !captionPhrase;
   const rows=[];
   let seen=0,completed=false,lastProgress=0;
   try {
@@ -157,7 +165,7 @@ async function runPictureSearch(dense=false) {
       const now=performance.now();
       if(seen===1 || now-lastProgress>=1000) {
         lastProgress=now;
-        message('queryStatus','Searching '+clock(time)+' of '+clock(times.at(-1))+' · '+Math.round(seen/times.length*100)+'%');
+        message('queryStatus','Searching '+clock(time)+(windows?' in caption windows':' of '+clock(times.at(-1)))+' · '+Math.round(seen/times.length*100)+'%');
       }
       if(seen%3===0) await new Promise(resolve=>setTimeout(resolve,0));
       if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
@@ -237,9 +245,12 @@ window.addEventListener('paste',event=>{
 el('queryStop').onclick=()=>pictureJob?.abort();
 el('searchAgain').onclick=()=>runPictureSearch(true);
 el('moreMatches').onclick=()=>{if(active) appendMatchCards(active);};
-function setSearchRange(start,end) {
+function setSearchRange(start,end,phrase='') {
   range=start===undefined?{}:{start,end};
-  message('rangeSummary',start===undefined?'Full recording':clock(start)+' – '+clock(end));
+  captionPhrase=phrase;
+  el('queryPhrase').value=phrase;
+  message('rangeSummary',(start===undefined?'Full recording':clock(start)+' – '+clock(end))+(phrase?' · caption filter':''));
+
   if(pictureImage) return runPictureSearch();
   message('queryStatus','Choose an image to search this range.');
 }
@@ -247,13 +258,14 @@ el('queryRangeForm').onsubmit=event=>{
   event.preventDefault();
   if(!active) return;
   const from=el('queryFrom').value, to=el('queryTo').value;
-  if(!from.trim() && !to.trim()) return setSearchRange();
+  const phrase=el('queryPhrase').value.trim();
+  if(!from.trim() && !to.trim()) return setSearchRange(undefined,undefined,phrase);
   const start=from.trim()?readSearchTime(from):0, end=to.trim()?readSearchTime(to):active.duration;
   if(!Number.isFinite(start) || !Number.isFinite(end) || end<=start || end>active.duration+.05) {
     message('queryStatus','Enter a valid range inside the recording. The end must follow the start.');
     return;
   }
-  return setSearchRange(start,Math.min(end,active.duration));
+  return setSearchRange(start,Math.min(end,active.duration),phrase);
 };
 function searchNearTime(time) {
   if(!active) return;

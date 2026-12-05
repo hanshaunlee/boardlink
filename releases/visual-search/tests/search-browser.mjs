@@ -66,6 +66,17 @@ try {
   await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('stopped'));
   await page.locator('#visualQuery').setInputFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('not an image')});
   await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('Could not open'));
+  await page.locator('#queryRange summary').click();
+  await page.locator('#queryPhrase').fill('second pivot');
+  await page.getByRole('button',{name:'Search this range'}).click();
+  await page.locator('#visualQuery').setInputFiles(file('mit-query.jpg'));
+  await finished();
+  assert.ok(await first.count());
+  assert.ok(Math.abs(await player.evaluate(v=>v.currentTime)-17)<=2);
+  await page.locator('#queryPhrase').fill('this phrase is absent from the source captions');
+  await page.getByRole('button',{name:'Search this range'}).click();
+  assert.match(await status.textContent(),/No captions match/);
+  assert.equal(await first.count(),0);
   assert.deepEqual(requests,[]); assert.deepEqual(errors,[]);
   console.log('PASS: sample and imported pixels agree, replay, earliest, trace, mark-to-search, cancel, invalid input, zero external requests.');
 } finally {await browser.close();}

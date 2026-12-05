@@ -230,3 +230,5 @@ dialog::backdrop { background: #17201abc; }
   margin: 0; font-size: clamp(.98rem,1.5vw,1.12rem); line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+#queryPhraseRow { display: grid; gap: 4px; margin: 10px 0; font-size: .88rem; font-weight: 650; }

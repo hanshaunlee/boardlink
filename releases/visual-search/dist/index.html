@@ -237,6 +237,8 @@ dialog::backdrop { background: #17201abc; }
   margin: 0; font-size: clamp(.98rem,1.5vw,1.12rem); line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+#queryPhraseRow { display: grid; gap: 4px; margin: 10px 0; font-size: .88rem; font-weight: 650; }
 </style>
 </head>
 <body>
@@ -307,6 +309,7 @@ dialog::backdrop { background: #17201abc; }
                 <label>To <input id="queryTo" type="text" placeholder="End" autocomplete="off"></label>
               </div>
               <p>Use seconds or minutes:seconds. Leave both blank for the full recording.</p>
+              <label id="queryPhraseRow" hidden>Near words in captions <input id="queryPhrase" type="search" maxlength="100" placeholder="e.g. second pivot"></label>
               <div class="actions">
                 <button type="submit">Search this range</button>
                 <button type="button" id="queryNear">Search 30 s around playhead</button>
@@ -3206,6 +3209,7 @@ async function importCaptionFile(file,source) {
     if (source !== active) return;
     if (!cues.length) throw new Error('No valid captions fall inside the recording.');
     source.cues = cues;
+    el('queryPhraseRow').hidden=false;
     for (const side of ['before', 'after']) showPairCaption(side, pair[side]);
     if (recovery?.source === source) updateRecovery(recovery);
     el('captionQuery').value = '';
@@ -3271,9 +3275,37 @@ function makeSearchGrid(duration,{start=0,end=duration,dense=false}={}) {
   return {step,times};
 }
 
+function captionSearchWindows(cues,phrase,start,end) {
+  const normalized=value=>value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const needle=normalized(phrase);
+  const windows=[];
+  if(!needle) return windows;
+  for(const cue of cues) {
+    if(!(' '+normalized(cue.line)+' ').includes(' '+needle+' ')) continue;
+    const a=Math.max(start,cue.a-4), b=Math.min(end,cue.b+4);
+    if(b<=a) continue;
+    const last=windows.at(-1);
+    if(last && a<=last.end) last.end=Math.max(last.end,b);
+    else windows.push({start:a,end:b});
+  }
+  return windows;
+}
+
+function captionSearchGrid(duration,windows,dense) {
+  const seconds=windows.reduce((sum,window)=>sum+window.end-window.start,0);
+  const step=dense?.125:Math.max(.125,seconds/480);
+  const times=[];
+  for(const {start,end} of windows) {
+    const stop=Math.min(end,Math.max(0,duration-.05));
+    for(let i=0;start+i*step<stop-.001;i++) times.push(start+i*step);
+    if(stop>=start) times.push(stop);
+  }
+  return {step,times};
+}
+
 // The sample and file picker both pass decoded images to runPictureSearch.
 let pictureJob, pictureImage, pickedMoment, pictureURL, imageRequest=0;
-let resultGroups=[], range={}, samplingStep=.125, earliestGroup, markingForSearch=false, traceAfterMark=false;
+let resultGroups=[], range={}, captionPhrase='', samplingStep=.125, earliestGroup, markingForSearch=false, traceAfterMark=false;
 function resetMatches() {
   pickedMoment=null; earliestGroup=null; resultGroups=[];
   el('moreMatches').hidden=true;
@@ -3286,7 +3318,8 @@ function clearVisualSearch() {
   pictureJob?.abort();
   pictureJob=null;
   pictureImage=null;
-  range={};
+  range={}; captionPhrase='';
+  el('queryPhrase').value=''; el('queryPhraseRow').hidden=true;
   el('queryFrom').value=el('queryTo').value='';
   el('queryRange').open=false;
   message('rangeSummary','Full recording');
@@ -3381,9 +3414,16 @@ async function runPictureSearch(dense=false) {
   resetMatches();
   el('queryStop').hidden=false;
   el('searchAgain').hidden=true;
-  const {times,step}=makeSearchGrid(source.duration,{...range,dense});
+  const windows=captionPhrase ? captionSearchWindows(source.cues,captionPhrase,range.start??0,range.end??source.duration) : null;
+  const {times,step}=windows ? captionSearchGrid(source.duration,windows,dense)
+    : makeSearchGrid(source.duration,{...range,dense});
+  if(!times.length) {
+    el('queryStop').hidden=true;
+    message('queryStatus','No captions match those words in the selected range. Edit the words or search the full recording.');
+    return;
+  }
   samplingStep=step;
-  const fullSearch=range.start===undefined;
+  const fullSearch=range.start===undefined && !captionPhrase;
   const rows=[];
   let seen=0,completed=false,lastProgress=0;
   try {
@@ -3430,7 +3470,7 @@ async function runPictureSearch(dense=false) {
       const now=performance.now();
       if(seen===1 || now-lastProgress>=1000) {
         lastProgress=now;
-        message('queryStatus','Searching '+clock(time)+' of '+clock(times.at(-1))+' · '+Math.round(seen/times.length*100)+'%');
+        message('queryStatus','Searching '+clock(time)+(windows?' in caption windows':' of '+clock(times.at(-1)))+' · '+Math.round(seen/times.length*100)+'%');
       }
       if(seen%3===0) await new Promise(resolve=>setTimeout(resolve,0));
       if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
@@ -3510,9 +3550,12 @@ window.addEventListener('paste',event=>{
 el('queryStop').onclick=()=>pictureJob?.abort();
 el('searchAgain').onclick=()=>runPictureSearch(true);
 el('moreMatches').onclick=()=>{if(active) appendMatchCards(active);};
-function setSearchRange(start,end) {
+function setSearchRange(start,end,phrase='') {
   range=start===undefined?{}:{start,end};
-  message('rangeSummary',start===undefined?'Full recording':clock(start)+' – '+clock(end));
+  captionPhrase=phrase;
+  el('queryPhrase').value=phrase;
+  message('rangeSummary',(start===undefined?'Full recording':clock(start)+' – '+clock(end))+(phrase?' · caption filter':''));
+
   if(pictureImage) return runPictureSearch();
   message('queryStatus','Choose an image to search this range.');
 }
@@ -3520,13 +3563,14 @@ el('queryRangeForm').onsubmit=event=>{
   event.preventDefault();
   if(!active) return;
   const from=el('queryFrom').value, to=el('queryTo').value;
-  if(!from.trim() && !to.trim()) return setSearchRange();
+  const phrase=el('queryPhrase').value.trim();
+  if(!from.trim() && !to.trim()) return setSearchRange(undefined,undefined,phrase);
   const start=from.trim()?readSearchTime(from):0, end=to.trim()?readSearchTime(to):active.duration;
   if(!Number.isFinite(start) || !Number.isFinite(end) || end<=start || end>active.duration+.05) {
     message('queryStatus','Enter a valid range inside the recording. The end must follow the start.');
     return;
   }
-  return setSearchRange(start,Math.min(end,active.duration));
+  return setSearchRange(start,Math.min(end,active.duration),phrase);
 };
 function searchNearTime(time) {
   if(!active) return;

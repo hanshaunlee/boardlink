@@ -1193,6 +1193,7 @@ async function importCaptionFile(file,source) {
     if (source !== active) return;
     if (!cues.length) throw new Error('No valid captions fall inside the recording.');
     source.cues = cues;
+    el('queryPhraseRow').hidden=false;
     for (const side of ['before', 'after']) showPairCaption(side, pair[side]);
     if (recovery?.source === source) updateRecovery(recovery);
     el('captionQuery').value = '';
