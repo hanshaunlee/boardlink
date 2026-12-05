@@ -44,10 +44,10 @@ try {
   assert.equal(await first.textContent(),best);
   assert.equal(await page.locator('#outline').isVisible(),true);
   await page.locator('#nextCue').click();
-  await page.waitForFunction(()=>document.querySelector('#player').currentTime>17.4 && !document.querySelector('#player').seeking);
+  await page.waitForFunction(()=>document.querySelector('#liveCaption').textContent.includes('multiplier') && !document.querySelector('#player').seeking);
   assert.ok(await player.evaluate(v=>v.paused));
   await page.locator('#previousCue').click();
-  await page.waitForFunction(()=>document.querySelector('#player').currentTime<17.2 && !document.querySelector('#player').seeking);
+  await page.waitForFunction(()=>document.querySelector('#liveCaption').textContent.includes('second pivot') && !document.querySelector('#player').seeking);
   await page.locator('#saveMatch').click();
   assert.match(await page.locator('#prompt').inputValue(),/pivot/i);
   await page.locator('#saveStep').click();
