@@ -66,8 +66,24 @@
               <p>Or drop an image here or paste it from your clipboard. A crop is fine.</p></div>
           </div>
 
+          <details id="queryRange" class="query-range">
+            <summary>Search range <span id="rangeSummary">Full recording</span></summary>
+            <form id="queryRangeForm">
+              <div class="range-fields">
+                <label>From <input id="queryFrom" type="text" placeholder="0:00" autocomplete="off"></label>
+                <label>To <input id="queryTo" type="text" placeholder="End" autocomplete="off"></label>
+              </div>
+              <p>Use seconds or minutes:seconds. Leave both blank for the full recording.</p>
+              <div class="actions">
+                <button type="submit">Search this range</button>
+                <button type="button" id="queryNear">Search 30 s around playhead</button>
+                <button type="button" id="queryReset">Search full recording</button>
+              </div>
+            </form>
+          </details>
           <p id="queryStatus" role="status" aria-live="polite"></p>
           <div id="queryHits" role="group" aria-label="Suggested source moments"></div>
+          <button id="moreMatches" hidden>Show more matches</button>
           <div class="actions query-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="firstMatch" hidden>Earliest matching frame</button><button id="traceMatch" hidden>Trace matched area</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
         </section>
         <section id="visualTools" class="panel rewind" aria-labelledby="rewindTitle">

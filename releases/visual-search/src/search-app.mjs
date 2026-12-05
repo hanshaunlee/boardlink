@@ -1,8 +1,9 @@
 // The sample and file picker both pass decoded images to runPictureSearch.
 let pictureJob, pictureImage, pickedMoment, pictureURL, imageRequest=0;
-let earliestGroup, markingForSearch=false, traceAfterMark=false;
+let resultGroups=[], range={}, earliestGroup, markingForSearch=false, traceAfterMark=false;
 function resetMatches() {
-  pickedMoment=null; earliestGroup=null;
+  pickedMoment=null; earliestGroup=null; resultGroups=[];
+  el('moreMatches').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=true;
   el('queryHits').replaceChildren();
   el('replayMatch').hidden=el('traceMatch').hidden=true;
@@ -12,6 +13,10 @@ function clearVisualSearch() {
   pictureJob?.abort();
   pictureJob=null;
   pictureImage=null;
+  range={};
+  el('queryFrom').value=el('queryTo').value='';
+  el('queryRange').open=false;
+  message('rangeSummary','Full recording');
   if(pictureURL) URL.revokeObjectURL(pictureURL);
   pictureURL=null;
   el('queryPreview').hidden=true;
@@ -19,14 +24,6 @@ function clearVisualSearch() {
   el('queryStop').hidden=el('searchAgain').hidden=true;
   message('queryStatus','');
   resetMatches();
-}
-
-function searchTimes(duration,dense) {
-  const step=dense ? .125 : Math.max(.125,duration/480);
-  const times=[],end=clipEnd(duration);
-  for(let at=0;at<end-.01;at+=step) times.push(at);
-  times.push(end);
-  return {step,times};
 }
 
 function intervalList(rows,step) {
@@ -41,12 +38,17 @@ function intervalList(rows,step) {
   return groups.sort((a,b)=>b.peak.score-a.peak.score);
 }
 
-function activateResult(source, group, card) {
+async function activateResult(source, group, card) {
   if(source!==active) return;
-  pickedMoment={source,...group};
+  const selection={source,...group};
+  pickedMoment=selection;
+  clipPlayback=undefined;
+  video.pause();
+  try { await seek(video,group.peak.time,source.life.signal); }
+  catch(error) { if (pickedMoment===selection && active===source) message('queryStatus',error.message); return; }
+  if(active!==source || pickedMoment!==selection) return;
   source.box=[...group.peak.box];
-  jump(group.peak.time);
-  syncArea(); closeArea();
+  syncArea(); closeArea(); updateCaption();
   for(const other of el('queryHits').children) other.setAttribute('aria-pressed',String(other===card));
   el('replayMatch').hidden=el('traceMatch').hidden=false;
   const context=el('matchContext');
@@ -57,10 +59,9 @@ function activateResult(source, group, card) {
     +(caption ? ' · “'+caption+'”' : '. Replay for the surrounding explanation.');
 }
 
-function showSearchResults(source,groups,activate=true) {
-  resetMatches();
+function appendMatchCards(source) {
   const holder=el('queryHits');
-  for(const group of groups.slice(0,5)) {
+  for(const group of resultGroups.slice(holder.children.length,holder.children.length+5)) {
     const peak=group.peak;
     const card=button('',()=>activateResult(source,group,card));
     card.className='match-card';
@@ -72,10 +73,24 @@ function showSearchResults(source,groups,activate=true) {
     note.textContent=captionAt(source,peak.time) || 'View source at '+clock(peak.time);
     label.append(time,note); card.append(thumb,label);
     card.setAttribute('aria-pressed','false'); holder.append(card);
-    queuedStill(source,peak.time,240).then(still=>drawComparison(thumb,still,peak.box,false)).catch(()=>{});
+    thumb.setAttribute('aria-hidden','true');
+    const pixels=source.pictureFrames?.get(Math.round(peak.time*1e6));
+    if(pixels) {
+      thumb.width=pixels.width; thumb.height=pixels.height;
+      thumb.getContext('2d').putImageData(pixels,0,0);
+      outlineFrame(thumb,peak.box);
+    } else {
+      queuedStill(source,peak.time,240).then(still=>drawComparison(thumb,still,peak.box,false)).catch(()=>{});
+    }
   }
+  el('moreMatches').hidden=holder.children.length>=resultGroups.length;
+}
+
+function showSearchResults(source,groups) {
+  resetMatches();
+  resultGroups=groups;
+  appendMatchCards(source);
   if(groups.length) {
-    if(activate) activateResult(source,groups[0],holder.children[0]);
     earliestGroup=groups.reduce((a,b)=>a.start<b.start?a:b);
     el('firstMatch').hidden=false;
   }
@@ -91,7 +106,8 @@ async function runPictureSearch(dense=false) {
   resetMatches();
   el('queryStop').hidden=false;
   el('searchAgain').hidden=true;
-  const {times,step}=searchTimes(source.duration,dense);
+  const {times,step}=makeSearchGrid(source.duration,{...range,dense});
+  const fullSearch=range.start===undefined;
   const rows=[];
   let seen=0,completed=false;
   try {
@@ -118,7 +134,7 @@ async function runPictureSearch(dense=false) {
         if(next.done || next.value.time!==time) throw new Error('Video sample unavailable. Reopen the recording to retry.');
         pixels=next.value.pixels;
         el('queryStatus').dataset.decoder=next.value.path;
-        if(!dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
+        if(fullSearch && !dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
       }
       const frame=prepareVideoFrame(pixels);
       const coarse=matchVisualQuery(query,frame);
@@ -128,12 +144,12 @@ async function runPictureSearch(dense=false) {
         const box=verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box;
         rows.push({time,score,box});
         if(!previewShown) {
-          showSearchResults(source,intervalList(rows,step),false);
+          showSearchResults(source,intervalList(rows,step));
           previewShown=true;
         }
       }
       seen++;
-      if(seen===1 || seen%3===0) message('queryStatus','Searching '+clock(time)+' of '+clock(source.duration)+' · '+Math.round(seen/times.length*100)+'%');
+      if(seen===1 || seen%3===0) message('queryStatus','Searching '+clock(time)+' of '+clock(times.at(-1))+' · '+Math.round(seen/times.length*100)+'%');
       if(seen%3===0) await new Promise(resolve=>setTimeout(resolve,0));
       if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
     }
@@ -150,12 +166,17 @@ async function runPictureSearch(dense=false) {
   if(job!==pictureJob || active!==source) return;
   const groups=intervalList(rows,step);
   const chosen=pickedMoment;
-  showSearchResults(source,groups,!chosen);
+  showSearchResults(source,groups);
   if(chosen) {
     const index=groups.findIndex(group=>chosen.peak.time>=group.start && chosen.peak.time<=group.end);
-    if(index>=0) activateResult(source,{...groups[index],peak:chosen.peak},el('queryHits').children[index]);
-  }
-  const result=groups.length ? groups.length+' matching '+(groups.length===1?'interval':'intervals')+(groups.length>5?' · showing the closest five':'')
+    if(index>=0) {
+      pickedMoment={source,...groups[index],peak:chosen.peak};
+      el('queryHits').children[index]?.setAttribute('aria-pressed','true');
+      el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=false;
+    }
+  } else if(groups.length) await activateResult(source,groups[0],el('queryHits').children[0]);
+  if(job!==pictureJob || active!==source) return;
+  const result=groups.length ? groups.length+' matching '+(groups.length===1?'interval':'intervals')
     : 'No close match';
   message('queryStatus',result+' · '+(completed?'sampled every '+Number(step.toFixed(3))+' s':'stopped after '+seen+' frames')
     +(groups.length ? '. The outline marks the matched area.' : '. Try a larger crop from the recording.'));
@@ -205,6 +226,35 @@ window.addEventListener('paste',event=>{
 });
 el('queryStop').onclick=()=>pictureJob?.abort();
 el('searchAgain').onclick=()=>runPictureSearch(true);
+el('moreMatches').onclick=()=>{if(active) appendMatchCards(active);};
+function setSearchRange(start,end) {
+  range=start===undefined?{}:{start,end};
+  message('rangeSummary',start===undefined?'Full recording':clock(start)+' – '+clock(end));
+  if(pictureImage) return runPictureSearch();
+  message('queryStatus','Choose an image to search this range.');
+}
+el('queryRangeForm').onsubmit=event=>{
+  event.preventDefault();
+  if(!active) return;
+  const from=el('queryFrom').value, to=el('queryTo').value;
+  if(!from.trim() && !to.trim()) return setSearchRange();
+  const start=from.trim()?readSearchTime(from):0, end=to.trim()?readSearchTime(to):active.duration;
+  if(!Number.isFinite(start) || !Number.isFinite(end) || end<=start || end>active.duration+.05) {
+    message('queryStatus','Enter a valid range inside the recording. The end must follow the start.');
+    return;
+  }
+  return setSearchRange(start,Math.min(end,active.duration));
+};
+el('queryNear').onclick=()=>{
+  if(!active) return;
+  const start=Math.max(0,video.currentTime-15),end=Math.min(active.duration,video.currentTime+15);
+  el('queryFrom').value=start.toFixed(2); el('queryTo').value=end.toFixed(2);
+  return setSearchRange(start,end);
+};
+el('queryReset').onclick=()=>{
+  el('queryFrom').value=el('queryTo').value='';
+  return setSearchRange();
+};
 el('replayMatch').onclick=()=>{
   if(!pickedMoment) return;
   const t=pickedMoment.peak.time;
