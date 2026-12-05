@@ -227,8 +227,6 @@ export async function* sampledPictures(file, timestamps, signal) {
   if (typeof BoardLinkMP4 !== 'undefined' && typeof VideoDecoder !== 'undefined' && await hasSimpleMovieTimeline(file, signal)) {
     const {Input, MP4, BlobSource, CanvasSink} = BoardLinkMP4;
     const input = new Input({formats:[MP4], source:new BlobSource(file)});
-    const dispose = () => input.dispose();
-    signal?.addEventListener('abort', dispose, {once:true});
     try {
       checkSampleAbort(signal);
       const tracks = await input.getVideoTracks();
@@ -258,8 +256,8 @@ export async function* sampledPictures(file, timestamps, signal) {
       checkSampleAbort(signal);
       // A decodable HTMLVideo track may lack a usable WebCodecs configuration.
     } finally {
-      signal?.removeEventListener('abort', dispose);
-      dispose();
+      // Let an in-flight decode settle before closing its decoder.
+      input.dispose();
     }
   }
   checkSampleAbort(signal);
