@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>BoardLink · Find a moment by screenshot</title>
 <style>:root {
   color-scheme: light;
@@ -683,6 +683,77 @@ function verifyVisualMatch(reference,frame,proposal) {
   const scale=Math.max(16,Math.min(85,reference.verify.contrast+8));
   const score=Math.max(0,1-loss/scale);
   return {score,box:box(geom).map((v,i)=>v/(i%2?frame.height:frame.width))};
+}
+
+function visualFrameHit(query,reference,frame,time) {
+  const coarse=matchVisualQuery(query,frame);
+  const verified=verifyVisualMatch(reference,frame,coarse);
+  if(!coarse || Math.max(coarse.score,verified?.score??0)<MATCH_FLOOR) return null;
+  return {time,score:verified ? coarse.score*.45+verified.score*.55 : coarse.score,
+    box:verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box};
+}
+
+
+function prepareFrameMatcher(first,second) {
+  const a=prepareVisualQuery(first), refA=prepareVerifier(first);
+  const b=second && prepareVisualQuery(second), refB=second && prepareVerifier(second);
+  if(!a.usable || (b && !b.usable)) return null;
+  return (pixels,time)=>{
+    const frame=prepareVideoFrame(pixels);
+    return [visualFrameHit(a,refA,frame,time), b ? visualFrameHit(b,refB,frame,time) : null];
+  };
+}
+
+const VISUAL_WORKER_SOURCE = "// Query-by-example for upright screenshot crops. Summed-area tables make\n// the cost of a rectangular color comparison independent of the crop size.\nconst MATCH_FLOOR = .78;\n\nfunction prepareVideoFrame({data,width,height}) {\n  const stride=width+1, size=stride*(height+1);\n  const planes=Array.from({length:3},()=>new Int32Array(size));\n  for (let y=0;y<height;y++) {\n    let r=0,g=0,b=0;\n    for (let x=0;x<width;x++) {\n      const p=(y*width+x)*4, at=(y+1)*stride+x+1;\n      r+=data[p]; g+=data[p+1]; b+=data[p+2];\n      planes[0][at]=planes[0][at-stride]+r;\n      planes[1][at]=planes[1][at-stride]+g;\n      planes[2][at]=planes[2][at-stride]+b;\n    }\n  }\n  return {width,height,stride,planes};\n}\n\nfunction mean(plane,a,b,c,d,area) {\n  return (plane[d]-plane[b]-plane[c]+plane[a])/area;\n}\n\nfunction probes(frame, nx, ny, budget) {\n  const cells=[], average=[0,0,0];\n  for (let j=0;j<ny;j++) for(let i=0;i<nx;i++) {\n    const x0=i/nx,x1=(i+1)/nx,y0=j/ny,y1=(j+1)/ny;\n    const l=Math.round(x0*frame.width),r=Math.round(x1*frame.width);\n    const t=Math.round(y0*frame.height),b=Math.round(y1*frame.height);\n    if(l===r || t===b) continue;\n    const area=(r-l)*(b-t), stride=frame.stride;\n    const rgb=frame.planes.map(p=>mean(p,t*stride+l,t*stride+r,b*stride+l,b*stride+r,area));\n    rgb.forEach((v,k)=>average[k]+=v);\n    cells.push({x0,x1,y0,y1,rgb,i,j});\n  }\n  for(let k=0;k<3;k++) average[k]/=cells.length;\n  for (const cell of cells) {\n    cell.contrast=Math.max(...cell.rgb.map((v,k)=>Math.abs(v-average[k])));\n  }\n  // Keep coverage in flat regions as well as distinctive strokes.\n  const coverage=cells.filter((_,i)=>i%Math.max(1,Math.ceil(cells.length/(budget/3)))===0);\n  const distinctive=[...cells].sort((a,b)=>b.contrast-a.contrast);\n  const chosen=[...new Set([...coverage,...distinctive])].slice(0,budget);\n  chosen.sort((a,b)=>b.contrast-a.contrast);\n  return {cells:chosen, contrast:chosen.reduce((s,c)=>s+c.contrast,0)/chosen.length};\n}\n\nfunction prepareVisualQuery(image) {\n  const frame=prepareVideoFrame(image);\n  const level=(n,budget)=>{\n    const ratio=frame.width/frame.height;\n    return probes(frame,Math.min(frame.width,Math.max(3,Math.round(n*Math.min(1,ratio)))),\n      Math.min(frame.height,Math.max(3,Math.round(n*Math.min(1,1/ratio)))),budget);\n  };\n  const coarse=level(10,20), middle=level(22,64), fine=level(52,180);\n  return {aspect:frame.width/frame.height,coarse,middle,fine,usable:fine.contrast>=8};\n}\n\nfunction kernel(level,w,h,stride) {\n  const spec=[];\n  for(const c of level.cells) {\n    const l=Math.min(w-1,Math.round(c.x0*w)),r=Math.min(w,Math.max(l+1,Math.round(c.x1*w)));\n    const t=Math.min(h-1,Math.round(c.y0*h)),b=Math.min(h,Math.max(t+1,Math.round(c.y1*h)));\n    spec.push([t*stride+l,t*stride+r,b*stride+l,b*stride+r,1/((r-l)*(b-t)),...c.rgb]);\n  }\n  return spec;\n}\n\nfunction errorAt(frame,spec,x,y,cutoff=Infinity) {\n  const offset=y*frame.stride+x, [r,g,b]=frame.planes;\n  let loss=0, maxLoss=cutoff*spec.length;\n  for (const s of spec) {\n    const p=offset+s[0],q=offset+s[1],u=offset+s[2],v=offset+s[3];\n    const dr=Math.abs((r[v]-r[q]-r[u]+r[p])*s[4]-s[5]);\n    const dg=Math.abs((g[v]-g[q]-g[u]+g[p])*s[4]-s[6]);\n    const db=Math.abs((b[v]-b[q]-b[u]+b[p])*s[4]-s[7]);\n    loss+=(dr+2*dg+db)*.25;\n    if(loss>maxLoss) return Infinity;\n  }\n  return loss/spec.length;\n}\n\nfunction improve(query,frame,start,level,steps) {\n  let best={...start,loss:Infinity};\n  for(const delta of steps) {\n    const base=best;\n    for(const dw of [-delta,0,delta]) {\n      const w=base.w+dw,h=Math.round(w/query.aspect);\n      if(w<5 || h<5 || w>frame.width || h>frame.height) continue;\n      const spec=kernel(level,w,h,frame.stride);\n      const targetX=base.x+(base.w-w)/2, targetY=base.y+(base.h-h)/2;\n      const dy=Math.max(1,Math.round(delta/query.aspect/2)),dx=Math.max(1,Math.round(delta/2));\n      for(const oy of [-dy,0,dy]) for(const ox of [-dx,0,dx]) {\n        const x=Math.min(frame.width-w,Math.max(0,Math.round(targetX+ox)));\n        const y=Math.min(frame.height-h,Math.max(0,Math.round(targetY+oy)));\n        const loss=errorAt(frame,spec,x,y,best.loss);\n        if(loss<best.loss) best={x,y,w,h,loss};\n      }\n    }\n  }\n  return best;\n}\n\nfunction matchVisualQuery(query,frame) {\n  if (!query.usable) return null;\n  const maxW=Math.min(frame.width,Math.floor(frame.height*query.aspect+.5));\n  const seeds=[];\n  for (let w=maxW;w>=Math.max(9,maxW*.12);w=Math.floor(w*.81)) {\n    const h=Math.min(frame.height,Math.round(w/query.aspect));\n    if(h<5) break;\n    const spec=kernel(query.coarse,w,h,frame.stride);\n    const dx=Math.max(2,Math.round(w/14)),dy=Math.max(2,Math.round(h/14));\n    const xmax=frame.width-w,ymax=frame.height-h;\n    let best={loss:Infinity};\n    for(let yi=0;yi<ymax+dy;yi+=dy) for(let xi=0;xi<xmax+dx;xi+=dx) {\n      const x=Math.min(xi,xmax),y=Math.min(yi,ymax);\n      const loss=errorAt(frame,spec,x,y,best.loss);\n      if(loss<best.loss) best={x,y,w,h,loss};\n    }\n    seeds.push(best);\n  }\n  let best=null;\n  for(const seed of seeds.sort((a,b)=>a.loss-b.loss).slice(0,4)) {\n    const step=Math.max(2,Math.round(seed.w*.09));\n    const mid=improve(query,frame,seed,query.middle,[step,Math.max(2,Math.round(step/2)),2,1]);\n    const fine=improve(query,frame,mid,query.fine,[2,1]);\n    if(!best || fine.loss<best.loss) best=fine;\n  }\n  if(!best) return null;\n  const {x,y,w,h,loss}=best;\n  // Similarity is a normalized image distance, not a calibrated probability.\n  const score=Math.max(0,1-loss/Math.max(18,Math.min(85,query.fine.contrast*.95+9)));\n  return {score,box:[x/frame.width,y/frame.height,(x+w)/frame.width,(y+h)/frame.height]};\n}\n\n// Verify a proposed crop by fitting a continuous image registration. Bilinear\n// interpolation on the summed-area table gives fractional rectangle integrals.\nfunction integralAt(p,stride,x,y,maxX,maxY) {\n  const x0=Math.min(maxX-1,Math.floor(x)), y0=Math.min(maxY-1,Math.floor(y));\n  const fx=x-x0,fy=y-y0,k=y0*stride+x0;\n  return (1-fy)*(p[k]+fx*(p[k+1]-p[k])) + fy*(p[k+stride]+fx*(p[k+stride+1]-p[k+stride]));\n}\nfunction pictureGrid(frame,box,nx,ny) {\n  const [l,t,r,b]=box;\n  const dx=(r-l)/nx,dy=(b-t)/ny, colors=frame.planes;\n  const result=new Float32Array(nx*ny*3);\n  const a=new Float64Array((nx+1)*3), z=new Float64Array(a.length);\n  function row(values,y) {\n    for(let x=0;x<=nx;x++) for(let c=0;c<3;c++) values[x*3+c]=integralAt(colors[c],frame.stride,\n      Math.max(0,Math.min(frame.width,l+dx*x)), Math.max(0,Math.min(frame.height,y)),frame.width,frame.height);\n  }\n  row(a,t);\n  for(let y=0;y<ny;y++) {\n    row(z,t+dy*(y+1));\n    for(let x=0;x<nx*3;x++) result[y*nx*3+x]=(z[x+3]-z[x]-a[x+3]+a[x])/(dx*dy);\n    a.set(z);\n  }\n  return result;\n}\nfunction prepareVerifier(image) {\n  const frame=prepareVideoFrame(image);\n  const aspect=frame.width/frame.height;\n  function target(n) {\n    const nx=Math.max(3,Math.round(n*Math.min(1,aspect))),ny=Math.max(3,Math.round(n*Math.min(1,1/aspect)));\n    const values=pictureGrid(frame,[0,0,frame.width,frame.height],nx,ny);\n    const mean=[0,0,0];\n    for(let i=0;i<values.length;i++) mean[i%3]+=values[i]/(nx*ny);\n    const weights=new Float32Array(nx*ny);\n    let weight=0,contrast=0;\n    for(let i=0;i<weights.length;i++) {\n      const k=i*3;\n      const diff=(Math.abs(values[k]-mean[0])+2*Math.abs(values[k+1]-mean[1])+Math.abs(values[k+2]-mean[2]))/4;\n      weights[i]=1+Math.min(4,diff/18);\n      weight+=weights[i]; contrast+=weights[i]*diff;\n    }\n    return {nx,ny,values,weights,weight,contrast:contrast/weight};\n  }\n  return {fit:target(22),verify:target(56)};\n}\nfunction registrationLoss(frame,box,target) {\n  const data=pictureGrid(frame,box,target.nx,target.ny);\n  let total=0;\n  for(let i=0;i<target.weights.length;i++) {\n    const p=i*3, ref=target.values;\n    const delta=(Math.abs(ref[p]-data[p])+2*Math.abs(ref[p+1]-data[p+1])+Math.abs(ref[p+2]-data[p+2]))/4;\n    total+=target.weights[i]*delta;\n  }\n  return total/target.weight;\n}\nfunction verifyVisualMatch(reference,frame,proposal) {\n  if(!proposal || proposal.score<.55) return null;\n  const b=proposal.box;\n  let geom=[b[0]*frame.width,b[1]*frame.height,(b[2]-b[0])*frame.width,(b[3]-b[1])*frame.height];\n  const box=([x,y,w,h])=>[x,y,x+w,y+h];\n  function fit(target,steps) {\n    let best=registrationLoss(frame,box(geom),target);\n    for(const fraction of steps) {\n      for(let axis=0;axis<3;axis++) {\n        const start=geom;\n        for(const sign of [-1,1]) {\n          const next=[...start],s=sign*fraction;\n          if(axis===0) next[0]+=start[2]*s;\n          else if(axis===1) next[1]+=start[3]*s;\n          else {\n            next[0]-=start[2]*s/2;next[1]-=start[3]*s/2;\n            next[2]*=1+s;next[3]*=1+s;\n          }\n          if(next[2]>frame.width+.001 || next[3]>frame.height+.001) continue;\n          next[0]=Math.max(0,Math.min(frame.width-next[2],next[0]));\n          next[1]=Math.max(0,Math.min(frame.height-next[3],next[1]));\n          const loss=registrationLoss(frame,box(next),target);\n          if(loss<best) {best=loss;geom=next;}\n        }\n      }\n    }\n    return best;\n  }\n  fit(reference.fit,[.035,.0175,.008,.004]);\n  const loss=fit(reference.verify,[.008,.004,.002]);\n  const scale=Math.max(16,Math.min(85,reference.verify.contrast+8));\n  const score=Math.max(0,1-loss/scale);\n  return {score,box:box(geom).map((v,i)=>v/(i%2?frame.height:frame.width))};\n}\n\nfunction visualFrameHit(query,reference,frame,time) {\n  const coarse=matchVisualQuery(query,frame);\n  const verified=verifyVisualMatch(reference,frame,coarse);\n  if(!coarse || Math.max(coarse.score,verified?.score??0)<MATCH_FLOOR) return null;\n  return {time,score:verified ? coarse.score*.45+verified.score*.55 : coarse.score,\n    box:verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box};\n}\n\n\nfunction prepareFrameMatcher(first,second) {\n  const a=prepareVisualQuery(first), refA=prepareVerifier(first);\n  const b=second && prepareVisualQuery(second), refB=second && prepareVerifier(second);\n  if(!a.usable || (b && !b.usable)) return null;\n  return (pixels,time)=>{\n    const frame=prepareVideoFrame(pixels);\n    return [visualFrameHit(a,refA,frame,time), b ? visualFrameHit(b,refB,frame,time) : null];\n  };\n}\n\nlet workerMatcher;\nself.onmessage=event=>{\n  try {\n    const {first,second,pixels,time}=event.data;\n    if (first) {\n      workerMatcher=prepareFrameMatcher(first,second);\n      self.postMessage({value:!!workerMatcher});\n    } else {\n      self.postMessage({value:workerMatcher(pixels,time)});\n    }\n  } catch(error) {\n    self.postMessage({error:error.message});\n  }\n};\n";
+async function createSearchMatcher(first,second,signal) {
+  const local=()=>{
+    const score=prepareFrameMatcher(first,second);
+    return {usable:!!score,score,close(){}};
+  };
+  if(typeof Worker!=='function') return local();
+  let worker, url, pending;
+  const close=()=>{
+    if(worker) worker.terminate();
+    if(url) URL.revokeObjectURL(url);
+    signal.removeEventListener('abort',abort);
+    worker=null;url=null;
+  };
+  const abort=()=>{
+    pending?.reject(new DOMException('Stopped','AbortError'));
+    close();
+  };
+  function request(message,timeout=0) {
+    if(signal.aborted) return Promise.reject(new DOMException('Stopped','AbortError'));
+    return new Promise((resolve,reject)=>{
+      const timer=timeout ? setTimeout(()=>settle(reject,new Error('Worker did not start')),timeout) : null;
+      function settle(finish,value) {
+        if(timer) clearTimeout(timer);
+        pending=null;
+        finish(value);
+      }
+      pending={resolve:value=>settle(resolve,value),reject:error=>settle(reject,error)};
+      try {worker.postMessage(message);} catch(error) {pending.reject(error);}
+    });
+  }
+  try {
+    url=URL.createObjectURL(new Blob([VISUAL_WORKER_SOURCE],{type:'text/javascript'}));
+    worker=new Worker(url);
+    worker.onmessage=event=>{
+      if(event.data.error) pending?.reject(new Error(event.data.error));
+      else pending?.resolve(event.data.value);
+    };
+    worker.onerror=event=>{
+      event.preventDefault();
+      pending?.reject(new Error('Image worker unavailable'));
+    };
+    signal.addEventListener('abort',abort,{once:true});
+    const usable=await request({first,second},2000);
+    return {usable,score:(pixels,time)=>request({pixels,time}),close,worker:true};
+  } catch(error) {
+    close();
+    if(signal.aborted) throw error;
+    return local();
+  }
 }
 
 let BoardLinkMP4; function enableFastFrames(){ if(typeof VideoDecoder === "function" && !BoardLinkMP4){try{BoardLinkMP4=(()=>{
@@ -3480,7 +3551,7 @@ async function runPictureSearch(dense=false) {
   if(!source || !image) return;
   pictureJob?.abort();
   const job=new AbortController();
-  let pictures;
+  let pictures, matcher;
   pictureJob=job;
   resetMatches();
   el('queryStop').hidden=false;
@@ -3499,10 +3570,9 @@ async function runPictureSearch(dense=false) {
   const maxGap=Number(el('sequenceGap').value)||60;
   let seen=0,completed=false,lastProgress=0;
   try {
-    const query=prepareVisualQuery(image), reference=prepareVerifier(image);
-    const target=second && prepareVisualQuery(second), targetRef=second && prepareVerifier(second);
-    if(!query.usable || (target && !target.usable)) {
-      message('queryStatus','This image has too little visible detail. Include some writing, an object, or a distinct edge.');
+    matcher=await createSearchMatcher(image,second,job.signal);
+    if(!matcher.usable) {
+      message('queryStatus','An image has too little visible detail. Include some writing, an object, or a distinct edge.');
       return;
     }
     enableFastFrames();
@@ -3527,11 +3597,9 @@ async function runPictureSearch(dense=false) {
         if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
         if(fullSearch && !dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
       }
-      const frame=prepareVideoFrame(pixels);
-      const hit=visualFrameHit(query,reference,frame,time);
-      if(target) {
+      const [hit,after]=await matcher.score(pixels,time);
+      if(second) {
         if(hit) earlierRows.push(hit);
-        const after=visualFrameHit(target,targetRef,frame,time);
         if(after) laterRows.push(after);
       } else if(hit) {
         rows.push(hit);
@@ -3556,6 +3624,7 @@ async function runPictureSearch(dense=false) {
       return;
     }
   } finally {
+    matcher?.close();
     await pictures?.return();
     if(job===pictureJob) el('queryStop').hidden=true;
   }
@@ -3607,14 +3676,6 @@ async function setPicture(url, owned=false) {
     if(request===imageRequest) message('queryStatus','Could not open that image. Choose a PNG, JPEG, or WebP screenshot.');
   } finally { if(previous) URL.revokeObjectURL(previous); }
 }
-function visualFrameHit(query,reference,frame,time) {
-  const coarse=matchVisualQuery(query,frame);
-  const verified=verifyVisualMatch(reference,frame,coarse);
-  if(!coarse || Math.max(coarse.score,verified?.score??0)<MATCH_FLOOR) return null;
-  return {time,score:verified ? coarse.score*.45+verified.score*.55 : coarse.score,
-    box:verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box};
-}
-
 function clearSecondImage() {
   nextRequest++;
   nextImage=null;

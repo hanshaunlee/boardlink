@@ -15,6 +15,8 @@ const [visualSearch, searchApp, searchVideo, searchImage, preview] = await Promi
   ...['mit-visual-search.mp4','mit-query.jpg','search-cover.jpg'].map(name=>readFile(new URL('fixtures/'+name,root)))
 ]);
 const matcher = visualSearch.replace(/^export /gm,'') + '\n' + (await read('src/visual-verifier.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+const queryMath=await read('src/visual-hit.mjs');
+const workerBody=[matcher,queryMath,await read('src/visual-worker.mjs')].join('\n');
 const script = [
   '(() => {\n"use strict";',
   'const SAMPLE_MP4 = ' + JSON.stringify(sample.toString('base64')) + ';',
@@ -26,6 +28,9 @@ const script = [
   'const SEARCH_VIDEO = '+JSON.stringify(searchVideo.toString('base64'))+';',
   'const SEARCH_IMAGE = '+JSON.stringify('data:image/jpeg;base64,'+searchImage.toString('base64'))+';',
   matcher,
+  queryMath,
+  'const VISUAL_WORKER_SOURCE = '+JSON.stringify(workerBody)+';',
+  await read('src/visual-worker-client.mjs'),
   'let BoardLinkMP4; function enableFastFrames(){ if(typeof VideoDecoder === "function" && !BoardLinkMP4){try{BoardLinkMP4=(()=>{',
   await read('vendor/mediabunny-mp4.js'),
   'return BoardLinkMP4;})();}catch{}}}',

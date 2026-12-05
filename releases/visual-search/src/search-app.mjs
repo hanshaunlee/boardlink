@@ -121,7 +121,7 @@ async function runPictureSearch(dense=false) {
   if(!source || !image) return;
   pictureJob?.abort();
   const job=new AbortController();
-  let pictures;
+  let pictures, matcher;
   pictureJob=job;
   resetMatches();
   el('queryStop').hidden=false;
@@ -140,10 +140,9 @@ async function runPictureSearch(dense=false) {
   const maxGap=Number(el('sequenceGap').value)||60;
   let seen=0,completed=false,lastProgress=0;
   try {
-    const query=prepareVisualQuery(image), reference=prepareVerifier(image);
-    const target=second && prepareVisualQuery(second), targetRef=second && prepareVerifier(second);
-    if(!query.usable || (target && !target.usable)) {
-      message('queryStatus','This image has too little visible detail. Include some writing, an object, or a distinct edge.');
+    matcher=await createSearchMatcher(image,second,job.signal);
+    if(!matcher.usable) {
+      message('queryStatus','An image has too little visible detail. Include some writing, an object, or a distinct edge.');
       return;
     }
     enableFastFrames();
@@ -168,11 +167,9 @@ async function runPictureSearch(dense=false) {
         if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
         if(fullSearch && !dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
       }
-      const frame=prepareVideoFrame(pixels);
-      const hit=visualFrameHit(query,reference,frame,time);
-      if(target) {
+      const [hit,after]=await matcher.score(pixels,time);
+      if(second) {
         if(hit) earlierRows.push(hit);
-        const after=visualFrameHit(target,targetRef,frame,time);
         if(after) laterRows.push(after);
       } else if(hit) {
         rows.push(hit);
@@ -197,6 +194,7 @@ async function runPictureSearch(dense=false) {
       return;
     }
   } finally {
+    matcher?.close();
     await pictures?.return();
     if(job===pictureJob) el('queryStop').hidden=true;
   }
@@ -248,14 +246,6 @@ async function setPicture(url, owned=false) {
     if(request===imageRequest) message('queryStatus','Could not open that image. Choose a PNG, JPEG, or WebP screenshot.');
   } finally { if(previous) URL.revokeObjectURL(previous); }
 }
-function visualFrameHit(query,reference,frame,time) {
-  const coarse=matchVisualQuery(query,frame);
-  const verified=verifyVisualMatch(reference,frame,coarse);
-  if(!coarse || Math.max(coarse.score,verified?.score??0)<MATCH_FLOOR) return null;
-  return {time,score:verified ? coarse.score*.45+verified.score*.55 : coarse.score,
-    box:verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box};
-}
-
 function clearSecondImage() {
   nextRequest++;
   nextImage=null;
