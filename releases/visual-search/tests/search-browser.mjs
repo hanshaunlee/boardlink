@@ -45,6 +45,7 @@ try {
   await page.waitForFunction(()=>!document.querySelector('#player').paused);
   await player.evaluate(p=>p.pause());
   await page.locator('#firstMatch').click();
+  await page.waitForFunction(()=>!document.querySelector('#player').seeking);
   await page.locator('#traceMatch').click();
   if(await page.locator('#drawArea').isVisible()){
     for(const [id,value] of Object.entries({left:'72',right:'12',top:'49',bottom:'34'})) await page.locator('#'+id).fill(value);

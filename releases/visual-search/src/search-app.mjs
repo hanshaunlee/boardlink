@@ -42,13 +42,14 @@ async function activateResult(source, group, card, reveal=false) {
   if(source!==active) return;
   const selection={source,...group};
   pickedMoment=selection;
+  closeArea();
   clipPlayback=undefined;
   video.pause();
   try { await seek(video,group.peak.time,source.life.signal); }
   catch(error) { if (pickedMoment===selection && active===source) message('queryStatus',error.message); return; }
   if(active!==source || pickedMoment!==selection) return;
   source.box=[...group.peak.box];
-  syncArea(); closeArea(); updateCaption();
+  syncArea(); updateCaption();
   if(reveal && window.matchMedia?.('(max-width: 700px)').matches) video.scrollIntoView({block:'nearest'});
   for(const other of el('queryHits').children) other.setAttribute('aria-pressed',String(other===card));
   el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
