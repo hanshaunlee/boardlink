@@ -231,6 +231,12 @@ dialog::backdrop { background: #17201abc; }
 .range-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .range-fields input { width: 100%; margin-top: 4px; }
 #moreMatches { margin-top: 10px; }
+
+.source-caption {
+  background: #19221e; color: #fff; min-height: 3.2em; padding: 10px 14px;
+  margin: 0; font-size: clamp(.98rem,1.5vw,1.12rem); line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
 <body>
@@ -260,7 +266,8 @@ dialog::backdrop { background: #17201abc; }
       <section class="player-panel" aria-labelledby="sourceTitle">
         <div class="source-head"><h2 id="sourceTitle"></h2><button id="region" aria-pressed="false">Mark a detail</button></div>
         <div id="stage"><video id="player" controls playsinline preload="metadata" aria-label="Source recording"></video><div id="drawArea" hidden></div><div id="outline" hidden></div></div>
-        <p id="matchContext" class="match-context" role="status" hidden></p>
+        <p id="matchContext" class="match-context" hidden></p>
+        <p id="liveCaption" class="source-caption" hidden></p>
         <form id="areaForm" hidden>
           <p>Draw around the detail you want to rewind, or enter the area using margins.</p>
           <div class="actions" id="margins">
@@ -278,7 +285,7 @@ dialog::backdrop { background: #17201abc; }
         </details>
         <div class="clip-strip" id="clipStrip" hidden><output id="clipBounds"></output><button id="reviewClip" disabled>Review and save</button></div>
         <details class="caption-tools">
-          <summary>Captions <span id="liveCaption"></span></summary>
+          <summary>Captions</summary>
           <div class="actions"><label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt"><label class="search">Search <input type="search" id="captionQuery"></label></div>
           <ul id="captionResults"></ul>
         </details>
@@ -310,7 +317,7 @@ dialog::backdrop { background: #17201abc; }
           <p id="queryStatus" role="status" aria-live="polite"></p>
           <div id="queryHits" role="group" aria-label="Suggested source moments"></div>
           <button id="moreMatches" hidden>Show more matches</button>
-          <div class="actions query-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="firstMatch" hidden>Earliest matching frame</button><button id="refineMatch" hidden>Search near this match</button><button id="traceMatch" hidden>Trace matched area</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
+          <div class="actions query-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="saveMatch" hidden>Review replay clip</button><button id="firstMatch" hidden>Earliest matching frame</button><button id="refineMatch" hidden>Search near this match</button><button id="traceMatch" hidden>Trace matched area</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
         </section>
         <section id="visualTools" class="panel rewind" aria-labelledby="rewindTitle">
           <details class="manual-trace"><summary id="rewindTitle">Find or trace a marked detail</summary>
@@ -3174,11 +3181,13 @@ function showPairCaption(side, at) {
 }
 function updateCaption() {
   const text=captionAt(active,video.currentTime);
-  message('liveCaption',text);
+  const caption=el('liveCaption');
+  caption.hidden=!active?.cues.length;
+  if(caption.textContent!==text) caption.textContent=text;
   if(pickedMoment?.source===active && active) {
     paintOutline();
     if(Math.abs(video.currentTime-pickedMoment.peak.time)>.25 || !video.paused) {
-      message('matchContext','Source at '+clock(video.currentTime)+(text ? ' · “'+text+'”' : ''));
+      message('matchContext','Source at '+clock(video.currentTime));
     }
   }
 }
@@ -3201,10 +3210,7 @@ async function importCaptionFile(file,source) {
     if (recovery?.source === source) updateRecovery(recovery);
     el('captionQuery').value = '';
     renderCaptions();
-    if(pickedMoment?.source===source) {
-      const text=captionAt(source,pickedMoment.peak.time);
-      if(text) message('matchContext','Matched area at '+clock(pickedMoment.peak.time)+' · “'+text+'”');
-    }
+
   } catch (error) {
     if (source === active) message('captionResults', error.message);
   }
@@ -3273,7 +3279,7 @@ function resetMatches() {
   el('moreMatches').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=true;
   el('queryHits').replaceChildren();
-  el('replayMatch').hidden=el('traceMatch').hidden=el('refineMatch').hidden=true;
+  el('replayMatch').hidden=el('traceMatch').hidden=el('refineMatch').hidden=el('saveMatch').hidden=true;
 }
 function clearVisualSearch() {
   imageRequest++; markingForSearch=false; traceAfterMark=false;
@@ -3305,7 +3311,7 @@ function intervalList(rows,step) {
   return groups.sort((a,b)=>b.peak.score-a.peak.score);
 }
 
-async function activateResult(source, group, card) {
+async function activateResult(source, group, card, reveal=false) {
   if(source!==active) return;
   const selection={source,...group};
   pickedMoment=selection;
@@ -3316,22 +3322,22 @@ async function activateResult(source, group, card) {
   if(active!==source || pickedMoment!==selection) return;
   source.box=[...group.peak.box];
   syncArea(); closeArea(); updateCaption();
+  if(reveal && window.matchMedia?.('(max-width: 700px)').matches) video.scrollIntoView({block:'nearest'});
   for(const other of el('queryHits').children) other.setAttribute('aria-pressed',String(other===card));
-  el('replayMatch').hidden=el('traceMatch').hidden=false;
+  el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
   el('refineMatch').hidden=samplingStep<=.125;
   const context=el('matchContext');
   context.hidden=false;
-  const caption=captionAt(source,group.peak.time);
   context.textContent='Matched area at '+clock(group.peak.time)
     +(group.end-group.start>1 ? ' · Similar views sampled from '+clock(group.start)+' to '+clock(group.end) : '')
-    +(caption ? ' · “'+caption+'”' : '. Replay for the surrounding explanation.');
+    +'.';
 }
 
 function appendMatchCards(source) {
   const holder=el('queryHits');
   for(const group of resultGroups.slice(holder.children.length,holder.children.length+5)) {
     const peak=group.peak;
-    const card=button('',()=>activateResult(source,group,card));
+    const card=button('',()=>activateResult(source,group,card,true));
     card.className='match-card';
     const thumb=document.createElement('canvas');
     const label=document.createElement('span');
@@ -3403,7 +3409,8 @@ async function runPictureSearch(dense=false) {
         if(next.done || next.value.time!==time) throw new Error('Video sample unavailable. Reopen the recording to retry.');
         pixels=next.value.pixels;
         el('queryStatus').dataset.decoder=next.value.path;
-        if(job.signal.aborted || job!==pictureJob) return;
+        if(job!==pictureJob) return;
+        if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
         if(fullSearch && !dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
       }
       const frame=prepareVideoFrame(pixels);
@@ -3446,7 +3453,7 @@ async function runPictureSearch(dense=false) {
     if(index>=0) {
       pickedMoment={source,...groups[index],peak:chosen.peak};
       el('queryHits').children[index]?.setAttribute('aria-pressed','true');
-      el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=false;
+      el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
       el('refineMatch').hidden=samplingStep<=.125;
     }
   } else if(groups.length) await activateResult(source,groups[0],el('queryHits').children[0]);
@@ -3536,10 +3543,17 @@ el('queryReset').onclick=()=>{
   el('queryFrom').value=el('queryTo').value='';
   return setSearchRange();
 };
-el('replayMatch').onclick=()=>{
-  if(!pickedMoment) return;
+function matchedClip() {
+  if(!pickedMoment) return null;
   const t=pickedMoment.peak.time;
-  return playClip({before:Math.max(0,t-4),after:Math.min(active.duration,t+4)});
+  return {before:Math.max(0,t-4),after:Math.min(active.duration,t+4),
+    label:captionAt(active,t) || 'Screenshot match at '+clock(t)};
+}
+el('replayMatch').onclick=()=>{const clip=matchedClip();if(clip) return playClip(clip);};
+el('saveMatch').onclick=()=>{
+  const clip=matchedClip();
+  if(!clip) return;
+  setPair({before:clip.before,after:clip.after,origin:'manual',prompt:clip.label.slice(0,160)},true);
 };
 el('traceMatch').onclick=()=>{
   if(!pickedMoment) return;

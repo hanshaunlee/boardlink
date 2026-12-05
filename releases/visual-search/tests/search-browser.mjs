@@ -26,6 +26,8 @@ try {
   const first=page.locator('#queryHits button').first();
   assert.ok(await first.count(),'No result for sample');
   const best=await first.textContent();
+  assert.match(await page.locator('#liveCaption').textContent(),/pivot/i);
+  assert.equal(await page.locator('#liveCaption').isVisible(),true);
   const time=await player.evaluate(p=>p.currentTime);
   assert.ok(Math.abs(time-17)<=2,'Expected screenshot near 17 s, received '+time);
   if(process.env.BOARDLINK_UI_CAPTURE) await page.screenshot({path:process.env.BOARDLINK_UI_CAPTURE});
@@ -35,6 +37,10 @@ try {
   await finished();
   assert.equal(await first.textContent(),best);
   assert.equal(await page.locator('#outline').isVisible(),true);
+  await page.locator('#saveMatch').click();
+  assert.match(await page.locator('#prompt').inputValue(),/pivot/i);
+  await page.locator('#saveStep').click();
+  assert.ok(await page.locator('#saved button').count());
   await page.locator('#replayMatch').click();
   await page.waitForFunction(()=>!document.querySelector('#player').paused);
   await player.evaluate(p=>p.pause());

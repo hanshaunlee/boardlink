@@ -1168,11 +1168,13 @@ function showPairCaption(side, at) {
 }
 function updateCaption() {
   const text=captionAt(active,video.currentTime);
-  message('liveCaption',text);
+  const caption=el('liveCaption');
+  caption.hidden=!active?.cues.length;
+  if(caption.textContent!==text) caption.textContent=text;
   if(pickedMoment?.source===active && active) {
     paintOutline();
     if(Math.abs(video.currentTime-pickedMoment.peak.time)>.25 || !video.paused) {
-      message('matchContext','Source at '+clock(video.currentTime)+(text ? ' · “'+text+'”' : ''));
+      message('matchContext','Source at '+clock(video.currentTime));
     }
   }
 }
@@ -1195,10 +1197,7 @@ async function importCaptionFile(file,source) {
     if (recovery?.source === source) updateRecovery(recovery);
     el('captionQuery').value = '';
     renderCaptions();
-    if(pickedMoment?.source===source) {
-      const text=captionAt(source,pickedMoment.peak.time);
-      if(text) message('matchContext','Matched area at '+clock(pickedMoment.peak.time)+' · “'+text+'”');
-    }
+
   } catch (error) {
     if (source === active) message('captionResults', error.message);
   }

@@ -6,7 +6,7 @@ function resetMatches() {
   el('moreMatches').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=true;
   el('queryHits').replaceChildren();
-  el('replayMatch').hidden=el('traceMatch').hidden=el('refineMatch').hidden=true;
+  el('replayMatch').hidden=el('traceMatch').hidden=el('refineMatch').hidden=el('saveMatch').hidden=true;
 }
 function clearVisualSearch() {
   imageRequest++; markingForSearch=false; traceAfterMark=false;
@@ -38,7 +38,7 @@ function intervalList(rows,step) {
   return groups.sort((a,b)=>b.peak.score-a.peak.score);
 }
 
-async function activateResult(source, group, card) {
+async function activateResult(source, group, card, reveal=false) {
   if(source!==active) return;
   const selection={source,...group};
   pickedMoment=selection;
@@ -49,22 +49,22 @@ async function activateResult(source, group, card) {
   if(active!==source || pickedMoment!==selection) return;
   source.box=[...group.peak.box];
   syncArea(); closeArea(); updateCaption();
+  if(reveal && window.matchMedia?.('(max-width: 700px)').matches) video.scrollIntoView({block:'nearest'});
   for(const other of el('queryHits').children) other.setAttribute('aria-pressed',String(other===card));
-  el('replayMatch').hidden=el('traceMatch').hidden=false;
+  el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
   el('refineMatch').hidden=samplingStep<=.125;
   const context=el('matchContext');
   context.hidden=false;
-  const caption=captionAt(source,group.peak.time);
   context.textContent='Matched area at '+clock(group.peak.time)
     +(group.end-group.start>1 ? ' · Similar views sampled from '+clock(group.start)+' to '+clock(group.end) : '')
-    +(caption ? ' · “'+caption+'”' : '. Replay for the surrounding explanation.');
+    +'.';
 }
 
 function appendMatchCards(source) {
   const holder=el('queryHits');
   for(const group of resultGroups.slice(holder.children.length,holder.children.length+5)) {
     const peak=group.peak;
-    const card=button('',()=>activateResult(source,group,card));
+    const card=button('',()=>activateResult(source,group,card,true));
     card.className='match-card';
     const thumb=document.createElement('canvas');
     const label=document.createElement('span');
@@ -136,7 +136,8 @@ async function runPictureSearch(dense=false) {
         if(next.done || next.value.time!==time) throw new Error('Video sample unavailable. Reopen the recording to retry.');
         pixels=next.value.pixels;
         el('queryStatus').dataset.decoder=next.value.path;
-        if(job.signal.aborted || job!==pictureJob) return;
+        if(job!==pictureJob) return;
+        if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
         if(fullSearch && !dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
       }
       const frame=prepareVideoFrame(pixels);
@@ -179,7 +180,7 @@ async function runPictureSearch(dense=false) {
     if(index>=0) {
       pickedMoment={source,...groups[index],peak:chosen.peak};
       el('queryHits').children[index]?.setAttribute('aria-pressed','true');
-      el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=false;
+      el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
       el('refineMatch').hidden=samplingStep<=.125;
     }
   } else if(groups.length) await activateResult(source,groups[0],el('queryHits').children[0]);
@@ -269,10 +270,17 @@ el('queryReset').onclick=()=>{
   el('queryFrom').value=el('queryTo').value='';
   return setSearchRange();
 };
-el('replayMatch').onclick=()=>{
-  if(!pickedMoment) return;
+function matchedClip() {
+  if(!pickedMoment) return null;
   const t=pickedMoment.peak.time;
-  return playClip({before:Math.max(0,t-4),after:Math.min(active.duration,t+4)});
+  return {before:Math.max(0,t-4),after:Math.min(active.duration,t+4),
+    label:captionAt(active,t) || 'Screenshot match at '+clock(t)};
+}
+el('replayMatch').onclick=()=>{const clip=matchedClip();if(clip) return playClip(clip);};
+el('saveMatch').onclick=()=>{
+  const clip=matchedClip();
+  if(!clip) return;
+  setPair({before:clip.before,after:clip.after,origin:'manual',prompt:clip.label.slice(0,160)},true);
 };
 el('traceMatch').onclick=()=>{
   if(!pickedMoment) return;

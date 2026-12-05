@@ -224,3 +224,9 @@ dialog::backdrop { background: #17201abc; }
 .range-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .range-fields input { width: 100%; margin-top: 4px; }
 #moreMatches { margin-top: 10px; }
+
+.source-caption {
+  background: #19221e; color: #fff; min-height: 3.2em; padding: 10px 14px;
+  margin: 0; font-size: clamp(.98rem,1.5vw,1.12rem); line-height: 1.5;
+  overflow-wrap: anywhere;
+}
