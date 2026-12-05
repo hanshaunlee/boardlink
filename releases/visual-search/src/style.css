@@ -261,3 +261,8 @@ dialog::backdrop { background: #17201abc; }
   .site nav { flex-wrap:wrap; gap:2px; }
   .site button { min-height:34px; padding:5px 7px; }
 }
+
+#screenHits { display:grid; gap:5px; max-height:18rem; overflow-y:auto; margin-top:8px; }
+.screen-hit { width:100%; justify-content:start; text-align:left; }
+.screen-hit time { color:var(--accent); font-variant-numeric:tabular-nums; min-width:4em; }
+#screenStatus { color:var(--muted); font-size:.84rem; }

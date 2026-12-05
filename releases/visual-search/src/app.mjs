@@ -121,6 +121,7 @@ async function openRecording(file, {sample = null} = {}) {
     if (request !== loadRequest) { unload(reader); URL.revokeObjectURL(url); return; }
     if (active) {
       clearVisualSearch();
+      clearScreenText();
       active.life.abort();
       active.scan?.abort();
       active.mapScan?.abort();

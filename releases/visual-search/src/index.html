@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>BoardLink · Find a moment by screenshot</title>
 <style>/* BOARDLINK_STYLE */</style>
 </head>
@@ -112,6 +112,16 @@
           <button id="moreMatches" hidden>Show more matches</button>
           <div class="actions query-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="saveMatch" hidden>Review replay clip</button><button id="compareAnchors" hidden>Compare both frames</button><button id="showFirstAnchor" hidden>Show first image in video</button><button id="firstMatch" hidden>Earliest matching frame</button><button id="refineMatch" hidden>Search near this match</button><button id="traceMatch" hidden>Trace matched area</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
         </section>
+        <details class="panel screen-text">
+          <summary>Search words on screen</summary>
+          <p class="muted">Find printed text in slides, screen recordings, and diagrams. The scan runs locally.</p>
+          <div class="actions"><button id="screenIndex">Read text in this recording</button><button id="screenStop" hidden>Stop</button></div>
+          <p id="screenStatus" role="status" aria-live="polite"></p>
+          <div id="screenQueryForm" hidden>
+            <label for="screenQuery">Words to find</label> <input id="screenQuery" type="search" maxlength="130" placeholder="e.g. observed total">
+          </div>
+          <div id="screenHits"></div>
+        </details>
         <section id="visualTools" class="panel rewind" aria-labelledby="rewindTitle">
           <details class="manual-trace"><summary id="rewindTitle">Find or trace a marked detail</summary>
             <p class="muted">Pause where a detail is visible and mark it in the player.</p>
