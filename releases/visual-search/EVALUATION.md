@@ -22,6 +22,8 @@ The remaining miss was a cyclist landing. The tests used short sequences assembl
 
 In a separately constructed ten-minute reel, the default scan sampled every 1.25 seconds. It recovered an eight-second insertion and skipped a half-second insertion positioned between samples. Selecting the exhaustive eight-frames-per-second scan recovered both. Shared sequential decoding and matching took 2.77 and 26.13 seconds respectively in the evaluation harness. Browser latency depends on the codec, machine, playback path and recording.
 
+BoardLink 1.2 adds a focused scan that uses the same match function and 8 Hz grid inside short selected ranges. A separate desktop Chrome regression imports a constructed ten-minute MP4 and searches for a half-second appearance of a board screenshot. The default search misses it, and a ten-second range around the occurrence recovers it. This isolates sampling coverage. It does not measure general retrieval accuracy on ten-minute recordings. The Chrome test also covers using a caption phrase to narrow image search in the MIT sample.
+
 ## Why the product changed
 
 The previous main action required a viewer to know where and when to mark a missed detail. We tested automatic discovery on handwritten material first. A frozen full-frame detector missed all three labeled chalk edits and emitted 39 spurious suggestions across six no-edit windows. The release centers on a query the student can actually verify: a screenshot or visible detail. The poster's marked-region trace, original before/after frames, manual recovery, and exact math checks remain available after retrieval. The original poster and walkthroughs evaluate earlier work.
