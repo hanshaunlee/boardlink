@@ -14,7 +14,7 @@ try {
   const video=join(directory,'range.mp4');
   execFileSync('ffmpeg',['-v','error','-nostdin','-f','lavfi','-i','color=0x823c26:s=320x246:r=8:d=600',
     '-loop','1','-framerate','8','-i',source,'-filter_complex',
-    "[1:v]scale=320:246[image];[0:v][image]overlay=enable='between(n,1684,1687)'",
+    "[1:v]scale=320:246[image];[0:v][image]overlay=enable='gte(t,210.375)*lt(t,210.875)'",
     '-t','600','-an','-c:v','libx264','-pix_fmt','yuv420p','-preset','ultrafast','-movflags','+faststart',video]);
   browser=await chromium.launch({executablePath:process.env.BOARDLINK_CHROME || '/usr/bin/google-chrome'});
   const page=await browser.newPage();
