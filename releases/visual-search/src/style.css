@@ -97,7 +97,6 @@ video { display: block; width: 100%; max-height: 64vh; aspect-ratio: 16/9; objec
 #areaForm, .clip-strip { margin: 12px 15px; }
 .player-tools, .caption-tools { padding: 10px 15px; font-size: .88rem; }
 .caption-tools { border-top: 1px solid var(--line); }
-#liveCaption { color: var(--muted); font-weight: 450; margin-left: 7px; }
 .search, .scan-label { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 #captionResults { list-style: none; max-height: 210px; overflow: auto; padding: 0; }
 #captionResults button { justify-content: start; text-align: left; }
@@ -225,7 +224,7 @@ dialog::backdrop { background: #17201abc; }
 .range-fields input { width: 100%; margin-top: 4px; }
 #moreMatches { margin-top: 10px; }
 
-.source-caption {
+#liveCaption.source-caption {
   background: #19221e; color: #fff; min-height: 3.2em; padding: 10px 14px;
   margin: 0; font-size: clamp(.98rem,1.5vw,1.12rem); line-height: 1.5;
   overflow-wrap: anywhere;

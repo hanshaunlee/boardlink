@@ -32,6 +32,7 @@ try {
   const best=await first.textContent();
   assert.match(await page.locator('#liveCaption').textContent(),/pivot/i);
   assert.equal(await page.locator('#liveCaption').isVisible(),true);
+  assert.equal(await page.locator('#liveCaption').evaluate(node=>getComputedStyle(node).color),'rgb(255, 255, 255)');
   const time=await player.evaluate(p=>p.currentTime);
   assert.ok(Math.abs(time-17)<=2,'Expected screenshot near 17 s, received '+time);
   if(process.env.BOARDLINK_UI_CAPTURE) await page.screenshot({path:process.env.BOARDLINK_UI_CAPTURE});

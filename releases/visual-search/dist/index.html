@@ -104,7 +104,6 @@ video { display: block; width: 100%; max-height: 64vh; aspect-ratio: 16/9; objec
 #areaForm, .clip-strip { margin: 12px 15px; }
 .player-tools, .caption-tools { padding: 10px 15px; font-size: .88rem; }
 .caption-tools { border-top: 1px solid var(--line); }
-#liveCaption { color: var(--muted); font-weight: 450; margin-left: 7px; }
 .search, .scan-label { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 #captionResults { list-style: none; max-height: 210px; overflow: auto; padding: 0; }
 #captionResults button { justify-content: start; text-align: left; }
@@ -232,7 +231,7 @@ dialog::backdrop { background: #17201abc; }
 .range-fields input { width: 100%; margin-top: 4px; }
 #moreMatches { margin-top: 10px; }
 
-.source-caption {
+#liveCaption.source-caption {
   background: #19221e; color: #fff; min-height: 3.2em; padding: 10px 14px;
   margin: 0; font-size: clamp(.98rem,1.5vw,1.12rem); line-height: 1.5;
   overflow-wrap: anywhere;
@@ -252,7 +251,7 @@ dialog::backdrop { background: #17201abc; }
     <div class="workspace-copy">
       <h1 id="heroTitle"><span class="landing-title">Find the moment behind a <em>screenshot.</em></span><span class="opened-title">Find a moment</span></h1>
       <p class="hero-description">Open a recording and search with a screenshot of the screen, slide, or board. Use the matching moment to replay what happened around it.</p>
-      <div class="open-actions"><label class="button primary open-video" for="videoFile"><span aria-hidden="true">＋</span> Open my video</label><input class="visually-hidden" type="file" id="videoFile" multiple accept="video/*,image/*,.vtt,.srt"></div>
+      <div class="open-actions"><label class="button primary open-video" for="videoFile"><span aria-hidden="true">+</span> Open my video</label><input class="visually-hidden" type="file" id="videoFile" multiple accept="video/*,image/*,.vtt,.srt"></div>
       <p id="notice" class="notice" role="status">Drop a video here. You can include a screenshot and captions. Files stay on this device.</p>
     </div>
     <figure id="empty" class="sample-frame">
@@ -297,7 +296,7 @@ dialog::backdrop { background: #17201abc; }
           <h2 id="queryTitle">Search by screenshot</h2>
           <div class="query-input">
             <img id="queryPreview" hidden alt="Your search image">
-            <div><label class="button primary" for="visualQuery"><span aria-hidden="true">＋</span> Choose image</label><button id="useMarkedQuery" type="button">Use part of this video</button><input class="visually-hidden" type="file" id="visualQuery" accept="image/*">
+            <div><label class="button primary" for="visualQuery"><span aria-hidden="true">+</span> Choose image</label><button id="useMarkedQuery" type="button">Use part of this video</button><input class="visually-hidden" type="file" id="visualQuery" accept="image/*">
               <p>Or drop an image here or paste it from your clipboard. A crop is fine.</p></div>
           </div>
 
