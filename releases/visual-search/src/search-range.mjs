@@ -5,10 +5,10 @@ export function readSearchTime(text) {
   return value.split(':').reduce((total,field)=>total*60+Number(field),0);
 }
 
-export function makeSearchGrid(duration,{start=0,end=duration,dense=false}={}) {
+export function makeSearchGrid(duration,{start=0,end=duration,dense=false,budget=480}={}) {
   const last=Math.max(0,duration-.05);
   const first=Math.min(start,last), stop=Math.min(end,last);
-  const step=dense ? .125 : Math.max(.125,(end-start)/480);
+  const step=dense ? .125 : Math.max(.125,(end-start)/budget);
   const times=[];
   for(let tick=0; first+tick*step<stop-.001; tick++) times.push(first+tick*step);
   times.push(stop);

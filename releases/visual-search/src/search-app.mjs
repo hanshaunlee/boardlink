@@ -109,7 +109,9 @@ function queuePictureSearch(dense=false) {
   const request=++searchRequest;
   const source=active, image=pictureImage, second=nextImage;
   pictureJob?.abort();
-  const work=pictureWork.then(()=>{
+  collectionJob?.abort();
+  const collectionPending=collectionWork;
+  const work=pictureWork.then(()=>collectionPending).then(()=>{
     if(request===searchRequest && active===source && pictureImage===image && nextImage===second) return runPictureSearch(dense);
   });
   pictureWork=work.catch(()=>{});

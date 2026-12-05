@@ -1207,6 +1207,8 @@ async function importCaptionFile(file,source) {
 function mathView(isMath) {
   el('study').hidden = isMath;
   el('math').hidden = !isMath;
+  el('collection').hidden=true;
+  el('showCollection').setAttribute('aria-pressed','false');
   el('showMath').setAttribute('aria-pressed', String(isMath));
   el('showStudy').setAttribute('aria-pressed', String(!isMath));
   if (isMath) video.pause();

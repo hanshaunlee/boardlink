@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright-core';
+const dir=await mkdtemp(join(tmpdir(),'boardlink-collection-'));
+let browser;
+try {
+  const file=name=>fileURLToPath(new URL('../fixtures/'+name,import.meta.url));
+  const invalid=join(dir,'bad.mp4');
+  await writeFile(invalid,'not a recording');
+  browser=await chromium.launch({executablePath:process.env.BOARDLINK_CHROME || '/usr/bin/google-chrome'});
+  const page=await browser.newPage();
+  const errors=[],network=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  page.on('request',req=>{if(/^https?:/.test(req.url())) network.push(req.url());});
+  await page.goto(new URL('../dist/index.html',import.meta.url).href);
+  await page.getByRole('button',{name:'Search across files'}).click();
+  await page.locator('#collectionFiles').setInputFiles([file('Original code walkthrough.mp4'),invalid,file('mit-visual-search.mp4')]);
+  await page.locator('#collectionImage').setInputFiles(file('mit-query.jpg'));
+  await page.getByRole('button',{name:'Find across recordings'}).click();
+  await page.waitForFunction(()=>document.querySelector('#collectionStatus').textContent.includes('2 of 3 recordings searched'),{},{timeout:120000});
+  assert.match(await page.locator('#collectionStatus').textContent(),/1 could not be opened/);
+  const hit=page.locator('#collectionResults button').first();
+  assert.match(await hit.textContent(),/^mit-visual-search\.mp4/);
+  await hit.click();
+  await page.locator('#workspace').waitFor({state:'visible'});
+  await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.includes('Matched area at'));
+  const time=await page.locator('#player').evaluate(v=>v.currentTime);
+  assert.ok(Math.abs(time-17)<=2,time);
+  await page.locator('#replayMatch').click();
+  await page.waitForFunction(()=>!document.querySelector('#player').paused);
+  await page.getByRole('button',{name:'Search across files'}).click();
+  assert.ok(await hit.count());
+  assert.deepEqual(errors,[]); assert.deepEqual(network,[]);
+  console.log('Selected collection: skipped broken input, found original MIT source at',time,'and opened replay; no network.');
+} finally {await browser?.close(); await rm(dir,{recursive:true,force:true});}

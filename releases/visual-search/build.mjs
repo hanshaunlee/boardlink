@@ -46,6 +46,7 @@ const script = [
   (await read('src/search-range.mjs')).replace(/^export /gm,''),
   (await read('src/sequence.mjs')).replace(/^export /gm,''),
   searchApp,
+  await read('src/collection-app.mjs'),
   '})();',
 ].join('\n').replace(/<\/script/gi, '<\\/script');
 const html = template.replace('/* DISCOVERY_PREVIEW */','data:image/jpeg;base64,'+preview.toString('base64')).replace('/* BOARDLINK_STYLE */', () => style)

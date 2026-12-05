@@ -10,7 +10,7 @@
 <body>
 <header class="site">
   <div class="brand"><span class="logo" aria-hidden="true"></span>BoardLink</div>
-  <nav aria-label="Workspace views"><button id="showStudy" aria-pressed="true">Recordings</button><button id="showMath" aria-pressed="false">Math checker</button></nav>
+  <nav aria-label="Workspace views"><button id="showStudy" aria-pressed="true">Recordings</button><button id="showCollection" aria-pressed="false">Search across files</button><button id="showMath" aria-pressed="false">Math checker</button></nav>
 </header>
 <main>
 <section id="study">
@@ -181,6 +181,33 @@
       <button id="sample">Board exercise</button><button id="codeExample">Screen recording</button>
     </div>
   </details>
+</section>
+<section id="collection" class="collection" hidden aria-labelledby="collectionTitle">
+  <div class="collection-head">
+    <h1 id="collectionTitle">Where did I see <em>this?</em></h1>
+    <p>Search your recordings for a slide, a diagram, or a detail you remember. BoardLink opens the matching moment in the original file.</p>
+  </div>
+  <div class="collection-tools panel">
+    <div class="collection-files">
+      <label class="button primary" for="collectionFiles">Choose videos</label>
+      <input class="visually-hidden" id="collectionFiles" type="file" accept="video/*" multiple>
+      <p id="collectionFileCount">Choose up to 16 recordings.</p>
+      <div id="collectionNames" hidden></div>
+    </div>
+    <div class="collection-query">
+      <img id="collectionPreview" alt="Screenshot query" hidden>
+      <div><label class="button" for="collectionImage">Choose screenshot</label>
+      <input class="visually-hidden" id="collectionImage" type="file" accept="image/*">
+      <p id="collectionImageName">Choose a screenshot or cropped detail.</p></div>
+    </div>
+    <div class="collection-submit">
+      <button id="collectionSearch" class="primary" disabled>Find across recordings</button>
+      <button id="collectionStop" hidden>Stop search</button>
+      <p>Files stay on this device while this tab is open.</p>
+    </div>
+  </div>
+  <p id="collectionStatus" role="status" aria-live="polite"></p>
+  <ul id="collectionResults" class="collection-results"></ul>
 </section>
 <section id="math" hidden>
   <h1>Math checker</h1>
