@@ -111,6 +111,7 @@ function renderCollectionMatches(groups) {
       if(!source || active!==source) return;
       mathView(false);
       pictureImage=collectionImage;
+      el('queryAppearance').value=el('collectionAppearance').value;
       const preview=el('queryPreview');
       preview.src=collectionURL; preview.hidden=false;
       samplingStep=group.step;
@@ -148,17 +149,18 @@ el('collectionSearch').onclick=()=>{
   updateCollectionInputs();
   pictureJob?.abort();
   const searchPending=pictureWork;
-  const run=collectionWork.then(()=>searchPending).then(()=>runCollection(job,files,image));
+  const mode=el('collectionAppearance').value;
+  const run=collectionWork.then(()=>searchPending).then(()=>runCollection(job,files,image,mode));
   collectionWork=run.catch(()=>{});
   return run;
 };
 el('collectionStop').onclick=()=>collectionJob?.abort();
 
-async function runCollection(job,files,image) {
+async function runCollection(job,files,image,mode) {
   let matcher, skipped=0, completed=0, lastProgress=0;
   const groups=[], budget=Math.min(480,Math.floor(1920/files.length));
   try {
-    matcher=await createSearchMatcher(image,null,job.signal);
+    matcher=await createSearchMatcher(image,null,job.signal,mode);
     if(!matcher.usable) {
       message('collectionStatus','Choose a screenshot with more visible detail.');
       return;

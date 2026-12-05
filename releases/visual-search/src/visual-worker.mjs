@@ -1,9 +1,9 @@
 let workerMatcher;
 self.onmessage=event=>{
   try {
-    const {first,second,pixels,time}=event.data;
+    const {first,second,pixels,time,mode}=event.data;
     if (first) {
-      workerMatcher=prepareFrameMatcher(first,second);
+      workerMatcher=prepareFrameMatcher(first,second,mode);
       self.postMessage({value:!!workerMatcher});
     } else {
       self.postMessage({value:workerMatcher(pixels,time)});

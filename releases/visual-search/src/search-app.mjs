@@ -17,6 +17,7 @@ function clearVisualSearch() {
   clearSecondImage();
   el('querySequence').open=false;
   range={}; captionPhrase='';
+  el('queryAppearance').value='screenshot';
   el('queryPhrase').value=''; el('queryPhraseRow').hidden=true;
   el('queryFrom').value=el('queryTo').value='';
   el('queryRange').open=false;
@@ -142,7 +143,7 @@ async function runPictureSearch(dense=false) {
   const maxGap=Number(el('sequenceGap').value)||60;
   let seen=0,completed=false,lastProgress=0;
   try {
-    matcher=await createSearchMatcher(image,second,job.signal);
+    matcher=await createSearchMatcher(image,second,job.signal,el('queryAppearance').value);
     if(!matcher.usable) {
       message('queryStatus','An image has too little visible detail. Include some writing, an object, or a distinct edge.');
       return;
@@ -305,6 +306,7 @@ window.addEventListener('paste',event=>{
   if(image) {event.preventDefault();void choosePicture(image.getAsFile());}
 });
 el('queryStop').onclick=()=>pictureJob?.abort();
+el('queryAppearance').onchange=()=>{if(pictureImage) return queuePictureSearch();};
 el('searchAgain').onclick=()=>queuePictureSearch(true);
 el('moreMatches').onclick=()=>{if(active) appendMatchCards(active);};
 function setSearchRange(start,end,phrase='') {

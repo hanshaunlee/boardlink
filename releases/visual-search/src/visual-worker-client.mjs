@@ -1,6 +1,6 @@
-async function createSearchMatcher(first,second,signal) {
+async function createSearchMatcher(first,second,signal,mode) {
   const local=()=>{
-    const score=prepareFrameMatcher(first,second);
+    const score=prepareFrameMatcher(first,second,mode);
     return {usable:!!score,score,close(){}};
   };
   if(typeof Worker!=='function') return local();
@@ -40,7 +40,7 @@ async function createSearchMatcher(first,second,signal) {
       pending?.reject(new Error('Image worker unavailable'));
     };
     signal.addEventListener('abort',abort,{once:true});
-    const usable=await request({first,second},2000);
+    const usable=await request({first,second,mode},2000);
     return {usable,score:(pixels,time)=>request({pixels,time}),close,worker:true};
   } catch(error) {
     close();

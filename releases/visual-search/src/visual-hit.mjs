@@ -7,7 +7,16 @@ function visualFrameHit(query,reference,frame,time) {
 }
 
 
-function prepareFrameMatcher(first,second) {
+function prepareFrameMatcher(first,second,mode='screenshot') {
+  if(mode==='appearance') {
+    const a=keypointImage(first), b=second && keypointImage(second);
+    if(a.variants.length<8 || (b && b.variants.length<8)) return null;
+    const convert=(match,time)=>match && {time,box:match.box,score:match.rank/(match.rank+6)};
+    return (pixels,time)=>{
+      const target=keypointImage(pixels);
+      return [convert(keypointMatch(a,target),time), b ? convert(keypointMatch(b,target),time) : null];
+    };
+  }
   const a=prepareVisualQuery(first), refA=prepareVerifier(first);
   const b=second && prepareVisualQuery(second), refB=second && prepareVerifier(second);
   if(!a.usable || (b && !b.usable)) return null;

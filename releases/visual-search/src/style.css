@@ -250,3 +250,6 @@ dialog::backdrop { background: #17201abc; }
 .collection-result-text { display:grid; gap:4px; padding:10px; overflow-wrap:anywhere; }
 .collection-result-text small { color:var(--muted); }
 @media(max-width:850px) { .collection-tools { grid-template-columns: 1fr; } }
+
+.query-mode { display:flex; align-items:center; gap:8px; margin-top: 10px; font-size:.84rem; flex-wrap:wrap; }
+.query-mode select { font-size:.86rem; }

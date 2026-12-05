@@ -67,6 +67,10 @@
               <p>Or drop an image here or paste it from your clipboard. A crop is fine.</p></div>
           </div>
 
+          <label class="query-mode">Image type <select id="queryAppearance">
+            <option value="screenshot">Original screenshot</option>
+            <option value="appearance">Changed lighting or an overlay</option>
+          </select></label>
           <details id="querySequence" class="query-range">
             <summary>Find two moments in order <span id="sequenceSummary"></span></summary>
             <p>Upload a second screenshot to find where the first image is followed by the second.</p>
@@ -203,6 +207,10 @@
     <div class="collection-submit">
       <button id="collectionSearch" class="primary" disabled>Find across recordings</button>
       <button id="collectionStop" hidden>Stop search</button>
+      <label class="query-mode">Image type <select id="collectionAppearance">
+        <option value="screenshot">Original screenshot</option>
+        <option value="appearance">Changed lighting or an overlay</option>
+      </select></label>
       <p>Files stay on this device while this tab is open.</p>
     </div>
   </div>
