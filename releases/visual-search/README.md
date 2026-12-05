@@ -6,7 +6,7 @@ Double-click **dist/index.html** in desktop Chrome. All application code and sam
 
 [Evaluation, failures and reproducibility](EVALUATION.md)
 
-The initial pass examines up to eight frames per second, with a budget of roughly 480 frames on longer videos. You can stop, keep partial results, or rescan every eighth of a second. Matching patches on a persistent slide can occur at many times. The earliest match means the earliest sampled match. A small crop, quick appearance, rotated camera photo or changed rendering can be missed. Open a video, a screenshot, and its VTT/SRT captions together, or import captions later. During context playback, the caption follows the source time directly under the image. The sample includes the corresponding excerpt of the MIT caption track.
+The initial pass examines up to eight frames per second, with a budget of roughly 480 frames on longer videos. You can stop and keep partial results. Use **Search range** to check a narrower window around a known point, or use **Search near this match** to refine an approximate result. Short windows are sampled every eighth of a second. Matching patches on a persistent slide can occur at many times. The earliest match means the earliest sampled match. A small crop, quick appearance, rotated camera photo or changed rendering can be missed. Open a video, a screenshot, and its VTT/SRT captions together, or import captions later. During context playback, the caption follows the source time directly under the image. The sample includes the corresponding excerpt of the MIT caption track.
 
 ## Rebuild and test
 

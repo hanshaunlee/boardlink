@@ -1,12 +1,12 @@
 // The sample and file picker both pass decoded images to runPictureSearch.
 let pictureJob, pictureImage, pickedMoment, pictureURL, imageRequest=0;
-let resultGroups=[], range={}, earliestGroup, markingForSearch=false, traceAfterMark=false;
+let resultGroups=[], range={}, samplingStep=.125, earliestGroup, markingForSearch=false, traceAfterMark=false;
 function resetMatches() {
   pickedMoment=null; earliestGroup=null; resultGroups=[];
   el('moreMatches').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=true;
   el('queryHits').replaceChildren();
-  el('replayMatch').hidden=el('traceMatch').hidden=true;
+  el('replayMatch').hidden=el('traceMatch').hidden=el('refineMatch').hidden=true;
 }
 function clearVisualSearch() {
   imageRequest++; markingForSearch=false; traceAfterMark=false;
@@ -51,6 +51,7 @@ async function activateResult(source, group, card) {
   syncArea(); closeArea(); updateCaption();
   for(const other of el('queryHits').children) other.setAttribute('aria-pressed',String(other===card));
   el('replayMatch').hidden=el('traceMatch').hidden=false;
+  el('refineMatch').hidden=samplingStep<=.125;
   const context=el('matchContext');
   context.hidden=false;
   const caption=captionAt(source,group.peak.time);
@@ -107,9 +108,10 @@ async function runPictureSearch(dense=false) {
   el('queryStop').hidden=false;
   el('searchAgain').hidden=true;
   const {times,step}=makeSearchGrid(source.duration,{...range,dense});
+  samplingStep=step;
   const fullSearch=range.start===undefined;
   const rows=[];
-  let seen=0,completed=false;
+  let seen=0,completed=false,lastProgress=0;
   try {
     const query=prepareVisualQuery(image), reference=prepareVerifier(image);
     if(!query.usable) {
@@ -134,6 +136,7 @@ async function runPictureSearch(dense=false) {
         if(next.done || next.value.time!==time) throw new Error('Video sample unavailable. Reopen the recording to retry.');
         pixels=next.value.pixels;
         el('queryStatus').dataset.decoder=next.value.path;
+        if(job.signal.aborted || job!==pictureJob) return;
         if(fullSearch && !dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
       }
       const frame=prepareVideoFrame(pixels);
@@ -149,7 +152,11 @@ async function runPictureSearch(dense=false) {
         }
       }
       seen++;
-      if(seen===1 || seen%3===0) message('queryStatus','Searching '+clock(time)+' of '+clock(times.at(-1))+' · '+Math.round(seen/times.length*100)+'%');
+      const now=performance.now();
+      if(seen===1 || now-lastProgress>=1000) {
+        lastProgress=now;
+        message('queryStatus','Searching '+clock(time)+' of '+clock(times.at(-1))+' · '+Math.round(seen/times.length*100)+'%');
+      }
       if(seen%3===0) await new Promise(resolve=>setTimeout(resolve,0));
       if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
     }
@@ -173,6 +180,7 @@ async function runPictureSearch(dense=false) {
       pickedMoment={source,...groups[index],peak:chosen.peak};
       el('queryHits').children[index]?.setAttribute('aria-pressed','true');
       el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=false;
+      el('refineMatch').hidden=samplingStep<=.125;
     }
   } else if(groups.length) await activateResult(source,groups[0],el('queryHits').children[0]);
   if(job!==pictureJob || active!==source) return;
@@ -245,11 +253,17 @@ el('queryRangeForm').onsubmit=event=>{
   }
   return setSearchRange(start,Math.min(end,active.duration));
 };
-el('queryNear').onclick=()=>{
+function searchNearTime(time) {
   if(!active) return;
-  const start=Math.max(0,video.currentTime-15),end=Math.min(active.duration,video.currentTime+15);
+  const start=Math.max(0,time-15),end=Math.min(active.duration,time+15);
   el('queryFrom').value=start.toFixed(2); el('queryTo').value=end.toFixed(2);
   return setSearchRange(start,end);
+}
+el('queryNear').onclick=()=>searchNearTime(video.currentTime);
+el('refineMatch').onclick=()=>{
+  if(!pickedMoment) return;
+  el('queryRange').open=true;
+  return searchNearTime(pickedMoment.peak.time);
 };
 el('queryReset').onclick=()=>{
   el('queryFrom').value=el('queryTo').value='';
