@@ -8,6 +8,12 @@ Double-click **dist/index.html** in desktop Chrome. All application code and sam
 
 The initial pass examines up to eight frames per second, with a budget of roughly 480 frames on longer videos. You can stop and keep partial results. Use **Search range** to check a narrower window around a known point, or use **Search near this match** to refine an approximate result. Short windows are sampled every eighth of a second. When a transcript is available, enter a phrase under **Search range** to limit image matching to nearby caption windows. Matching patches on a persistent slide can occur at many times. The earliest match means the earliest sampled match. A small crop, quick appearance, rotated camera photo or changed rendering can be missed. Open a video, a screenshot, and its VTT/SRT captions together, or import captions later. During context playback, the caption follows the source time directly under the image. The sample includes the corresponding excerpt of the MIT caption track.
 
+- **Find two moments in order** searches for a first screenshot followed by a second within a chosen time window. Compare the matched source frames or replay the span.
+- **Search across files** checks up to 16 chosen recordings locally. Open a result to inspect its original video. The selected files are held for the current tab.
+- **Changed lighting or an overlay** compares the positions of local features. Try the ordinary screenshot mode for tiny, clean crops.
+- **Previous caption**, **Play this caption** and **Next caption** let you review one cue at a time with the recording held in view.
+
+
 ## Rebuild and test
 
 Use Node 24. Run `node build.mjs`, `node --test tests/*.test.mjs`, and `node tests/recovery.mjs`. The last test needs FFmpeg and ffprobe. Install the browser-test dependency with `npm install --ignore-scripts`. Then `node tests/search-browser.mjs` exercises the built HTML with a real desktop Chromium browser. Set BOARDLINK_CHROME to its executable path if needed.

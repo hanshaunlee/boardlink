@@ -1,0 +1,8169 @@
+{
+  "split": "heldout",
+  "seconds": 291.561158041,
+  "rows": [
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 6,
+        "score": 0.9702126849246422
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 6,
+        "score": 0.9675750887321003
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 6,
+        "score": 0.9093209753422588
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-13-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 13,
+        "score": 0.9708701149077344
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-13-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 13,
+        "score": 0.9673013697650216
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-13-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 13,
+        "score": 0.917708849718688
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-13-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-13-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-0-13-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-8-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 28,
+        "score": 0.9849964214652505
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-8-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 28,
+        "score": 0.982288596891306
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-8-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 28,
+        "score": 0.9524112549284545
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-8-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 9.125,
+      "best": {
+        "frame": 101,
+        "score": 0.7316399277503685
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-8-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.125,
+      "best": {
+        "frame": 29,
+        "score": 0.8166656944640376
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-8-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 1.625,
+      "best": {
+        "frame": 41,
+        "score": 0.7872584584156725
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-20-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 40,
+        "score": 0.9845999031523537
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-20-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 40,
+        "score": 0.9819933511621136
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-20-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 40,
+        "score": 0.9477588549935124
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-20-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 7.5,
+      "best": {
+        "frame": 100,
+        "score": 0.7001566568500627
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-20-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 40,
+        "score": 0.8192407196610094
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-1-20-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 40,
+        "score": 0.7787817351353952
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 54,
+        "score": 0.9789571194626352
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 54,
+        "score": 0.9744506756122404
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 54,
+        "score": 0.9502525549421016
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 60,
+        "score": 0.9776570970885812
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 60,
+        "score": 0.9752446534713617
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 60,
+        "score": 0.9423796161453641
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-2-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 12.5,
+      "best": {
+        "frame": 160,
+        "score": 0.6129428421926393
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-3-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 68,
+        "score": 0.9845874539281618
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-3-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 68,
+        "score": 0.9798315473330068
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-3-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 68,
+        "score": 0.9481892844171502
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-3-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 2.25,
+      "best": {
+        "frame": 86,
+        "score": 0.5220359592757218
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-3-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 68,
+        "score": 0.8093735104362569
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-3-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 68,
+        "score": 0.9079415476535329
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-7-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 72,
+        "score": 0.9815073853089762
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-7-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 72,
+        "score": 0.9740697682814112
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-7-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 72,
+        "score": 0.9408742951833453
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-7-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-7-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-3-7-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.125,
+      "best": {
+        "frame": 71,
+        "score": 0.6658364758824808
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-3-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 79,
+        "score": 0.9688358047537406
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-3-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 79,
+        "score": 0.9637821348261775
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-3-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 79,
+        "score": 0.922357150868246
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-3-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-3-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 79,
+        "score": 0.7723840645556933
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-3-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 79,
+        "score": 0.8591436293700535
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-7-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 83,
+        "score": 0.971261782913575
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-7-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 83,
+        "score": 0.9620182574625521
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-7-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 83,
+        "score": 0.9250506771676776
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-7-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-7-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 83,
+        "score": 0.7773327213747546
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-4-7-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 83,
+        "score": 0.8329541403990735
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 92,
+        "score": 0.9802435081835286
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 92,
+        "score": 0.9727037423800932
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 92,
+        "score": 0.9317299669584675
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 92,
+        "score": 0.7928101114518818
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 92,
+        "score": 0.9191107206322624
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-9-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 97,
+        "score": 0.9828540287525017
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-9-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 97,
+        "score": 0.977672303843657
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-9-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 97,
+        "score": 0.9356854054370294
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-9-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-9-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 97,
+        "score": 0.7949776084766856
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-5-9-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 97,
+        "score": 0.8885426519945594
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 106,
+        "score": 0.984244793033559
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 106,
+        "score": 0.9794706340893122
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 106,
+        "score": 0.9388626041072725
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 106,
+        "score": 0.80269933234857
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 106,
+        "score": 0.7869401591638743
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.9842081514917539
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.9806347010134081
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.940112982708456
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.8044236670741969
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-6-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.7842179317090565
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 121,
+        "score": 0.9817348637501775
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 121,
+        "score": 0.9768513401424459
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 121,
+        "score": 0.9484445126483447
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 121,
+        "score": 0.7797297748406654
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 121,
+        "score": 0.7697405351126194
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 127,
+        "score": 0.9825118684918241
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 127,
+        "score": 0.9777014225248477
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 127,
+        "score": 0.9328620352517512
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 127,
+        "score": 0.7849090351772543
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-7-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 127,
+        "score": 0.786346357893762
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 137,
+        "score": 0.980045692024277
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 137,
+        "score": 0.9783853110176643
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 137,
+        "score": 0.947982243688217
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 10.875,
+      "best": {
+        "frame": 50,
+        "score": 0.60702471265981
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.125,
+      "best": {
+        "frame": 136,
+        "score": 0.6475156580841469
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 137,
+        "score": 0.8296242313817976
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 143,
+        "score": 0.9807632494843247
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 143,
+        "score": 0.9790270937231267
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 143,
+        "score": 0.9552592819329642
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 10.5,
+      "best": {
+        "frame": 59,
+        "score": 0.6538006522206832
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.125,
+      "best": {
+        "frame": 142,
+        "score": 0.7332728203815051
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-8-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 143,
+        "score": 0.7592227676112845
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-3-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 151,
+        "score": 0.9807936150320267
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-3-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 151,
+        "score": 0.9792987743166366
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-3-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 151,
+        "score": 0.9534109885162061
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-3-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.25,
+      "best": {
+        "frame": 153,
+        "score": 0.7230237398643836
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-3-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 11.625,
+      "best": {
+        "frame": 58,
+        "score": 0.7424865285132274
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-3-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.875,
+      "best": {
+        "frame": 158,
+        "score": 0.48932381546436354
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-8-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 156,
+        "score": 0.9864690309149586
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-8-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 156,
+        "score": 0.9850055698648001
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-8-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 156,
+        "score": 0.9773240067815943
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-8-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.625,
+      "best": {
+        "frame": 151,
+        "score": 0.714834260898172
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-8-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.375,
+      "best": {
+        "frame": 159,
+        "score": 0.8160151108140403
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Holiday-9-8-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 156,
+        "score": 0.8319896232676606
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-0-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-0-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-0-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-0-22-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-0-22-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-0-22-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-1-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-1-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-1-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-1-23-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-1-23-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-1-23-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 150,
+        "score": 0.7091202643644828
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-2-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-2-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-2-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-2-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-2-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-2-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-3-7-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-3-7-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-3-7-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-3-16-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-3-16-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-3-16-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-4-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-4-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-4-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 63,
+        "score": 0.49790964019248124
+      }
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-4-14-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-4-14-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-4-14-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-5-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-5-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-5-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-5-14-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-5-14-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-5-14-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-6-9-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-6-9-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-6-9-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-6-20-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-6-20-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-6-20-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-7-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-7-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-7-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-7-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-7-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-7-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-8-3-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-8-3-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-8-3-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-8-7-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-8-7-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-8-7-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-9-3-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-9-3-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-9-3-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-9-7-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-9-7-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Holiday",
+      "id": "Narrative-9-7-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 10,
+        "score": 0.9795499935728571
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 10,
+        "score": 0.9550508192932816
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 10,
+        "score": 0.9318415724991022
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 10,
+        "score": 0.7820452461934344
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-22-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 22,
+        "score": 0.9793879111520399
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-22-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 22,
+        "score": 0.9710137097714787
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-22-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 22,
+        "score": 0.9272679993601084
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-22-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-22-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-0-22-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 22,
+        "score": 0.8225935428086201
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 44,
+        "score": 0.9834138789144871
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 44,
+        "score": 0.9751514531227949
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 44,
+        "score": 0.9616781181558871
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 13.75,
+      "best": {
+        "frame": 154,
+        "score": 0.6344506863901128
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 3,
+      "best": {
+        "frame": 68,
+        "score": 0.7963854774443903
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-23-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 57,
+        "score": 0.9830482962457495
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-23-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 57,
+        "score": 0.9750963881670158
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-23-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 57,
+        "score": 0.9583101067187592
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-23-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 1.75,
+      "best": {
+        "frame": 43,
+        "score": 0.6247392596140835
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-23-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-1-23-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 2.375,
+      "best": {
+        "frame": 38,
+        "score": 0.7910735761714516
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 73,
+        "score": 0.9784327270469882
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 73,
+        "score": 0.9725840926599207
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 73,
+        "score": 0.9128961970690999
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.25,
+      "best": {
+        "frame": 71,
+        "score": 0.7560745574276191
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 73,
+        "score": 0.8557033216335217
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 79,
+        "score": 0.9772612257195188
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 79,
+        "score": 0.9732055860791367
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 79,
+        "score": 0.9043032688053267
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-2-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 79,
+        "score": 0.8522802477144147
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-7-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 91,
+        "score": 0.9790092946036358
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-7-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 91,
+        "score": 0.9666659957547301
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-7-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 91,
+        "score": 0.9219068312740863
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-7-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-7-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 91,
+        "score": 0.7992823210943976
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-7-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 91,
+        "score": 0.9031521492193518
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-16-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 100,
+        "score": 0.9803051309917217
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-16-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 100,
+        "score": 0.9727747679148171
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-16-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 100,
+        "score": 0.9319219037708781
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-16-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 4.625,
+      "best": {
+        "frame": 63,
+        "score": 0.5836753922083844
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-16-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 100,
+        "score": 0.8090160478904002
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-3-16-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 100,
+        "score": 0.9370351121306983
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 114,
+        "score": 0.9809161372952149
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 114,
+        "score": 0.9690374451890471
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 114,
+        "score": 0.9681714154375513
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.5,
+      "best": {
+        "frame": 118,
+        "score": 0.8145079309780711
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 114,
+        "score": 0.8300498284436486
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-14-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 122,
+        "score": 0.9802239903693507
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-14-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 122,
+        "score": 0.9697597515346317
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-14-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 122,
+        "score": 0.965405598166432
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-14-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-14-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.375,
+      "best": {
+        "frame": 119,
+        "score": 0.8082730668797526
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-4-14-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 122,
+        "score": 0.7767597150885608
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 135,
+        "score": 0.9844245206473972
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 135,
+        "score": 0.977927201067307
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 135,
+        "score": 0.9221703841595332
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 135,
+        "score": 0.7805676837137727
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 135,
+        "score": 0.7617065336441564
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-14-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 143,
+        "score": 0.9846519869853243
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-14-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 143,
+        "score": 0.9797054738890041
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-14-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 143,
+        "score": 0.9347096259715735
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-14-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-14-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 143,
+        "score": 0.7993899285997401
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-5-14-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 143,
+        "score": 0.8526848659493671
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-9-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 160,
+        "score": 0.9752791135494634
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-9-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 160,
+        "score": 0.9676486015823473
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-9-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 160,
+        "score": 0.9132880837608436
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-9-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-9-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 160,
+        "score": 0.7579380694815407
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-9-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 160,
+        "score": 0.8981080707619074
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-20-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 171,
+        "score": 0.9753779318157214
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-20-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 171,
+        "score": 0.9692750665934828
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-20-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 171,
+        "score": 0.9232915079982551
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-20-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-20-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-6-20-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 171,
+        "score": 0.869746384647983
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 186,
+        "score": 0.9781230209883582
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 186,
+        "score": 0.9725787736683652
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 186,
+        "score": 0.9529607920852026
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.25,
+      "best": {
+        "frame": 184,
+        "score": 0.7246046634588479
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 186,
+        "score": 0.8159059423520263
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 192,
+        "score": 0.9777195779664556
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 192,
+        "score": 0.9738239018083109
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 192,
+        "score": 0.9575898523928184
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.625,
+      "best": {
+        "frame": 187,
+        "score": 0.7630106804427266
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-7-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 192,
+        "score": 0.8332903827335603
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-3-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 201,
+        "score": 0.9768132922130055
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-3-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 201,
+        "score": 0.9744065028709235
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-3-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 201,
+        "score": 0.9535429691665733
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-3-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-3-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 201,
+        "score": 0.8067618366317457
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-3-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 201,
+        "score": 0.8570974164189566
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-7-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 205,
+        "score": 0.9770339823708662
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-7-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 205,
+        "score": 0.9745806992647176
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-7-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 205,
+        "score": 0.9544432923106034
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-7-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-7-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 205,
+        "score": 0.80542584311716
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-8-7-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 205,
+        "score": 0.8522087235792783
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-3-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 212,
+        "score": 0.9761442069941146
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-3-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 212,
+        "score": 0.9706016100807844
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-3-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 212,
+        "score": 0.9017531906642411
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-3-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-3-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-3-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-7-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 216,
+        "score": 0.9770078435856997
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-7-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 216,
+        "score": 0.9720354635630841
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-7-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 216,
+        "score": 0.9033740298284252
+      }
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-7-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-7-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Narrative-9-7-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-0-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-0-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-0-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-0-14-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-0-14-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-0-14-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-1-2-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-1-2-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-1-2-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-1-5-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-1-5-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-1-5-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-2-3-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-2-3-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-2-3-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-2-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-2-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-2-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-3-3-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-3-3-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-3-3-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-3-7-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-3-7-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-3-7-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-4-2-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-4-2-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-4-2-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-4-5-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-4-5-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-4-5-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-5-5-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-5-5-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-5-5-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-5-11-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-5-11-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-5-11-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-6-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-6-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-6-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-6-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-6-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-6-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-7-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-7-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-7-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-7-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-7-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-7-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-8-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-8-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-8-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-8-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-8-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Narrative",
+      "id": "Adventure-8-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 6,
+        "score": 0.9765096659348595
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 6,
+        "score": 0.9599388086943541
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 6,
+        "score": 0.8930899445864643
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 6,
+        "score": 0.7894944414462057
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 6,
+        "score": 0.9270939052752405
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-14-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 14,
+        "score": 0.9764795842529164
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-14-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 14,
+        "score": 0.9618699389039058
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-14-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 14,
+        "score": 0.8948273157456643
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-14-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-14-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 14,
+        "score": 0.7980397687632221
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-0-14-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 14,
+        "score": 0.9310079353878344
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-2-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 24,
+        "score": 0.9740893423398199
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-2-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 24,
+        "score": 0.9640174490023221
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-2-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 24,
+        "score": 0.9061005887504575
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-2-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-2-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 24,
+        "score": 0.7182895211473737
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-2-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 24,
+        "score": 0.8210397129393081
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-5-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 27,
+        "score": 0.9730949441764665
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-5-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 27,
+        "score": 0.965407934897172
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-5-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 27,
+        "score": 0.8856884546833276
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-5-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-5-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-1-5-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 27,
+        "score": 0.8415195309002381
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-3-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 33,
+        "score": 0.9706621981181368
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-3-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 33,
+        "score": 0.9610797304088301
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-3-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 33,
+        "score": 0.9163498572824273
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-3-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-3-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 33,
+        "score": 0.6978946074391108
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-3-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 33,
+        "score": 0.7789931694822683
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 36,
+        "score": 0.9707203546324003
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 36,
+        "score": 0.9587031613143505
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 36,
+        "score": 0.9126246894264167
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 36,
+        "score": 0.6961652096187085
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-2-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-3-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 43,
+        "score": 0.9734938268782776
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-3-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 43,
+        "score": 0.9567594868049925
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-3-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 43,
+        "score": 0.8956212173763483
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-3-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-3-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 43,
+        "score": 0.8248487730208949
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-3-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 43,
+        "score": 0.9161654476015584
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-7-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 47,
+        "score": 0.9600866456818073
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-7-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 47,
+        "score": 0.9545985910776795
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-7-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 47,
+        "score": 0.9183025775141874
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-7-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-7-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 47,
+        "score": 0.8416969431314398
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-3-7-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 47,
+        "score": 0.9173698179843763
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-2-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 54,
+        "score": 0.970391446391363
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-2-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 54,
+        "score": 0.9611365388193159
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-2-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 54,
+        "score": 0.9273802600870902
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-2-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-2-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 54,
+        "score": 0.7955532372977152
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-2-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 54,
+        "score": 0.8503083216540109
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-5-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 57,
+        "score": 0.9714693026989218
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-5-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 57,
+        "score": 0.9647940380288751
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-5-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 57,
+        "score": 0.9303489191298142
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-5-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-5-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 57,
+        "score": 0.7943686603535405
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-4-5-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 57,
+        "score": 0.8418741919764318
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-5-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 65,
+        "score": 0.963212714938252
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-5-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 65,
+        "score": 0.9560191474975993
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-5-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 65,
+        "score": 0.9232649594963143
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-5-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-5-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 65,
+        "score": 0.6479180537042746
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-5-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-11-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 71,
+        "score": 0.9616669574804453
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-11-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 71,
+        "score": 0.9545348774981848
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-11-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 71,
+        "score": 0.9160162974079973
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-11-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-11-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 71,
+        "score": 0.6781971308211152
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-5-11-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 71,
+        "score": 0.7325873268941601
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 81,
+        "score": 0.9679128779534414
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 81,
+        "score": 0.964941525819031
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 81,
+        "score": 0.9246435326268734
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 87,
+        "score": 0.9696245811211395
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 87,
+        "score": 0.9667290876167134
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 87,
+        "score": 0.900028311416164
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-6-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 96,
+        "score": 0.9738935496338321
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 96,
+        "score": 0.9569696616347698
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 96,
+        "score": 0.9170014224871893
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 96,
+        "score": 0.823835544267675
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 96,
+        "score": 0.9120841567543629
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 102,
+        "score": 0.9743762817943578
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 102,
+        "score": 0.9709781403250618
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 102,
+        "score": 0.9504497984203762
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 102,
+        "score": 0.8000026417182984
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-7-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 102,
+        "score": 0.7995535457917572
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-4-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.9713162203854839
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-4-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.9621847455310435
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-4-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.9121894890134603
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-4-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-4-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.7724745087931437
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-4-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 112,
+        "score": 0.8673308456442383
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 118,
+        "score": 0.9694420402679116
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 118,
+        "score": 0.960151832274102
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 118,
+        "score": 0.927092990818601
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 118,
+        "score": 0.7639739125423626
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "Adventure-8-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 118,
+        "score": 0.783469975395513
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-0-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-0-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-0-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-0-22-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-0-22-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-0-22-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-1-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-1-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-1-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-1-22-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-1-22-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-1-22-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-2-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-2-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-2-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-2-22-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-2-22-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-2-22-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-3-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-3-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-3-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-3-14-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-3-14-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-3-14-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-4-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-4-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-4-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-4-14-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-4-14-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-4-14-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-5-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-5-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 106,
+        "score": 0.4990425991440016
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-5-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-5-14-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-5-14-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 106,
+        "score": 0.5499117225164409
+      }
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-5-14-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-6-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-6-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-6-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-6-14-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-6-14-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-6-14-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-7-3-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-7-3-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-7-3-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-7-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-7-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-7-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-8-3-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-8-3-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-8-3-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-8-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-8-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-8-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-9-2-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-9-2-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-9-2-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-9-5-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-9-5-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "Adventure",
+      "id": "EpicDrama-9-5-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 10,
+        "score": 0.9719503532978526
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 10,
+        "score": 0.9597363927114462
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 10,
+        "score": 0.9143766048232456
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 25.75,
+      "best": {
+        "frame": 216,
+        "score": 0.5879537536379753
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-22-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 22,
+        "score": 0.9720580114729993
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-22-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 22,
+        "score": 0.9605500728239749
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-22-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 22,
+        "score": 0.9110493001435892
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-22-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-22-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-0-22-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 11.5,
+      "best": {
+        "frame": 114,
+        "score": 0.6146623454868214
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 44,
+        "score": 0.9768810341092906
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 44,
+        "score": 0.9735898652210558
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 44,
+        "score": 0.9418574591035351
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 44,
+        "score": 0.7893702301872041
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-22-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 56,
+        "score": 0.9770578858240276
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-22-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 56,
+        "score": 0.9753880282215879
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-22-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 56,
+        "score": 0.9422530784031052
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-22-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-22-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 56,
+        "score": 0.766315211041753
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-1-22-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 56,
+        "score": 0.826845073239439
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-10-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 78,
+        "score": 0.9666518221402396
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-10-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 78,
+        "score": 0.9598919763944431
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-10-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 78,
+        "score": 0.921174113497699
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-10-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-10-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-10-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.125,
+      "best": {
+        "frame": 79,
+        "score": 0.7404109399101568
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-22-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 90,
+        "score": 0.9714580234718431
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-22-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 90,
+        "score": 0.9643167012370217
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-22-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 90,
+        "score": 0.940863607737595
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-22-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-22-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 90,
+        "score": 0.765335899565093
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-2-22-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 90,
+        "score": 0.812795020749072
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 108,
+        "score": 0.9825523014551522
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 108,
+        "score": 0.9798520406620244
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 108,
+        "score": 0.9632462077580356
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 108,
+        "score": 0.8103890860276741
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-14-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 116,
+        "score": 0.9822015663745051
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-14-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 116,
+        "score": 0.9795791340922166
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-14-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 116,
+        "score": 0.9360562915631331
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-14-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-14-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-3-14-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 129,
+        "score": 0.9671955860107799
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 129,
+        "score": 0.9586133347960052
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 129,
+        "score": 0.9187116792206942
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 8.25,
+      "best": {
+        "frame": 195,
+        "score": 0.7012761582961489
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-14-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 137,
+        "score": 0.9669937884754221
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-14-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 137,
+        "score": 0.9618612582597716
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-14-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 137,
+        "score": 0.9319856661100021
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-14-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-14-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-4-14-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 151,
+        "score": 0.9854871407115874
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 151,
+        "score": 0.9838228775442697
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 151,
+        "score": 0.964922260708835
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 8.125,
+      "best": {
+        "frame": 216,
+        "score": 0.6386869294479459
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0.125,
+      "best": {
+        "frame": 152,
+        "score": 0.8014885400186809
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 151,
+        "score": 0.9599445184638824
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-14-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 159,
+        "score": 0.985417784832136
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-14-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 159,
+        "score": 0.983851208531507
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-14-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 159,
+        "score": 0.9660325525805464
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-14-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 7.125,
+      "best": {
+        "frame": 216,
+        "score": 0.6235567130656643
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-14-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 159,
+        "score": 0.8042883320267096
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-5-14-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 159,
+        "score": 0.9596196999968732
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 173,
+        "score": 0.9793602343941006
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 173,
+        "score": 0.9466665981189339
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 173,
+        "score": 0.9442764417434024
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 173,
+        "score": 0.8890557638277121
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-14-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 181,
+        "score": 0.9795399877248083
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-14-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 181,
+        "score": 0.9519679432682329
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-14-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 181,
+        "score": 0.9408624822658394
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-14-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-14-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-6-14-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 181,
+        "score": 0.8706950742647421
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-3-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 192,
+        "score": 0.9829285347477171
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-3-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 192,
+        "score": 0.9786536637442094
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-3-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 192,
+        "score": 0.9585845141870142
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-3-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-3-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 192,
+        "score": 0.818723678638585
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-3-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 192,
+        "score": 0.8363136748530042
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 195,
+        "score": 0.9826704375523594
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 195,
+        "score": 0.9787554404821733
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 195,
+        "score": 0.9592848313482358
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 195,
+        "score": 0.757351427196115
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-7-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 195,
+        "score": 0.855315545416689
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-3-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 202,
+        "score": 0.9807693788969255
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-3-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 202,
+        "score": 0.9735929154490518
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-3-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 202,
+        "score": 0.9462363516823737
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-3-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-3-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-3-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 6.875,
+      "best": {
+        "frame": 147,
+        "score": 0.7001675332857468
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-6-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 205,
+        "score": 0.9744943663636225
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-6-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 205,
+        "score": 0.9693463711189921
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-6-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 205,
+        "score": 0.9411975047480565
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-6-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-6-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-8-6-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 6.375,
+      "best": {
+        "frame": 154,
+        "score": 0.7158618322621093
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-2-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 211,
+        "score": 0.9814072114163401
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-2-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 211,
+        "score": 0.9762964462054362
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-2-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 211,
+        "score": 0.9594137719047573
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-2-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": true,
+      "shotHit": false,
+      "delta": 22.125,
+      "best": {
+        "frame": 34,
+        "score": 0.5215985945226886
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-2-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 211,
+        "score": 0.842645155855975
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-2-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 211,
+        "score": 0.9289742795840528
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-5-full",
+      "mode": "full",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 214,
+        "score": 0.9809258291715972
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-5-crop",
+      "mode": "crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 214,
+        "score": 0.9771323533931278
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-5-small-crop",
+      "mode": "small-crop",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 214,
+        "score": 0.9477236645925345
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-5-dim",
+      "mode": "dim",
+      "absent": false,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-5-washed",
+      "mode": "washed",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 214,
+        "score": 0.8431576611764857
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "EpicDrama-9-5-overlay",
+      "mode": "overlay",
+      "absent": false,
+      "found": true,
+      "shotHit": true,
+      "delta": 0,
+      "best": {
+        "frame": 214,
+        "score": 0.9137301245943688
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-0-6-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-0-6-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-0-6-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-0-13-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-0-13-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-0-13-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-1-8-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-1-8-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-1-8-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 53,
+        "score": 0.7690724089700749
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-1-20-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-1-20-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-1-20-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 53,
+        "score": 0.7429131826700481
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-2-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-2-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-2-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-2-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-2-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-2-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-3-3-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-3-3-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-3-3-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 55,
+        "score": 0.6170953231339626
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-3-7-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-3-7-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-3-7-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-4-3-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-4-3-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-4-3-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-4-7-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-4-7-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-4-7-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-5-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-5-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-5-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-5-9-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-5-9-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-5-9-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-6-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 201,
+        "score": 0.5166668798816133
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-6-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-6-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 53,
+        "score": 0.5946431522409633
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-6-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-6-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-6-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 51,
+        "score": 0.5956956790496393
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-7-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-7-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-7-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-7-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-7-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-7-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-8-4-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-8-4-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-8-4-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 44,
+        "score": 0.6448322071836728
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-8-10-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-8-10-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-8-10-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 163,
+        "score": 0.6280972876064169
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-9-3-full",
+      "mode": "full",
+      "absent": true,
+      "found": false,
+      "shotHit": false,
+      "delta": null,
+      "best": null
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-9-3-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 66,
+        "score": 0.5905129312032139
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-9-3-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 105,
+        "score": 0.7081043545361017
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-9-8-full",
+      "mode": "full",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 209,
+        "score": 0.783075673150767
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-9-8-crop",
+      "mode": "crop",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 211,
+        "score": 0.8041332996470836
+      }
+    },
+    {
+      "source": "EpicDrama",
+      "id": "Holiday-9-8-dim",
+      "mode": "dim",
+      "absent": true,
+      "found": true,
+      "shotHit": false,
+      "delta": null,
+      "best": {
+        "frame": 212,
+        "score": 0.7076466681851548
+      }
+    }
+  ]
+}

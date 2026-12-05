@@ -18,6 +18,12 @@ The final held-out test used ten off-grid screenshots from previously unused sno
 
 The remaining miss was a cyclist landing. The tests used short sequences assembled from installed iMovie footage. They establish a benefit of denser sampling on these shots. They do not measure acceptance by students, usage of accessibility accommodations, or general video understanding. The raw results and reproducibility notes are under evaluation/audits.
 
+## Appearance changes and multi-image retrieval
+
+There is a separate [702-query screenshot perturbation audit](evaluation/perturbations/README.md) on four held-out categories. The local-feature option recovers dim, washed-out and partially covered crops that the original screenshot matcher can miss. The original matcher still covers more small, clean crops. Neither option identifies the meaning of the scene.
+
+The ordered search test builds a repeated sequence from two MIT lecture excerpts. The second screenshot appears both before and after the first. The browser test checks that opening the result goes to the later appearance and that the user can compare the two source frames. This isolates chronological disambiguation and is not an estimate of student task success.
+
 ## What happened on a longer recording
 
 In a separately constructed ten-minute reel, the default scan sampled every 1.25 seconds. It recovered an eight-second insertion and skipped a half-second insertion positioned between samples. Selecting the exhaustive eight-frames-per-second scan recovered both. Shared sequential decoding and matching took 2.77 and 26.13 seconds respectively in the evaluation harness. Browser latency depends on the codec, machine, playback path and recording.
