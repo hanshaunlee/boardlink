@@ -3422,6 +3422,18 @@ function showSearchResults(source,groups) {
   }
 }
 
+let pictureWork=Promise.resolve(), searchRequest=0;
+function queuePictureSearch(dense=false) {
+  const request=++searchRequest;
+  const source=active, image=pictureImage;
+  pictureJob?.abort();
+  const work=pictureWork.then(()=>{
+    if(request===searchRequest && active===source && pictureImage===image) return runPictureSearch(dense);
+  });
+  pictureWork=work.catch(()=>{});
+  return work;
+}
+
 async function runPictureSearch(dense=false) {
   const source=active, image=pictureImage;
   if(!source || !image) return;
@@ -3545,7 +3557,7 @@ async function setPicture(url, owned=false) {
     context.drawImage(img,0,0,canvas.width,canvas.height);
     pictureImage=context.getImageData(0,0,canvas.width,canvas.height);
     img.hidden=false;
-    await runPictureSearch();
+    await queuePictureSearch();
   } catch(error) {
     if(request===imageRequest) message('queryStatus','Could not open that image. Choose a PNG, JPEG, or WebP screenshot.');
   } finally { if(previous) URL.revokeObjectURL(previous); }
@@ -3566,7 +3578,7 @@ window.addEventListener('paste',event=>{
   if(image) {event.preventDefault();void choosePicture(image.getAsFile());}
 });
 el('queryStop').onclick=()=>pictureJob?.abort();
-el('searchAgain').onclick=()=>runPictureSearch(true);
+el('searchAgain').onclick=()=>queuePictureSearch(true);
 el('moreMatches').onclick=()=>{if(active) appendMatchCards(active);};
 function setSearchRange(start,end,phrase='') {
   range=start===undefined?{}:{start,end};
@@ -3574,7 +3586,7 @@ function setSearchRange(start,end,phrase='') {
   el('queryPhrase').value=phrase;
   message('rangeSummary',(start===undefined?'Full recording':clock(start)+' – '+clock(end))+(phrase?' · caption filter':''));
 
-  if(pictureImage) return runPictureSearch();
+  if(pictureImage) return queuePictureSearch();
   message('queryStatus','Choose an image to search this range.');
 }
 el('queryRangeForm').onsubmit=event=>{
