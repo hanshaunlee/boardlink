@@ -231,3 +231,7 @@ dialog::backdrop { background: #17201abc; }
 }
 
 #queryPhraseRow { display: grid; gap: 4px; margin: 10px 0; font-size: .88rem; font-weight: 650; }
+
+.sequence-input { display: flex; gap: 10px; align-items: center; }
+#nextPreview { width: 80px; height: 55px; object-fit: contain; background: #19221e; }
+#querySequence p, #sequenceSummary { font-size: .83rem; color: var(--muted); font-weight: 500; }

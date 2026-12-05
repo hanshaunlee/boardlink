@@ -39,6 +39,7 @@ const script = [
   ...[trace,evidenceFeatureSource,weightSource,evidenceSource].map(source=>source.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')),
   app.replace(/^import .*;\n/gm, ''),
   (await read('src/search-range.mjs')).replace(/^export /gm,''),
+  (await read('src/sequence.mjs')).replace(/^export /gm,''),
   searchApp,
   '})();',
 ].join('\n').replace(/<\/script/gi, '<\\/script');

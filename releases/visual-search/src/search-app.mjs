@@ -1,9 +1,10 @@
 // The sample and file picker both pass decoded images to runPictureSearch.
 let pictureJob, pictureImage, pickedMoment, pictureURL, imageRequest=0;
+let nextImage=null, nextURL=null, nextRequest=0;
 let resultGroups=[], range={}, captionPhrase='', samplingStep=.125, earliestGroup, markingForSearch=false, traceAfterMark=false;
 function resetMatches() {
   pickedMoment=null; earliestGroup=null; resultGroups=[];
-  el('moreMatches').hidden=true;
+  el('moreMatches').hidden=el('showFirstAnchor').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=true;
   el('queryHits').replaceChildren();
   el('replayMatch').hidden=el('traceMatch').hidden=el('refineMatch').hidden=el('saveMatch').hidden=true;
@@ -13,6 +14,8 @@ function clearVisualSearch() {
   pictureJob?.abort();
   pictureJob=null;
   pictureImage=null;
+  clearSecondImage();
+  el('querySequence').open=false;
   range={}; captionPhrase='';
   el('queryPhrase').value=''; el('queryPhraseRow').hidden=true;
   el('queryFrom').value=el('queryTo').value='';
@@ -54,7 +57,8 @@ async function activateResult(source, group, card, reveal=false) {
   if(reveal && window.matchMedia?.('(max-width: 700px)').matches) video.scrollIntoView({block:'nearest'});
   for(const other of el('queryHits').children) other.setAttribute('aria-pressed',String(other===card));
   el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
-  el('refineMatch').hidden=samplingStep<=.125;
+  el('refineMatch').hidden=samplingStep<=.125 || !!group.peak.earlier;
+  el('showFirstAnchor').hidden=!group.peak.earlier;
   const context=el('matchContext');
   context.hidden=false;
   context.textContent='Matched area at '+clock(group.peak.time)
@@ -71,7 +75,8 @@ function appendMatchCards(source) {
     const thumb=document.createElement('canvas');
     const label=document.createElement('span');
     const time=document.createElement('strong');
-    time.textContent=group.end-group.start>.1 ? clock(group.start)+' – '+clock(group.end) : clock(group.start);
+    time.textContent=peak.earlier ? clock(peak.earlier.time)+' → '+clock(peak.time)
+      : group.end-group.start>.1 ? clock(group.start)+' – '+clock(group.end) : clock(group.start);
     const note=document.createElement('small');
     note.textContent=captionAt(source,peak.time) || 'View source at '+clock(peak.time);
     label.append(time,note); card.append(thumb,label);
@@ -102,17 +107,17 @@ function showSearchResults(source,groups) {
 let pictureWork=Promise.resolve(), searchRequest=0;
 function queuePictureSearch(dense=false) {
   const request=++searchRequest;
-  const source=active, image=pictureImage;
+  const source=active, image=pictureImage, second=nextImage;
   pictureJob?.abort();
   const work=pictureWork.then(()=>{
-    if(request===searchRequest && active===source && pictureImage===image) return runPictureSearch(dense);
+    if(request===searchRequest && active===source && pictureImage===image && nextImage===second) return runPictureSearch(dense);
   });
   pictureWork=work.catch(()=>{});
   return work;
 }
 
 async function runPictureSearch(dense=false) {
-  const source=active, image=pictureImage;
+  const source=active, image=pictureImage, second=nextImage;
   if(!source || !image) return;
   pictureJob?.abort();
   const job=new AbortController();
@@ -131,11 +136,13 @@ async function runPictureSearch(dense=false) {
   }
   samplingStep=step;
   const fullSearch=range.start===undefined && !captionPhrase;
-  const rows=[];
+  const rows=[], earlierRows=[], laterRows=[];
+  const maxGap=Number(el('sequenceGap').value)||60;
   let seen=0,completed=false,lastProgress=0;
   try {
     const query=prepareVisualQuery(image), reference=prepareVerifier(image);
-    if(!query.usable) {
+    const target=second && prepareVisualQuery(second), targetRef=second && prepareVerifier(second);
+    if(!query.usable || (target && !target.usable)) {
       message('queryStatus','This image has too little visible detail. Include some writing, an object, or a distinct edge.');
       return;
     }
@@ -162,12 +169,13 @@ async function runPictureSearch(dense=false) {
         if(fullSearch && !dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
       }
       const frame=prepareVideoFrame(pixels);
-      const coarse=matchVisualQuery(query,frame);
-      const verified=verifyVisualMatch(reference,frame,coarse);
-      if(coarse && Math.max(coarse.score,verified?.score ?? 0)>=MATCH_FLOOR) {
-        const score=verified ? coarse.score*.45+verified.score*.55 : coarse.score;
-        const box=verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box;
-        rows.push({time,score,box});
+      const hit=visualFrameHit(query,reference,frame,time);
+      if(target) {
+        if(hit) earlierRows.push(hit);
+        const after=visualFrameHit(target,targetRef,frame,time);
+        if(after) laterRows.push(after);
+      } else if(hit) {
+        rows.push(hit);
         if(!previewShown) {
           showSearchResults(source,intervalList(rows,step));
           previewShown=true;
@@ -193,7 +201,7 @@ async function runPictureSearch(dense=false) {
     if(job===pictureJob) el('queryStop').hidden=true;
   }
   if(job!==pictureJob || active!==source) return;
-  const groups=intervalList(rows,step);
+  const groups=intervalList(second ? pairSequence(earlierRows,laterRows,{max:maxGap}) : rows,step);
   const chosen=pickedMoment;
   showSearchResults(source,groups);
   if(chosen) {
@@ -206,8 +214,9 @@ async function runPictureSearch(dense=false) {
     }
   } else if(groups.length) await activateResult(source,groups[0],el('queryHits').children[0]);
   if(job!==pictureJob || active!==source) return;
-  const result=groups.length ? groups.length+' matching '+(groups.length===1?'interval':'intervals')
-    : 'No close match';
+  const result=second
+    ? groups.length ? groups.length+' ordered '+(groups.length===1?'match':'matches') : 'No match in that order'
+    : groups.length ? groups.length+' matching '+(groups.length===1?'interval':'intervals') : 'No close match';
   message('queryStatus',result+' · '+(completed?'sampled every '+Number(step.toFixed(3))+' s':'stopped after '+seen+' frames')
     +(groups.length ? '. The outline marks the matched area.' : '. Try a larger crop from the recording.'));
   el('searchAgain').hidden=completed && (dense || step<=.125);
@@ -239,6 +248,54 @@ async function setPicture(url, owned=false) {
     if(request===imageRequest) message('queryStatus','Could not open that image. Choose a PNG, JPEG, or WebP screenshot.');
   } finally { if(previous) URL.revokeObjectURL(previous); }
 }
+function visualFrameHit(query,reference,frame,time) {
+  const coarse=matchVisualQuery(query,frame);
+  const verified=verifyVisualMatch(reference,frame,coarse);
+  if(!coarse || Math.max(coarse.score,verified?.score??0)<MATCH_FLOOR) return null;
+  return {time,score:verified ? coarse.score*.45+verified.score*.55 : coarse.score,
+    box:verified && verified.score>=coarse.score-.1 ? verified.box : coarse.box};
+}
+
+function clearSecondImage() {
+  nextRequest++;
+  nextImage=null;
+  if(nextURL) URL.revokeObjectURL(nextURL);
+  nextURL=null;
+  const preview=el('nextPreview'); preview.hidden=true; preview.removeAttribute('src');
+  el('clearNextImage').hidden=true;
+  message('sequenceSummary','');
+}
+
+el('nextImage').onchange=async event=>{
+  const file=event.target.files[0]; event.target.value='';
+  if(!file || !active) return;
+  clearSecondImage();
+  const request=nextRequest, source=active, preview=el('nextPreview');
+  nextURL=URL.createObjectURL(file);
+  try {
+    preview.src=nextURL;
+    await preview.decode();
+    if(request!==nextRequest || active!==source) return;
+    const scale=Math.min(1,320/Math.max(preview.naturalWidth,preview.naturalHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(preview.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(preview.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(preview,0,0,canvas.width,canvas.height);
+    nextImage=ctx.getImageData(0,0,canvas.width,canvas.height);
+    preview.hidden=el('clearNextImage').hidden=false;
+    message('sequenceSummary',pictureImage?'Two images':'Choose the first image to start');
+    if(pictureImage) await queuePictureSearch();
+  } catch {
+    if(request===nextRequest) {clearSecondImage(); message('sequenceSummary','Could not open the second image');}
+  }
+};
+el('clearNextImage').onclick=()=>{
+  clearSecondImage();
+  if(pictureImage) return queuePictureSearch();
+};
+el('sequenceGap').onchange=()=>{if(pictureImage && nextImage) return queuePictureSearch();};
+
 function choosePicture(file) {
   if(!file) return;
   if(!file.type.startsWith('image/')) {message('queryStatus','Choose an image file.');return;}
@@ -298,7 +355,7 @@ el('queryReset').onclick=()=>{
 function matchedClip() {
   if(!pickedMoment) return null;
   const t=pickedMoment.peak.time;
-  return {before:Math.max(0,t-4),after:Math.min(active.duration,t+4),
+  return {before:Math.max(0,(pickedMoment.peak.earlier?.time??t)-4),after:Math.min(active.duration,t+4),
     label:captionAt(active,t) || 'Screenshot match at '+clock(t)};
 }
 el('replayMatch').onclick=()=>{const clip=matchedClip();if(clip) return playClip(clip);};
@@ -320,6 +377,14 @@ el('traceMatch').onclick=()=>{
     return;
   }
   return runScan(true,peak.time,true);
+};
+el('showFirstAnchor').onclick=()=>{
+  if(!pickedMoment?.peak.earlier) return;
+  const earlier=pickedMoment.peak.earlier;
+  jump(earlier.time);
+  active.box=[...earlier.box];
+  syncArea();
+  message('matchContext','First image at '+clock(earlier.time)+'. Replay shows the transition.');
 };
 el('firstMatch').onclick=()=>{
   if(!earliestGroup) return;

@@ -31,6 +31,9 @@ jobs:
       - run: node tests/search-long-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
+      - run: node tests/sequence-browser.mjs
+        env:
+          BOARDLINK_CHROME: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v4
         if: always()
         with:
