@@ -1,9 +1,13 @@
 // Browser-only dependency. The product itself has no install step.
 import {chromium} from 'playwright-core';
 import {fileURLToPath} from 'node:url';
+import {mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 
 import assert from 'node:assert/strict';
 
+const directory=await mkdtemp(join(tmpdir(),'boardlink-search-'));
 const browser=await chromium.launch({
   executablePath:process.env.BOARDLINK_CHROME || (process.platform==='darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/usr/bin/google-chrome'),
   headless:true
@@ -64,7 +68,9 @@ try {
   await page.locator('#visualQuery').setInputFiles(file('mit-query.jpg'));
   await page.locator('#queryStop').click();
   await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('stopped'));
-  await page.locator('#visualQuery').setInputFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('not an image')});
+  const broken=join(directory,'broken.png');
+  await writeFile(broken,'not an image');
+  await page.locator('#visualQuery').setInputFiles(broken);
   await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('Could not open'));
   await page.locator('#queryRange summary').click();
   await page.locator('#queryPhrase').fill('second pivot');
@@ -79,4 +85,4 @@ try {
   assert.equal(await first.count(),0);
   assert.deepEqual(requests,[]); assert.deepEqual(errors,[]);
   console.log('PASS: sample and imported pixels agree, replay, earliest, trace, mark-to-search, cancel, invalid input, zero external requests.');
-} finally {await browser.close();}
+} finally {await browser.close();await rm(directory,{recursive:true,force:true});}

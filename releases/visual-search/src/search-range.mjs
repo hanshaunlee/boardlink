@@ -33,7 +33,7 @@ export function captionSearchWindows(cues,phrase,start,end) {
 
 export function captionSearchGrid(duration,windows,dense) {
   const seconds=windows.reduce((sum,window)=>sum+window.end-window.start,0);
-  const step=dense?.125:Math.max(.125,seconds/480);
+  const step=dense ? .125 : Math.max(.125,seconds/480);
   const times=[];
   for(const {start,end} of windows) {
     const stop=Math.min(end,Math.max(0,duration-.05));
