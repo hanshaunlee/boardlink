@@ -32,6 +32,7 @@ try {
   const best=await first.textContent();
   assert.match(await page.locator('#liveCaption').textContent(),/pivot/i);
   assert.equal(await page.locator('#liveCaption').isVisible(),true);
+  assert.ok(await page.locator('#nextCue').isEnabled());
   assert.equal(await page.locator('#liveCaption').evaluate(node=>getComputedStyle(node).color),'rgb(255, 255, 255)');
   const time=await player.evaluate(p=>p.currentTime);
   assert.ok(Math.abs(time-17)<=2,'Expected screenshot near 17 s, received '+time);
@@ -42,6 +43,11 @@ try {
   await finished();
   assert.equal(await first.textContent(),best);
   assert.equal(await page.locator('#outline').isVisible(),true);
+  await page.locator('#nextCue').click();
+  await page.waitForFunction(()=>document.querySelector('#player').currentTime>17.4 && !document.querySelector('#player').seeking);
+  assert.ok(await player.evaluate(v=>v.paused));
+  await page.locator('#previousCue').click();
+  await page.waitForFunction(()=>document.querySelector('#player').currentTime<17.2 && !document.querySelector('#player').seeking);
   await page.locator('#saveMatch').click();
   assert.match(await page.locator('#prompt').inputValue(),/pivot/i);
   await page.locator('#saveStep').click();

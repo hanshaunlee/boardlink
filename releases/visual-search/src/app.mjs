@@ -1172,7 +1172,13 @@ function showPairCaption(side, at) {
 function updateCaption() {
   const text=captionAt(active,video.currentTime);
   const caption=el('liveCaption');
-  caption.hidden=!active?.cues.length;
+  el('captionReader').hidden=!active?.cues.length;
+  if(active?.cues.length) {
+    const now=video.currentTime;
+    el('previousCue').disabled=!active.cues.some(cue=>cue.b<=now);
+    el('nextCue').disabled=!active.cues.some(cue=>cue.a>now+.03);
+    el('playCue').disabled=!active.cues.some(cue=>cue.a<=now && now<cue.b);
+  }
   if(caption.textContent!==text) caption.textContent=text;
   if(pickedMoment?.source===active && active) {
     paintOutline();
@@ -1181,6 +1187,19 @@ function updateCaption() {
     }
   }
 }
+function goToCaption(direction) {
+  if(!active?.cues.length) return;
+  const now=video.currentTime;
+  const target=direction>0 ? active.cues.find(cue=>cue.a>now+.03) : active.cues.findLast(cue=>cue.b<=now);
+  if(target) jump(Math.min(target.b-.005,target.a+.04));
+}
+el('previousCue').onclick=()=>goToCaption(-1);
+el('nextCue').onclick=()=>goToCaption(1);
+el('playCue').onclick=()=>{
+  const now=video.currentTime;
+  const cue=active?.cues.findLast(item=>item.a<=now && now<item.b);
+  if(cue) return playClip({before:cue.a,after:Math.min(active.duration,cue.b)});
+};
 el('captionQuery').oninput = renderCaptions;
 video.addEventListener('timeupdate', updateCaption);
 el('captions').onchange = event => {

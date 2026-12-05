@@ -15,7 +15,7 @@ const [visualSearch, searchApp, searchVideo, searchImage, preview] = await Promi
   ...['mit-visual-search.mp4','mit-query.jpg','search-cover.jpg'].map(name=>readFile(new URL('fixtures/'+name,root)))
 ]);
 const matcher = visualSearch.replace(/^export /gm,'') + '\n' + (await read('src/visual-verifier.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
-const queryMath=await read('src/visual-hit.mjs');
+const queryMath=(await read('src/keypoint-search.mjs')).replace(/^export /gm,'')+'\n'+(await read('src/visual-hit.mjs'));
 const workerBody=[matcher,queryMath,await read('src/visual-worker.mjs')].join('\n');
 const script = [
   '(() => {\n"use strict";',

@@ -260,6 +260,9 @@ dialog::backdrop { background: #17201abc; }
 
 .query-mode { display:flex; align-items:center; gap:8px; margin-top: 10px; font-size:.84rem; flex-wrap:wrap; }
 .query-mode select { font-size:.86rem; }
+
+.caption-reader-actions { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; padding:7px; background:#eff0e8; }
+.caption-reader-actions button { min-height:32px; padding:4px 8px; font-size:.78rem; }
 </style>
 </head>
 <body>
@@ -290,7 +293,14 @@ dialog::backdrop { background: #17201abc; }
         <div class="source-head"><h2 id="sourceTitle"></h2><button id="region" aria-pressed="false">Mark a detail</button></div>
         <div id="stage"><video id="player" controls playsinline preload="metadata" aria-label="Source recording"></video><div id="drawArea" hidden></div><div id="outline" hidden></div></div>
         <p id="matchContext" class="match-context" hidden></p>
-        <p id="liveCaption" class="source-caption" hidden></p>
+        <div id="captionReader" hidden>
+          <p id="liveCaption" class="source-caption"></p>
+          <div class="caption-reader-actions">
+            <button id="previousCue" type="button">Previous caption</button>
+            <button id="playCue" type="button">Play this caption</button>
+            <button id="nextCue" type="button">Next caption</button>
+          </div>
+        </div>
         <form id="areaForm" hidden>
           <p>Draw around the detail you want to rewind, or enter the area using margins.</p>
           <div class="actions" id="margins">
@@ -3506,7 +3516,13 @@ function showPairCaption(side, at) {
 function updateCaption() {
   const text=captionAt(active,video.currentTime);
   const caption=el('liveCaption');
-  caption.hidden=!active?.cues.length;
+  el('captionReader').hidden=!active?.cues.length;
+  if(active?.cues.length) {
+    const now=video.currentTime;
+    el('previousCue').disabled=!active.cues.some(cue=>cue.b<=now);
+    el('nextCue').disabled=!active.cues.some(cue=>cue.a>now+.03);
+    el('playCue').disabled=!active.cues.some(cue=>cue.a<=now && now<cue.b);
+  }
   if(caption.textContent!==text) caption.textContent=text;
   if(pickedMoment?.source===active && active) {
     paintOutline();
@@ -3515,6 +3531,19 @@ function updateCaption() {
     }
   }
 }
+function goToCaption(direction) {
+  if(!active?.cues.length) return;
+  const now=video.currentTime;
+  const target=direction>0 ? active.cues.find(cue=>cue.a>now+.03) : active.cues.findLast(cue=>cue.b<=now);
+  if(target) jump(Math.min(target.b-.005,target.a+.04));
+}
+el('previousCue').onclick=()=>goToCaption(-1);
+el('nextCue').onclick=()=>goToCaption(1);
+el('playCue').onclick=()=>{
+  const now=video.currentTime;
+  const cue=active?.cues.findLast(item=>item.a<=now && now<item.b);
+  if(cue) return playClip({before:cue.a,after:Math.min(active.duration,cue.b)});
+};
 el('captionQuery').oninput = renderCaptions;
 video.addEventListener('timeupdate', updateCaption);
 el('captions').onchange = event => {

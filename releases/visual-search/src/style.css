@@ -253,3 +253,6 @@ dialog::backdrop { background: #17201abc; }
 
 .query-mode { display:flex; align-items:center; gap:8px; margin-top: 10px; font-size:.84rem; flex-wrap:wrap; }
 .query-mode select { font-size:.86rem; }
+
+.caption-reader-actions { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; padding:7px; background:#eff0e8; }
+.caption-reader-actions button { min-height:32px; padding:4px 8px; font-size:.78rem; }
