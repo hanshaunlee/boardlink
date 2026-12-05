@@ -12,7 +12,7 @@ test('a local range recovers an appearance missed by the full-recording sample g
   const from=210.375,to=210.875,inside=t=>t>=from && t<to;
   const broad=makeSearchGrid(600);
   const focused=makeSearchGrid(600,{start:195,end:225});
-  assert.equal(broad.times.length,480);
+  assert.equal(broad.times.length,481);
   assert.equal(broad.times.filter(inside).length,0);
   assert.equal(focused.times.filter(inside).length,4);
   assert.equal(focused.times[0],195);

@@ -3258,7 +3258,7 @@ function readSearchTime(text) {
 function makeSearchGrid(duration,{start=0,end=duration,dense=false}={}) {
   const last=Math.max(0,duration-.05);
   const first=Math.min(start,last), stop=Math.min(end,last);
-  const step=dense ? .125 : Math.max(.125,(stop-first)/479);
+  const step=dense ? .125 : Math.max(.125,(end-start)/480);
   const times=[];
   for(let tick=0; first+tick*step<stop-.001; tick++) times.push(first+tick*step);
   times.push(stop);
