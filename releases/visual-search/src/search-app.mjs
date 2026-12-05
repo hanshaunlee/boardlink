@@ -4,7 +4,7 @@ let nextImage=null, nextURL=null, nextRequest=0;
 let resultGroups=[], range={}, captionPhrase='', samplingStep=.125, earliestGroup, markingForSearch=false, traceAfterMark=false;
 function resetMatches() {
   pickedMoment=null; earliestGroup=null; resultGroups=[];
-  el('moreMatches').hidden=el('showFirstAnchor').hidden=true;
+  el('moreMatches').hidden=el('showFirstAnchor').hidden=el('compareAnchors').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=true;
   el('queryHits').replaceChildren();
   el('replayMatch').hidden=el('traceMatch').hidden=el('refineMatch').hidden=el('saveMatch').hidden=true;
@@ -58,7 +58,7 @@ async function activateResult(source, group, card, reveal=false) {
   for(const other of el('queryHits').children) other.setAttribute('aria-pressed',String(other===card));
   el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
   el('refineMatch').hidden=samplingStep<=.125 || !!group.peak.earlier;
-  el('showFirstAnchor').hidden=!group.peak.earlier;
+  el('showFirstAnchor').hidden=el('compareAnchors').hidden=!group.peak.earlier;
   const context=el('matchContext');
   context.hidden=false;
   context.textContent='Matched area at '+clock(group.peak.time)
@@ -210,7 +210,8 @@ async function runPictureSearch(dense=false) {
       pickedMoment={source,...groups[index],peak:chosen.peak};
       el('queryHits').children[index]?.setAttribute('aria-pressed','true');
       el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
-      el('refineMatch').hidden=samplingStep<=.125;
+      el('refineMatch').hidden=samplingStep<=.125 || !!chosen.peak.earlier;
+      el('showFirstAnchor').hidden=el('compareAnchors').hidden=!chosen.peak.earlier;
     }
   } else if(groups.length) await activateResult(source,groups[0],el('queryHits').children[0]);
   if(job!==pictureJob || active!==source) return;
@@ -369,6 +370,13 @@ el('traceMatch').onclick=()=>{
     return;
   }
   return runScan(true,peak.time,true);
+};
+el('compareAnchors').onclick=()=>{
+  const peak=pickedMoment?.peak;
+  if(!peak?.earlier) return;
+  const earlier=peak.earlier;
+  setPair({before:earlier.time,after:peak.time,beforeBox:earlier.box,afterBox:peak.box,
+    origin:'review',prompt:'What changed between these two moments?'},true);
 };
 el('showFirstAnchor').onclick=()=>{
   if(!pickedMoment?.peak.earlier) return;

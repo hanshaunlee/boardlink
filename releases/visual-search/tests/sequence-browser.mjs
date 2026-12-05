@@ -37,6 +37,8 @@ try {
   await page.waitForFunction(()=>!document.querySelector('#player').seeking);
   const earlier=await player.evaluate(v=>v.currentTime);
   assert.ok(earlier>=6 && earlier<12,'Wrong first occurrence '+earlier);
+  await page.locator('#compareAnchors').click();
+  assert.ok(await page.locator('#zoomPair').isEnabled());
   await page.locator('#saveMatch').click();
   assert.ok(await page.locator('#saveStep').isEnabled());
   assert.deepEqual(errors,[]);

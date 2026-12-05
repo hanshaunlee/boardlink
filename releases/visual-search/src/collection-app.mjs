@@ -147,7 +147,8 @@ el('collectionSearch').onclick=()=>{
   el('collectionStop').hidden=false;
   updateCollectionInputs();
   pictureJob?.abort();
-  const run=collectionWork.then(()=>pictureWork).then(()=>runCollection(job,files,image));
+  const searchPending=pictureWork;
+  const run=collectionWork.then(()=>searchPending).then(()=>runCollection(job,files,image));
   collectionWork=run.catch(()=>{});
   return run;
 };
