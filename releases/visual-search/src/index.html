@@ -132,6 +132,23 @@
           <div id="screenHits" aria-label="Text matches"></div>
         </section>
         </div>
+        <section class="panel revision" aria-labelledby="revisionTitle">
+          <h2 id="revisionTitle">Find a visual change</h2>
+          <p>Pause after a change. Mark the detail to find its earlier appearance.</p>
+          <div class="actions">
+            <button id="findRevision" type="button">Find the change</button>
+            <button id="stopRevision" type="button" hidden>Stop</button>
+          </div>
+          <p id="revisionStatus" role="status" aria-live="polite"></p>
+          <div id="revisionResult" hidden>
+            <div class="revision-evidence">
+              <button id="revisionBefore" type="button"><canvas aria-hidden="true"></canvas><span></span></button>
+              <button id="revisionAfter" type="button"><canvas aria-hidden="true"></canvas><span></span></button>
+            </div>
+            <div class="actions"><button id="revisionPlay" type="button">Play the change</button><button id="revisionCompare" type="button">Compare source frames</button></div>
+          </div>
+          <button id="revisionManual" type="button" hidden>Pick two frames</button>
+        </section>
         <section id="visualTools" class="panel rewind" aria-labelledby="rewindTitle">
           <details class="manual-trace"><summary id="rewindTitle">Find or trace a marked detail</summary>
             <p class="muted">Pause where a detail is visible and mark it in the player.</p>

@@ -398,8 +398,9 @@ el('queryReset').onclick=()=>{
 function matchedClip() {
   if(!pickedMoment) return null;
   const t=pickedMoment.peak.time;
-  return {before:Math.max(0,(pickedMoment.peak.earlier?.time??t)-4),after:Math.min(active.duration,t+4),
-    label:captionAt(active,t) || 'Screenshot match at '+clock(t)};
+  const peak=pickedMoment.peak;
+  const label=peak.kind==='screen' ? peak.text : captionAt(active,t) || peak.text || 'Screenshot match at '+clock(t);
+  return {before:Math.max(0,(peak.earlier?.time??t)-4),after:Math.min(active.duration,t+4),label};
 }
 el('replayMatch').onclick=()=>{const clip=matchedClip();if(clip) return playClip(clip);};
 el('saveMatch').onclick=()=>{
@@ -463,6 +464,7 @@ el('useMarkedQuery').onclick=()=>{
   el('region').focus();
 };
 function completeMarkedSearch() {
+  if(consumeRevisionMark()) return scanRevision();
   if(traceAfterMark) {
     traceAfterMark=false;
     return runScan(true,video.currentTime,true);

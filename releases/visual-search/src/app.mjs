@@ -88,9 +88,9 @@ function snap(media, limit, box = full) {
   return canvas;
 }
 
-function queuedStill(source, at, size) {
+function queuedStill(source, at, size, signal=source.life.signal) {
   const work = source.stills.then(async () => {
-    await seek(source.reader, at, source.life.signal);
+    await seek(source.reader, at, signal);
     return snap(source.reader, size);
   });
   source.stills = work.then(() => {}, () => {});
@@ -122,6 +122,7 @@ async function openRecording(file, {sample = null} = {}) {
     if (active) {
       clearVisualSearch();
       clearScreenText();
+      clearRevision();
       active.life.abort();
       active.pictureFrames?.clear();
       active.scan?.abort();
@@ -439,13 +440,13 @@ function closeArea() {
   paintOutline();
 }
 el('region').onclick = () => {
-  if (el('region').getAttribute('aria-pressed') === 'true') { markingForSearch=false; traceAfterMark=false; closeArea(); return; }
+  if (el('region').getAttribute('aria-pressed') === 'true') { markingForSearch=false; traceAfterMark=false; cancelRevisionMark(); closeArea(); return; }
   video.pause();
   el('region').setAttribute('aria-pressed', 'true');
   el('areaForm').hidden = el('drawArea').hidden = false;
   paintOutline();
 };
-el('resetArea').onclick = () => { markingForSearch=false; traceAfterMark=false; active.box = [...full]; syncArea(); closeArea(); };
+el('resetArea').onclick = () => { markingForSearch=false; traceAfterMark=false; cancelRevisionMark(); active.box = [...full]; syncArea(); closeArea(); };
 el('areaForm').onsubmit = event => {
   event.preventDefault();
   const [a, b, c, d] = ['left', 'top', 'right', 'bottom'].map(id => Number(el(id).value) / 100);
@@ -481,7 +482,7 @@ el('drawArea').onpointerup = () => {
 };
 el('drawArea').onpointercancel = () => { drawStart = drawBox = null; paintOutline(); };
 window.addEventListener('resize', paintOutline);
-window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) { markingForSearch=false; traceAfterMark=false; closeArea(); } });
+window.addEventListener('keydown', event => { if (event.key === 'Escape' && !el('drawArea').hidden) { markingForSearch=false; traceAfterMark=false; cancelRevisionMark(); closeArea(); } });
 
 el('scan').onclick = () => runScan(false);
 el('trace').onclick = () => {

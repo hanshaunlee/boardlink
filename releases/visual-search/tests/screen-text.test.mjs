@@ -19,3 +19,16 @@ test('uses top-left source coordinates and ignores unusable boxes',()=>{
     {text:'Hello 23',words:['hello','23'],box:[.1,.1,.5,.3],confidence:.91}
   ]);
 });
+
+test('highlights the exact words and preserves decimal and operator distinctions',()=>{
+  const text='Observed total is 9.2';
+  const words=['Observed','total','is','9.2'].map((text,i)=>({text,bbox:{x0:i*20,y0:10,x1:i*20+16,y1:20}}));
+  const data={blocks:[{paragraphs:[{lines:[{text,words,bbox:{x0:0,y0:10,x1:80,y1:20},confidence:98}]}]}]};
+  const samples=[{time:8,lines:parseScreenText(data,100,100)}];
+  const [{peak}]=findScreenText(samples,'observed total',2.5);
+  assert.deepEqual(peak.focusBoxes,[[0,.1,.16,.2],[.2,.1,.36,.2]]);
+  assert.deepEqual(peak.box,[0,.1,.36,.2]);
+  assert.equal(findScreenText(samples,'9.3',2.5).length,0);
+  assert.equal(findScreenText(samples,'9 2',2.5).length,0);
+  assert.deepEqual(screenWords('x − 1 ≤ 10'),['x','-','1','<=','10']);
+});

@@ -56,6 +56,8 @@ const script = [
   'const OCR_ENGLISH = '+JSON.stringify(ocrEnglish.toString('base64'))+';',
   (await read('src/screen-text.mjs')).replace(/^export /gm,''),
   await read('src/screen-text-app.mjs'),
+  (await read('src/edit-evidence.mjs')).replace(/^export /gm,''),
+  await read('src/edit-evidence-app.mjs'),
   '})();',
 ].join('\n').replace(/<\/script/gi, '<\\/script');
 const html = template.replace('/* DISCOVERY_PREVIEW */','data:image/jpeg;base64,'+preview.toString('base64')).replace('/* BOARDLINK_STYLE */', () => style)
