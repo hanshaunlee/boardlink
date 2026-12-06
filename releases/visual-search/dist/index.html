@@ -4882,6 +4882,7 @@ function clearScreenText() {
   el('screenQuery').value='';
   el('screenExampleTask').hidden=true;
   el('screenHits').replaceChildren();
+  delete el('screenStatus').dataset.reused;
   el('screenChangeChoices').replaceChildren();
   el('screenChanges').hidden=true;
   message('screenStatus','');
@@ -5044,11 +5045,21 @@ async function loadLocalOCR(signal) {
   } catch(error) {engine.close();throw error;}
 }
 
-async function recognizeScreen(engine,canvas) {
+async function recognizeScreen(engine,canvas,box,cache) {
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob) throw new Error('This frame could not be read.');
   const bytes=await blob.arrayBuffer();
-  return engine.request('recognize',{image:new Uint8Array(bytes),options:{},output:{text:true,blocks:true}},[bytes]);
+  // Reuse only identical encoded pixels inside this crop and scan.
+  const digest=await globalThis.crypto?.subtle?.digest('SHA-256',bytes);
+  const key=digest && String.fromCharCode(...new Uint8Array(digest));
+  if(key && cache.has(key)) return {lines:cache.get(key),reused:true};
+  const data=await engine.request('recognize',{image:new Uint8Array(bytes),options:{},output:{text:true,blocks:true}},[bytes]);
+  const lines=parseScreenText(data,canvas.width,canvas.height,box);
+  if(key) {
+    if(cache.size===32) cache.delete(cache.keys().next().value);
+    cache.set(key,lines);
+  }
+  return {lines,reused:false};
 }
 
 function screenSamples(scope) {
@@ -5083,11 +5094,12 @@ el('screenQueryForm').onsubmit=async event=>{
   else source.fullText=scope;
   source.screenView=scope;
   if(scope.complete) {
+    el('screenStatus').dataset.reused=String(scope.reused??0);
     message('screenStatus',scope.summary);
     renderScreenText();
     return;
   }
-  const job=new AbortController();
+  const job=new AbortController(), cache=new Map();
   let engine, failure='';
   ocrJob=job;
   el('screenIndex').disabled=el('screenNearby').disabled=true;
@@ -5103,8 +5115,9 @@ el('screenQueryForm').onsubmit=async event=>{
       const time=times[i];
       const still=await queuedStill(source,time,nearby?1440:960,job.signal,box);
       const canvas=marked?enlargedTextCrop(still):still;
-      const data=await recognizeScreen(engine,canvas);
-      scope.samples.push({time,lines:parseScreenText(data,canvas.width,canvas.height,box)});
+      const {lines,reused}=await recognizeScreen(engine,canvas,box,cache);
+      if(reused) scope.reused=(scope.reused??0)+1;
+      scope.samples.push({time,lines});
       if(ocrJob===job && (i%3===0 || i===times.length-1)) {
         message('screenStatus','Reading'+location+' · '+(i+1)+' of '+times.length+' frames');
         renderScreenText();
@@ -5119,6 +5132,7 @@ el('screenQueryForm').onsubmit=async event=>{
       ocrJob=null;
       el('screenIndex').disabled=el('screenNearby').disabled=false;
       el('screenStop').hidden=true;
+      el('screenStatus').dataset.reused=String(scope.reused??0);
       scope.summary=scope.samples.length+' frames read'+location+' · every '+Number(step.toFixed(1))+' seconds.';
       if(scope.samples.length) {
         message('screenStatus',scope.summary+(failure?' '+failure:job.signal.aborted?' Stopped.':''));

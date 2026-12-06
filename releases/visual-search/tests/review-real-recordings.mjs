@@ -43,9 +43,10 @@ async function reviewQuery(page,task,scope) {
   assert.ok(await submit.isEnabled(),'Scan timed out for '+task.query);
   const texts=await page.locator('#screenHits button').allTextContents();
   const summary=await page.locator('#screenStatus').textContent();
+  const reused=Number(await page.locator('#screenStatus').getAttribute('data-reused')??0);
   if(!texts.length) {
     return {query:task.query,scope,verdict:task.valid.length?'miss':'correct abstention',timeToSuggestionMs:first,
-      elapsedMs:Date.now()-start,summary};
+      elapsedMs:Date.now()-start,reused,summary};
   }
   const time=timeText(await progress.locator('time').textContent());
   await progress.click();
@@ -65,7 +66,7 @@ async function reviewQuery(page,task,scope) {
   const atRightPlace=evidence.marks.length>0&&evidence.marks.every(mark=>pointIn(task.box,mark));
   const useful=atRightTime&&atRightPlace&&!evidence.wideOverlay;
   return {query:task.query,scope,verdict:useful?'source evidence':task.valid.length?'wrong or unreadable evidence':'false match',
-    timeToSuggestionMs:first,elapsedMs:Date.now()-start,time,summary,evidence};
+    timeToSuggestionMs:first,elapsedMs:Date.now()-start,reused,time,summary,evidence};
 }
 // The visible control appears between 5.0 and 5.5 s. Its 5.0 s frame
 // may be obstructed by the hand, so readable source evidence can start
