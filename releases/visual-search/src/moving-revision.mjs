@@ -107,6 +107,15 @@ function statePixelBounds(pixels,width,height) {
   return [Math.max(0,l-1),Math.max(0,t-1),Math.min(width,r+1),Math.min(height,b+1)];
 }
 
+// A small spatial filter suppresses chroma subsampling differences as a
+// moving edge crosses the codec's pixel grid. Keep the original for tracking.
+function filteredChannel(pixels,index,stride) {
+  const left=index-4,right=index+4;
+  return (pixels[left-stride]+2*pixels[index-stride]+pixels[right-stride]+
+    2*pixels[left]+4*pixels[index]+2*pixels[right]+
+    pixels[left+stride]+2*pixels[index+stride]+pixels[right+stride])/16;
+}
+
 function createObservedDetail(reference,patchWidth,patchHeight) {
   const interior=(x,y)=>x>patchWidth*.22&&x<patchWidth*.78&&y>patchHeight*.22&&y<patchHeight*.78;
   const model=stableStateReference(reference,reference,patchWidth,patchHeight,interior);
@@ -133,8 +142,9 @@ function createObservedDetail(reference,patchWidth,patchHeight) {
       const at=y*patchWidth+x,observed=sampleIndex(x,y);
       let delta=0;
       for(let channel=0;channel<3;channel++) {
-        const predicted=gains[channel]*reference[at*4+channel]+offsets[channel];
-        const difference=pixels[observed+channel]-Math.max(0,Math.min(255,predicted));
+        const expected=filteredChannel(reference,at*4+channel,patchWidth*4);
+        const predicted=gains[channel]*expected+offsets[channel];
+        const difference=filteredChannel(pixels,observed+channel,width*4)-Math.max(0,Math.min(255,predicted));
         if(Math.abs(difference)>Math.abs(delta))delta=difference;
       }
       if(interior(x,y)) {
