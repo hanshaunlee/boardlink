@@ -33,7 +33,7 @@ function waitForSampleEvent(video, type, change, signal) {
 // especially with display rotation. Detached readers also may never get a
 // presentation callback, so bound the wait.
 export function waitForPresentation(video,signal) {
-  const wait=video.videoHeight>video.videoWidth ? 36 : 8;
+  if(video.videoHeight<=video.videoWidth) return Promise.resolve();
   return new Promise(resolve=>{
     let callback;
     function finish() {
@@ -42,7 +42,7 @@ export function waitForPresentation(video,signal) {
       signal?.removeEventListener('abort',finish);
       resolve();
     }
-    const timer=setTimeout(finish,wait);
+    const timer=setTimeout(finish,36);
     if(typeof video.requestVideoFrameCallback==='function') {
       callback=video.requestVideoFrameCallback(finish);
     }

@@ -6,6 +6,10 @@ on:
         description: 'Minutes of repeated local-recording workflows'
         default: '15'
         type: string
+      cancel_only:
+        description: 'Repeat the cancellation and restart workflow'
+        default: false
+        type: boolean
 permissions:
   contents: read
 jobs:
@@ -25,3 +29,4 @@ jobs:
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
           BOARDLINK_SOAK_MINUTES: ${{ inputs.minutes }}
+          BOARDLINK_SOAK_CANCEL_ONLY: ${{ inputs.cancel_only && '1' || '0' }}

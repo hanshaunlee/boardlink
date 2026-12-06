@@ -77,8 +77,10 @@ try {
       const memory=seen%10===0 ? await session.send('Runtime.getHeapUsage') : undefined;
       console.log(JSON.stringify({trial:seen,mode,seconds:(Date.now()-last)/1000,time,memory}));
     } catch(error) {
-      faults.push({trial:seen,mode,message:error.message});
-      console.log(JSON.stringify({trial:seen,mode,error:error.message}));
+      const status=await page.locator('#queryStatus').textContent({timeout:1000}).catch(()=>null);
+      const fault={trial:seen,mode,stage,elapsedMs:Date.now()-last,status,message:error.message};
+      faults.push(fault);
+      console.log(JSON.stringify(fault));
       stage='reopening after test failure';
       await page.close().catch(()=>{});
       page=await context.newPage();
