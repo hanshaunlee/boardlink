@@ -16,7 +16,8 @@ const executablePath = process.env.BOARDLINK_CHROME || (process.platform === 'da
 let browser;
 try {
   const vendor = await source('../vendor/mediabunny-mp4.js');
-  const sampler = (await source('../src/fast-frames.mjs')).replace(/^export /gm, '');
+  const samplers = await Promise.all([source('../src/player-frames.mjs'),source('../src/fast-frames.mjs')]);
+  const sampler = samplers.join('\n').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const testPage = join(scratch, 'test.html');
   await writeFile(testPage,'<!doctype html><input id="file" type="file">' +
     '<script>' + (vendor + '\n' + sampler).replace(/<\/script/gi,'<\\/script') + '</script>');
