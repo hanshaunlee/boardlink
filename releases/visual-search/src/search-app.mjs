@@ -171,7 +171,7 @@ async function runPictureSearch(dense=false) {
   if(!source || !image) return;
   pictureJob?.abort();
   const job=new AbortController();
-  let pictures, matcher;
+  let matcher;
   pictureJob=job;
   resetMatches();
   el('queryStop').hidden=false;
@@ -204,19 +204,16 @@ async function runPictureSearch(dense=false) {
     const dims=sampleDimensions(source.reader.videoWidth,source.reader.videoHeight);
     const bytesPerFrame=4*dims.width*dims.height;
     const cacheStride=Math.max(1,Math.ceil(times.length*bytesPerFrame/cacheLimit));
-    const missing=times.filter(time=>!source.pictureFrames.has(Math.round(time*1e6)));
-    // Match the same presentation frames as the player. This path can be
-    // stopped repeatedly without tearing down a native WebCodecs decoder.
-    pictures=playerPictures(source.file,missing,job.signal);
+    const canvas=document.createElement('canvas');
+    Object.assign(canvas,dims);
+    const context=canvas.getContext('2d',{willReadFrequently:true});
+    el('queryStatus').setAttribute('data-decoder','htmlvideo');
     let previewShown=false;
     for(const time of times) {
       const key=Math.round(time*1e6);
       let pixels=source.pictureFrames.get(key);
       if(!pixels) {
-        const next=await pictures.next();
-        if(next.done || next.value.time!==time) throw new Error('Video sample unavailable. Reopen the recording to retry.');
-        pixels=next.value.pixels;
-        el('queryStatus').setAttribute('data-decoder',next.value.path);
+        pixels=await queuedSearchPixels(source,time,context,job.signal);
         if(job!==pictureJob) return;
         if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
         if(fullSearch && !dense && seen%cacheStride===0 && (source.pictureBytes??0)+pixels.data.byteLength<=cacheLimit) {
@@ -252,7 +249,6 @@ async function runPictureSearch(dense=false) {
     }
   } finally {
     matcher?.close();
-    await pictures?.return();
     if(job===pictureJob) el('queryStop').hidden=true;
   }
   if(job!==pictureJob || active!==source) return;

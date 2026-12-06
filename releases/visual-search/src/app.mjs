@@ -99,6 +99,23 @@ function queuedStill(source, at, size, signal=source.life.signal, box=full) {
   return work;
 }
 
+function queuedSearchPixels(source,at,context,signal) {
+  const work=source.stills.then(async()=>{
+    checkSampleAbort(signal);
+    // Keep this native seek alive until the reader settles. A stop cancels
+    // scoring and further seeks, so the same decoder can be used immediately
+    // by the next search without interrupting its cleanup.
+    await seek(source.reader,at);
+    await waitForPresentation(source.reader);
+    checkSampleAbort(signal);
+    const {width,height}=context.canvas;
+    context.drawImage(source.reader,0,0,width,height);
+    return context.getImageData(0,0,width,height);
+  });
+  source.stills=work.then(()=>{},()=>{});
+  return work;
+}
+
 async function fingerprint(file) {
   // Match ordinary session reopens without reading the entire recording into memory.
   const span = 65536;
@@ -125,12 +142,15 @@ async function openRecording(file, {sample = null} = {}) {
       clearVisualSearch();
       clearScreenText();
       clearRevision();
-      active.life.abort();
-      active.pictureFrames?.clear();
-      active.scan?.abort();
-      active.mapScan?.abort();
-      unload(active.reader);
-      URL.revokeObjectURL(active.url);
+      const previous=active;
+      previous.life.abort();
+      previous.pictureFrames?.clear();
+      previous.scan?.abort();
+      previous.mapScan?.abort();
+      void previous.stills.then(()=>{
+        unload(previous.reader);
+        URL.revokeObjectURL(previous.url);
+      });
     }
     video.pause();
     clipPlayback = undefined;

@@ -2259,6 +2259,23 @@ function queuedStill(source, at, size, signal=source.life.signal, box=full) {
   return work;
 }
 
+function queuedSearchPixels(source,at,context,signal) {
+  const work=source.stills.then(async()=>{
+    checkSampleAbort(signal);
+    // Keep this native seek alive until the reader settles. A stop cancels
+    // scoring and further seeks, so the same decoder can be used immediately
+    // by the next search without interrupting its cleanup.
+    await seek(source.reader,at);
+    await waitForPresentation(source.reader);
+    checkSampleAbort(signal);
+    const {width,height}=context.canvas;
+    context.drawImage(source.reader,0,0,width,height);
+    return context.getImageData(0,0,width,height);
+  });
+  source.stills=work.then(()=>{},()=>{});
+  return work;
+}
+
 async function fingerprint(file) {
   // Match ordinary session reopens without reading the entire recording into memory.
   const span = 65536;
@@ -2285,12 +2302,15 @@ async function openRecording(file, {sample = null} = {}) {
       clearVisualSearch();
       clearScreenText();
       clearRevision();
-      active.life.abort();
-      active.pictureFrames?.clear();
-      active.scan?.abort();
-      active.mapScan?.abort();
-      unload(active.reader);
-      URL.revokeObjectURL(active.url);
+      const previous=active;
+      previous.life.abort();
+      previous.pictureFrames?.clear();
+      previous.scan?.abort();
+      previous.mapScan?.abort();
+      void previous.stills.then(()=>{
+        unload(previous.reader);
+        URL.revokeObjectURL(previous.url);
+      });
     }
     video.pause();
     clipPlayback = undefined;
@@ -3743,7 +3763,7 @@ async function runPictureSearch(dense=false) {
   if(!source || !image) return;
   pictureJob?.abort();
   const job=new AbortController();
-  let pictures, matcher;
+  let matcher;
   pictureJob=job;
   resetMatches();
   el('queryStop').hidden=false;
@@ -3776,19 +3796,16 @@ async function runPictureSearch(dense=false) {
     const dims=sampleDimensions(source.reader.videoWidth,source.reader.videoHeight);
     const bytesPerFrame=4*dims.width*dims.height;
     const cacheStride=Math.max(1,Math.ceil(times.length*bytesPerFrame/cacheLimit));
-    const missing=times.filter(time=>!source.pictureFrames.has(Math.round(time*1e6)));
-    // Match the same presentation frames as the player. This path can be
-    // stopped repeatedly without tearing down a native WebCodecs decoder.
-    pictures=playerPictures(source.file,missing,job.signal);
+    const canvas=document.createElement('canvas');
+    Object.assign(canvas,dims);
+    const context=canvas.getContext('2d',{willReadFrequently:true});
+    el('queryStatus').setAttribute('data-decoder','htmlvideo');
     let previewShown=false;
     for(const time of times) {
       const key=Math.round(time*1e6);
       let pixels=source.pictureFrames.get(key);
       if(!pixels) {
-        const next=await pictures.next();
-        if(next.done || next.value.time!==time) throw new Error('Video sample unavailable. Reopen the recording to retry.');
-        pixels=next.value.pixels;
-        el('queryStatus').setAttribute('data-decoder',next.value.path);
+        pixels=await queuedSearchPixels(source,time,context,job.signal);
         if(job!==pictureJob) return;
         if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
         if(fullSearch && !dense && seen%cacheStride===0 && (source.pictureBytes??0)+pixels.data.byteLength<=cacheLimit) {
@@ -3824,7 +3841,6 @@ async function runPictureSearch(dense=false) {
     }
   } finally {
     matcher?.close();
-    await pictures?.return();
     if(job===pictureJob) el('queryStop').hidden=true;
   }
   if(job!==pictureJob || active!==source) return;
