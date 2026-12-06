@@ -1,5 +1,25 @@
 # What BoardLink can recover
 
+## Review a change using its source frames
+
+The code-walkthrough browser test opens the packaged HTML offline, imports the recording and searches for “observed total.” It checks that two word underlines accompany a small source crop and that the recording can be replayed and paused at that source moment. The recorded values are $30 and $23. The numeric comparison opens the last sampled $30 and the first sampled $23. The separate registered-pixel change finder, given a mark around the displayed value and a playhead near 14 s, opens source frames at 11.5 and 12.0 s. The sample is also a development fixture.
+
+The change finder estimates small camera translations and exposure from pixels outside the selected region. A comparison needs an earlier state with agreeing changed pixels and a later state that matches the paused frame in adjacent samples. It rejects overlarge changes and exposure shifts. It locates a compact connected region and opens the original video frames. A returned time pair is a visible bracket around the edit.
+
+### Revisit the lecture audit
+
+The new marked-area path was checked against the two private EE364A lecture-7 edits and the pointing and cut controls from the earlier audit. The same audit footage informed development, and the outcome is a diagnostic.
+
+| Labeled window | Frozen v12 | Marked-area rewind |
+| --- | --- | --- |
+| Schur denominator | Abstained | Abstained. Manual source comparison remains available. |
+| Term squared in place | Abstained | 1012.0–1016.5 s. The superscript is absent before and visible after. |
+| Pointing only | Abstained | Abstained |
+| Hard cut | Abstained | Abstained |
+
+The before frame of the second edit still shows the pointer near the expression. The new code recovered one of two edits on this diagnostic. This does not measure performance on unfamiliar handwriting.
+
+
 ## The task
 
 Given a compressed full screenshot or an upright crop, find the original moment, outline its source location, and replay the explanation with any supplied captions. A match is evidence of visual similarity. The same slide, chart or motion can appear several times. Each interval gets its own source control.
