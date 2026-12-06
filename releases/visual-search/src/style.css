@@ -329,3 +329,6 @@ dialog::backdrop { background: #17201abc; }
 #compareNumbers { margin-top: 6px; min-height: 32px; font-size: .8rem; }
 
 .screen-example-task { margin: 0 0 12px; color: var(--muted); font-size: .88rem; }
+
+#screenChanges { margin: 10px 0 7px; }
+#screenChangeStatus { color: var(--muted); font-size: .83rem; margin-block: 0 5px; }

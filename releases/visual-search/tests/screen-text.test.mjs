@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {findScreenText,screenWords,parseScreenText,trackNearbyNumbers,screenScanPlan} from '../src/screen-text.mjs';
+import {findScreenText,screenWords,parseScreenText,trackNearbyNumbers,screenScanPlan,resolveVisibleValueTransitions} from '../src/screen-text.mjs';
 test('joins adjacent OCR samples, recovers a one-character error and retains strict short words',()=>{
   const line=(text,confidence=1)=>({text,words:screenWords(text),box:[0,.1,.5,.2],confidence});
   const samples=[{time:0,lines:[line('Observed TotaI')]},{time:2.5,lines:[line('Observed Total')]},
@@ -58,4 +58,29 @@ test('a nearby scan samples the paused frame first and keeps crop positions in f
   const [line]=parseScreenText(sample,100,50,[.25,.25,.75,.75]);
   assert.deepEqual(line.box,[.25,.25,.5,.5]);
   assert.deepEqual(line.wordBoxes,[[.25,.25,.5,.5]]);
+});
+
+test('a value-change query keeps duplicate labels independent and rejects missing or reversed states',()=>{
+  const label=x=>({text:'Observed total',words:['observed','total'],box:[x,.35,x+.15,.40],
+    confidence:.99,wordBoxes:[[x,.35,x+.08,.40],[x+.09,.35,x+.15,.40]]});
+  const number=(text,x)=>({text,words:screenWords(text),box:[x,.42,x+.07,.46],confidence:.99});
+  const pair=(earlier,later)=>[label(.12),number(earlier,.12),label(.54),number(later,.54)];
+  const samples=[pair('$30','$11'),pair('$30','$11'),pair('$23','$14'),pair('$23','$14')]
+    .map((lines,time)=>({time,lines}));
+  const changes=resolveVisibleValueTransitions(samples,'When did observed total change?',1);
+  assert.equal(changes.hits.length,2);
+  assert.deepEqual(changes.choices.map(choice=>[choice.earlier,choice.later,choice.before.time,choice.after.time]),
+    [['$30','$23',1,2],['$11','$14',1,2]]);
+  const count=query=>resolveVisibleValueTransitions(samples,query,1).choices.length;
+  assert.equal(count('When did “observed total” change from $11 to $14?'),1);
+  assert.equal(count('When did observed total change from $23 to $30?'),0);
+  assert.equal(count('When did expected total change?'),0);
+  const gapped=samples.map(frame=>({...frame,time:frame.time+(frame.time>=2?5:0)}));
+  assert.equal(resolveVisibleValueTransitions(gapped,'When did observed total change?',1).choices.length,0);
+});
+
+test('a source text query retains distinctions in common mathematical notation',()=>{
+  assert.deepEqual(screenWords('x² ≠ (a/b) × √c'),['x','^','2','!=','(','a','/','b',')','*','√','c']);
+  assert.notDeepEqual(screenWords('a/b'),screenWords('a*b'));
+  assert.notDeepEqual(screenWords('v₁'),screenWords('v'));
 });

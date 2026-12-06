@@ -59,6 +59,17 @@ try {
   await page.locator('#compareNumbers').click();
   await page.locator('#afterFrame').waitFor({state:'visible'});
   console.log('Traced both displayed values and opened a comparison of their closest sampled source frames.');
+  await page.locator('#screenQuery').fill('When did observed total change from $30 to $23?');
+  await page.locator('#screenQuery').press('Enter');
+  const change=page.locator('#screenChangeChoices button').first();
+  await change.waitFor({state:'visible'});
+  assert.match(await change.textContent(),/\$30 → \$23/);
+  await change.click();
+  await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.includes('Visible value $23'));
+  await page.locator('#afterFrame').waitFor({state:'visible'});
+  await page.locator('#screenQuery').fill('When did expected total change?');
+  assert.equal(await page.locator('#screenChangeChoices button').count(),0);
+  console.log('A value-change question opens both displayed states and abstains on an absent label.');
   const video=page.locator('#player');
   await video.evaluate(player=>{player.currentTime=14;});
   await page.waitForFunction(()=>!document.querySelector('#player').seeking);

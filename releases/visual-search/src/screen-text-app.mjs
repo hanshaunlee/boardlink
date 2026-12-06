@@ -7,36 +7,109 @@ function clearScreenText() {
   el('screenQuery').value='';
   el('screenExampleTask').hidden=true;
   el('screenHits').replaceChildren();
+  el('screenChangeChoices').replaceChildren();
+  el('screenChanges').hidden=true;
   message('screenStatus','');
 }
+const screenRows=new WeakMap();
+
+function screenHitPosition([l,t,r,b]) {
+  const x=(l+r)*.5,y=(t+b)*.5;
+  const vertical=y<.34?'Top':y>.66?'Bottom':'Middle';
+  const horizontal=x<.34?'left':x>.66?'right':'center';
+  return vertical+' '+horizontal;
+}
+
+function sameScreenHit(previous,source,scope,query,hit) {
+  if(previous?.source!==source||previous.scope!==scope||previous.query!==query) return false;
+  if(hit.start>previous.hit.end||hit.end<previous.hit.start) return false;
+  return textTrackDistance(previous.hit.peak.box,hit.peak.box)<.045;
+}
+
+function renderValueTransitions(source,result) {
+  const panel=el('screenChanges');
+  const caption=el('screenChangeStatus');
+  const list=el('screenChangeChoices');
+  list.replaceChildren();
+  panel.hidden=result.request.type!=='transition';
+  if(panel.hidden)return;
+  if(ocrJob||!result.choices.length){
+    caption.textContent=ocrJob?'Looking for both displayed states…':'No repeated change found in the sampled frames.';
+    return;
+  }
+  caption.textContent='Open the source frames for a displayed-value change.';
+  for(const choice of result.choices.slice(0,12)){
+    const name=choice.earlier+' → '+choice.later;
+    const control=button('',async ()=>{
+      if(active!==source)return;
+      const peak={...choice.after,text:choice.later,kind:'screen',isNumber:true};
+      await activateResult(source,{start:choice.after.time,end:choice.after.time,peak},control,true);
+      if(active!==source||pickedMoment?.peak!==peak)return;
+      setPair({before:choice.before.time,after:choice.after.time,beforeBox:choice.before.box,
+        afterBox:choice.after.box,origin:'review',prompt:choice.label.slice(0,160)},true);
+      el('zoomPair').click();
+    });
+    control.className='screen-hit';
+    const at=document.createElement('time'),description=document.createElement('span');
+    at.textContent=clock(choice.before.time)+' – '+clock(choice.after.time);
+    description.textContent=name;
+    if(result.choices.some(other=>Math.hypot(other.position[0]-choice.position[0],other.position[1]-choice.position[1])>.06)){
+      description.textContent+=' · '+screenHitPosition(choice.after.labelBox);
+    }
+    control.append(at,description);
+    list.append(control);
+  }
+}
+
 function renderScreenText() {
-  const source=active, query=el('screenQuery').value;
-  const holder=el('screenHits');
-  holder.replaceChildren();
+  const source=active,query=el('screenQuery').value,holder=el('screenHits');
   const scope=source?.screenView;
-  if(!scope?.samples.length || !query.trim()) return;
-  const hits=findScreenText(screenSamples(scope),query,scope.step);
+  if(!scope?.samples.length||!query.trim()) {
+    if(holder.childElementCount) holder.replaceChildren();
+    el('screenChanges').hidden=true;
+    return;
+  }
+  const result=resolveVisibleValueTransitions(screenSamples(scope),query,scope.step,!ocrJob);
+  renderValueTransitions(source,result);
+  const {hits}=result,lookup=result.request.label;
   if(!hits.length) {
-    const empty=document.createElement('p');
+    const empty=holder.firstElementChild?.tagName==='P' ? holder.firstElementChild : document.createElement('p');
     empty.textContent=ocrJob?'No match in frames read so far.':scope.key==='full'
       ?'No matching text in the sampled frames. Pause near the moment and try Search nearby.'
       :'No matching text near here. For small words, mark the part of the frame that contains them and search again.';
-    holder.append(empty);
+    if(empty.parentElement!==holder) holder.replaceChildren(empty);
     return;
   }
-  for(const hit of hits) {
-    const {time,text,approximate}=hit.peak;
-    const row=button('',async()=>{
+  const focused=document.activeElement,prior=[...holder.children],used=new Set();
+  const rows=hits.map(hit=>{
+    let row=prior.find(node=>!used.has(node)&&sameScreenHit(screenRows.get(node),source,scope,lookup,hit));
+    if(!row) {
+      row=button('',()=>{});
+      row.className='screen-hit';
+      row.append(document.createElement('time'),document.createElement('span'));
+    }
+    used.add(row);
+    screenRows.set(row,{source,scope,query:lookup,hit});
+    row.onclick=()=>{
       if(active!==source) return;
-      await activateResult(source,{...hit,peak:{...hit.peak,kind:'screen',lookup:query,ocrScope:scope}},row,true);
-    });
-    row.className='screen-hit';
-    const timestamp=document.createElement('time'); timestamp.textContent=clock(time);
-    const snippet=document.createElement('span'); snippet.textContent=text+(approximate?' · Possible reading':'');
-    row.setAttribute('aria-pressed','false');
-    row.append(timestamp,snippet);
-    holder.append(row);
+      return activateResult(source,{...hit,peak:{...hit.peak,kind:'screen',lookup,ocrScope:scope}},row,true);
+    };
+    const confidence=hit.peak.approximate?' · Possible reading':'';
+    const nearby=hits.some(other=>other!==hit&&other.start<=hit.end&&other.end>=hit.start);
+    const location=nearby?' · '+screenHitPosition(hit.peak.box):'';
+    row.children[0].textContent=clock(hit.peak.time);
+    row.children[1].textContent=hit.peak.text+confidence+location;
+    const peak=pickedMoment?.source===source?pickedMoment.peak:null;
+    const pressed=peak?.ocrScope===scope&&peak.lookup===lookup&&peak.time>=hit.start&&peak.time<=hit.end&&
+      textTrackDistance(peak.box,hit.peak.box)<.045;
+    row.setAttribute('aria-pressed',String(pressed));
+    return row;
+  });
+  for(const node of prior) if(!used.has(node)) node.remove();
+  for(const [index,row] of rows.entries()) {
+    if(holder.children[index]!==row) holder.insertBefore(row,holder.children[index]??null);
   }
+  if(used.has(focused)&&focused!==document.activeElement) focused.focus({preventScroll:true});
 }
 el('screenQuery').oninput=renderScreenText;
 el('screenStop').onclick=()=>ocrJob?.abort();

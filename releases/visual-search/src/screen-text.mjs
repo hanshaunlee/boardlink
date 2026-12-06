@@ -1,5 +1,17 @@
+const raisedDigits={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+
 export function screenWords(value) {
-  return value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('−','-').replaceAll('≤','<=').replaceAll('≥','>=').match(/<=|>=|[\p{L}]+|\p{N}+(?:[.,]\p{N}+)*|[-+*=<>^]/gu) ?? [];
+  const text=value.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/gu,run=>' ^ '+[...run].map(symbol=>raisedDigits[symbol]).join(''))
+    .replaceAll('≠','!=')
+    .normalize('NFKD')
+    .replace(/\p{M}/gu,'')
+    .toLowerCase()
+    .replace(/[−–]/gu,'-')
+    .replace(/[×·]/gu,'*')
+    .replace(/[÷∕⁄]/gu,'/')
+    .replaceAll('≤','<=')
+    .replaceAll('≥','>=');
+  return text.match(/<=|>=|!=|[\p{L}]+|\p{N}+(?:[.,]\p{N}+)*|[-+*/=<>^()[\]{}|√∞]/gu)??[];
 }
 
 // Keep short tokens strict. A single insertion, deletion, or substitution
@@ -33,26 +45,60 @@ function textMatchesInFrame(frame,wanted) {
       const focusBoxes=focus?.every(Boolean) ? focus.filter((box,i)=>i===0||box!==focus[i-1]) : [];
       const box=focusBoxes.length ? focusBoxes.reduce(([l,t,r,b],[x,y,u,v])=>[Math.min(l,x),Math.min(t,y),Math.max(r,u),Math.max(b,v)],[1,1,0,0]) : line.box;
       matches.push({...line,lineBox:line.box,time:frame.time,score:exact/wanted.length+.1*line.confidence,
-        box,focusBoxes,approximate:exact!==wanted.length,endWord:i+wanted.length});
+        box,focusBoxes,approximate:exact!==wanted.length,startWord:i,endWord:i+wanted.length});
     }
   }
   return matches;
 }
 
+function textTrackDistance(earlier,later) {
+  const [al,at,ar,ab]=earlier,[bl,bt,br,bb]=later;
+  const width=Math.min(ar-al,br-bl),height=Math.min(ab-at,bb-bt);
+  if(width<=0||height<=0) return Infinity;
+  const dy=Math.abs((at+ab-bt-bb)*.5),dx=Math.abs((al+ar-bl-br)*.5);
+  if(dy>Math.max(.017,height*.75)||dx>Math.max(.035,width*.55)) return Infinity;
+  const intersects= Math.max(0,Math.min(ar,br)-Math.max(al,bl))*
+    Math.max(0,Math.min(ab,bb)-Math.max(at,bt));
+  const overlap=intersects/Math.min((ar-al)*(ab-at),(br-bl)*(bb-bt));
+  return dx+dy+(1-overlap)*.02;
+}
+
 export function findScreenText(samples,query,step,limit=80) {
-  const wanted=screenWords(query).slice(0,10);
+  const wanted=screenWords(query);
   if(!wanted.length) return [];
   const groups=[];
+  let recent=[];
   for(const frame of samples) {
-    const best=textMatchesInFrame(frame,wanted).reduce((previous,match)=>!previous||match.score>previous.score?match:previous,null);
-    if(!best) continue;
-    const last=groups.at(-1);
-    if(last && frame.time-last.end<=step*1.12) {
-      last.end=frame.time;
-      if(best.score>last.peak.score) last.peak=best;
-    } else groups.push({start:frame.time,end:frame.time,peak:best});
+    recent=recent.filter(group=>frame.time-group.end<=step*1.12);
+    const candidates=textMatchesInFrame(frame,wanted).sort((a,b)=>b.score-a.score);
+    // Several occurrences of the same query can be visible at the same time.
+    // Keep all distinct positions available as independently clickable evidence.
+    const distinct=[];
+    for(const match of candidates) {
+      if(!distinct.some(other=>textTrackDistance(other.box,match.box)<.006)) distinct.push(match);
+    }
+    const proposals=[];
+    for(const group of recent) for(const match of distinct) {
+      const distance=textTrackDistance(group.lastBox,match.box);
+      if(Number.isFinite(distance)) proposals.push({group,match,distance});
+    }
+    proposals.sort((a,b)=>a.distance-b.distance || b.match.score-a.match.score);
+    const usedGroups=new Set(),usedMatches=new Set();
+    for(const {group,match} of proposals) {
+      if(usedGroups.has(group)||usedMatches.has(match)) continue;
+      usedGroups.add(group);usedMatches.add(match);
+      group.end=frame.time;
+      group.lastBox=match.box;
+      if(match.score>group.peak.score) group.peak=match;
+    }
+    for(const peak of distinct) {
+      if(usedMatches.has(peak)) continue;
+      const group={start:frame.time,end:frame.time,peak,lastBox:peak.box};
+      groups.push(group);recent.push(group);
+    }
   }
-  return groups.sort((a,b)=>b.peak.score-a.peak.score || a.start-b.start).slice(0,limit);
+  return groups.sort((a,b)=>b.peak.score-a.peak.score || a.start-b.start).slice(0,limit)
+    .map(({start,end,peak})=>({start,end,peak}));
 }
 
 function displayedNumber(text) {
@@ -62,42 +108,63 @@ function displayedNumber(text) {
 }
 function centerBox([l,t,r,b]) { return [(l+r)/2,(t+b)/2]; }
 
+function valueBounds(boxes) {
+  const found=boxes.filter(Boolean);
+  if(!found.length)return null;
+  return found.reduce(([left,top,right,bottom],[l,t,r,b])=>[
+    Math.min(left,l),Math.min(top,t),Math.max(right,r),Math.max(bottom,b)
+  ],[1,1,0,0]);
+}
+
 function nearbyNumber(frame,label) {
-  const candidates=[];
-  const box=label.box;
-  const after=label.wordTexts?.slice(label.endWord)??[];
-  if(after.length && after.length<=2) {
-    const direct=displayedNumber([...new Set(after)].join(' '));
-    const target=label.wordBoxes?.[label.endWord];
-    if(direct&&target) candidates.push({number:direct,box:target,rank:0,confidence:label.confidence});
+  const candidates=[],box=label.box;
+  function inline(start,end,separatorAtStart=false) {
+    const words=label.wordTexts?.slice(start,end)??[];
+    const first=separatorAtStart&&words[0]==='='?1:0;
+    if(words.length-first<1||words.length-first>2)return;
+    const number=displayedNumber([...new Set(words.slice(first))].join(' '));
+    const bounds=valueBounds(label.wordBoxes?.slice(start+first,end)??[]);
+    if(number&&bounds)candidates.push({number,box:bounds,rank:0,confidence:label.confidence});
   }
-  const h=box[3]-box[1];
+  inline(label.endWord,label.words.length,true);
+  inline(0,label.startWord);
+  const [left,top,right,bottom]=box;
+  const rowHeight=bottom-top,center=(left+right)*.5;
   for(const line of frame.lines) {
     const value=displayedNumber(line.text);
-    if(!value||line.confidence<.50) continue;
+    if(!value||line.confidence<.50)continue;
     const [l,t,r,b]=line.box;
-    const yGap=t-box[3],xGap=l-box[2];
-    const verticalOverlap=Math.min(b,box[3])-Math.max(t,box[1]);
-    if(verticalOverlap>Math.min(h,b-t)*.33 && xGap>=-.005 && xGap<=.14) {
-      candidates.push({number:value,box:line.box,rank:.015+Math.max(0,xGap),confidence:line.confidence});
+    const rowOverlap=Math.min(b,bottom)-Math.max(t,top);
+    const aboveOrBelow=Math.abs((b+t-bottom-top)*.5);
+    const rightGap=l-right,leftGap=left-r;
+    const horizontalGap=Math.max(rightGap,leftGap);
+    if(rowOverlap>Math.min(rowHeight,b-t)*.33&&horizontalGap>=-.005&&horizontalGap<=.14) {
+      const gapStart=rightGap>leftGap?right:r,gapEnd=rightGap>leftGap?l:left;
+      const blocked=frame.lines.some(other=>other!==line&&other.box[0]>=gapStart-.002&&other.box[2]<=gapEnd+.002&&
+        Math.abs((other.box[1]+other.box[3]-top-bottom)*.5)<Math.max(.016,aboveOrBelow+.012)&&
+        other.words.some(token=>/\p{L}/u.test(token)));
+      if(!blocked)candidates.push({number:value,box:line.box,rank:.015+Math.max(0,horizontalGap),confidence:line.confidence});
       continue;
     }
-    const xAlignment=Math.abs(l-box[0]);
-    if(yGap<-.002||yGap>Math.min(.14,Math.max(.047,h*3.75))||xAlignment>.036) continue;
-    const blocked=frame.lines.some(other=>other!==line&&other.box[1]>=box[3]-.003&&other.box[3]<=t+.002&&
-      other.box[0]<box[2]&&other.box[2]>box[0]&&other.words.some(token=>/\p{L}/u.test(token)));
-    if(!blocked) candidates.push({number:value,box:line.box,rank:.02+yGap+2*xAlignment,confidence:line.confidence});
+    const below=t-bottom;
+    const alignment=Math.min(Math.abs(l-left),Math.abs((l+r)*.5-center));
+    const shared=Math.min(r,right)-Math.max(l,left);
+    if(below<-.002||below>Math.min(.14,Math.max(.047,rowHeight*3.75))||
+      alignment>.032||shared<Math.min(r-l,right-left)*.38)continue;
+    const blocked=frame.lines.some(other=>other!==line&&other.box[1]>=bottom-.003&&other.box[3]<=t+.002&&
+      other.box[0]<right&&other.box[2]>left&&other.words.some(token=>/\p{L}/u.test(token)));
+    if(!blocked)candidates.push({number:value,box:line.box,rank:.02+below+2*alignment,confidence:line.confidence});
   }
   candidates.sort((a,b)=>a.rank-b.rank);
   const [best,other]=candidates;
-  if(!best||(other&&other.number.identity!==best.number.identity&&other.rank-best.rank<.015)) return null;
+  if(!best||(other&&other.number.identity!==best.number.identity&&other.rank-best.rank<.015))return null;
   return best;
 }
 
 // Track a repeating label in a fixed part of the frame. Require a recurring
 // nearby value, with the same layout, before presenting a change.
 export function trackNearbyNumbers(samples,query,anchor,step) {
-  const wanted=screenWords(query).slice(0,10);
+  const wanted=screenWords(query);
   if(!wanted.length||!anchor?.focusBoxes?.length) return [];
   const [anchorX,anchorY]=centerBox(anchor.box);
   const runs=[];
@@ -176,4 +243,49 @@ function relativeTextBox(box,width,height,[l,t,r,b]) {
   const bounds=[box.x0/width,box.y0/height,box.x1/width,box.y1/height].map(value=>Math.max(0,Math.min(1,value)));
   if(!bounds.every(Number.isFinite)||bounds[2]<=bounds[0]||bounds[3]<=bounds[1]) return null;
   return [l+bounds[0]*(r-l),t+bounds[1]*(b-t),l+bounds[2]*(r-l),t+bounds[3]*(b-t)];
+}
+
+
+function readReviewIntent(input) {
+  const raw=input.trim().replace(/[.?!]+$/u,'').trim();
+  const command=raw.match(/^(?:when did|find when)\s+(.+?)\s+(?:change|changed|switch|switched|go|went)\s+from\s+(.+?)\s+to\s+(.+)$/iu);
+  if(command) {
+    const [,phrase,earlier,later]=command;
+    const before=displayedNumber(earlier),after=displayedNumber(later);
+    const label=phrase.replace(/^["“]|["”]$/gu,'').trim();
+    if(label&&before&&after&&before.identity!==after.identity) {
+      return {type:'transition',label,earlier:before.identity,later:after.identity};
+    }
+  }
+  const open=raw.match(/^(?:when did\s+(.+?)\s+change|find when\s+(.+?)\s+(?:change|changes|changed))$/iu);
+  if(open) {
+    const label=(open[1]??open[2]).replace(/^["“]|["”]$/gu,'').trim();
+    if(label)return {type:'transition',label};
+  }
+  return {type:'words',label:input.trim()};
+}
+
+export function resolveVisibleValueTransitions(samples,query,step,resolveChanges=true) {
+  const request=readReviewIntent(query);
+  const hits=findScreenText(samples,request.label,step);
+  if(request.type==='words'||!resolveChanges)return {request,hits,choices:[]};
+  const distinct=[];
+  for(const hit of hits) {
+    if(hit.peak.approximate||!hit.peak.focusBoxes.length)continue;
+    const [x,y]=centerBox(hit.peak.box);
+    const same=distinct.some(other=>textTrackDistance(other.peak.box,hit.peak.box)<.02);
+    if(!same)distinct.push({x,y,peak:hit.peak});
+  }
+  const choices=[];
+  for(const subject of distinct) {
+    const states=trackNearbyNumbers(samples,request.label,subject.peak,step);
+    for(let i=1;i<states.length;i++) {
+      const [before,after]=states.slice(i-1,i+1);
+      const gap=after.start-before.end;
+      if(before.identity===after.identity||gap>step*2.12)continue;
+      if(request.earlier&&(before.identity!==request.earlier||after.identity!==request.later))continue;
+      choices.push({label:request.label,earlier:before.value,later:after.value,before:before.last,after:after.first,position:[subject.x,subject.y]});
+    }
+  }
+  return {request,hits,choices:choices.sort((a,b)=>b.after.time-a.after.time)};
 }

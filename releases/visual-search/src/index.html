@@ -128,12 +128,16 @@
           <div class="actions query-actions"><button id="firstMatch" hidden>Earliest matching frame</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
         </section>
         <section id="screenTools" class="screen-text" aria-label="Search words on screen">
-          <p id="screenExampleTask" class="screen-example-task" hidden>Find “observed total,” then check how its value changed.</p>
+          <p id="screenExampleTask" class="screen-example-task" hidden>Enter “When did observed total change?” to compare the original frames.</p>
           <form id="screenQueryForm">
-            <label class="finder-field" for="screenQuery">Words to find <input id="screenQuery" type="search" maxlength="130" placeholder="e.g. observed total" autocomplete="off" required></label>
+            <label class="finder-field" for="screenQuery">Words or value changes <input id="screenQuery" type="search" maxlength="130" placeholder="When did observed total change?" autocomplete="off" required></label>
             <div class="actions"><button id="screenIndex" class="primary" type="submit">Find on screen</button><button id="screenNearby" type="submit" title="Read more frames near the playhead and use any area you marked">Search nearby</button><button id="screenStop" type="button" hidden>Stop</button></div>
           </form>
           <p id="screenStatus" role="status" aria-live="polite"></p>
+          <section id="screenChanges" aria-label="Changes in displayed values" hidden>
+            <p id="screenChangeStatus" role="status"></p>
+            <div id="screenChangeChoices"></div>
+          </section>
           <div id="screenHits" aria-label="Text matches"></div>
         </section>
         </div>
