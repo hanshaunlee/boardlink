@@ -84,3 +84,10 @@ test('a source text query retains distinctions in common mathematical notation',
   assert.notDeepEqual(screenWords('a/b'),screenWords('a*b'));
   assert.notDeepEqual(screenWords('v₁'),screenWords('v'));
 });
+
+test('long text scans read across the timeline before filling the same sample grid',()=>{
+  const {times,step}=screenScanPlan(160);
+  assert.equal(step,2.5);
+  assert.deepEqual(times.slice(0,5),[0,157.5,77.5,37.5,117.5]);
+  assert.deepEqual([...times].sort((a,b)=>a-b),Array.from({length:64},(_,i)=>i*2.5));
+});

@@ -4472,11 +4472,26 @@ function trackNearbyNumbers(samples,query,anchor,step) {
   }).slice(0,24);
 }
 
+// Visit the timeline broadly before reading every interval. The completed
+// index contains exactly the same timestamps as a chronological scan.
+function prioritizeScreenSamples(times) {
+  if(times.length<=24) return times;
+  const planned=[times[0],times.at(-1)],pending=[[1,times.length-2]];
+  for(let i=0;i<pending.length;i++) {
+    const [first,last]=pending[i],center=Math.floor((first+last)/2);
+    planned.push(times[center]);
+    if(center>first) pending.push([first,center-1]);
+    if(center<last) pending.push([center+1,last]);
+  }
+  return planned;
+}
+
 function screenScanPlan(duration,at=null) {
   const last=Math.max(0,duration-.05);
   if(at===null) {
     const step=Math.max(2.5,duration/120);
-    return {step,times:Array.from({length:Math.floor(last/step)+1},(_,i)=>i*step)};
+    const times=Array.from({length:Math.floor(last/step)+1},(_,i)=>i*step);
+    return {step,times:prioritizeScreenSamples(times)};
   }
   // The paused frame is available first. Scan nearby timestamps outwards.
   const pivot=Math.min(last,Math.max(0,at));
