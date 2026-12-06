@@ -111,4 +111,25 @@ try {
   assert.equal(await page.locator('#momentProof').isVisible(),false);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   console.log('The caption demo used the same search and source replay as an imported recording.');
+  await page.getByRole('button',{name:'Math checker',exact:true}).click();
+  const mode=page.locator('#mathMode'),mathA=page.locator('#mathA'),mathB=page.locator('#mathB');
+  const cases=[
+    ['relation','(x^2-1)/(x-1)=2','x+1=2',/Different solution sets. At x = 1/],
+    ['relation','(x+2)*(x-3)/(x+2)<=0','x<=3',/Different solution sets. At x = -2/],
+    ['derivative','(x^2-1)/(x-1)','1',/Their domains differ at x = 1/],
+    ['derivative','1/(x-2)','-1/(x-2)^2',/Correct derivative/],
+    ['convex','1\/3,1\/3;1\/3,1\/3','',/Positive semidefinite and singular/],
+    ['convex','1,2;2,1','',/principal minor on indices 1, 2 is -3/],
+    ['row','2,1,5;1,-1,4','3,0,9',/Exact row combination/],
+    ['row','2,1,5;1,-1,4','3,0,10',/Outside the row span/],
+  ];
+  for(const [kind,left,right,expected] of cases) {
+    await mode.selectOption(kind);
+    await mathA.fill(left);
+    if(right) await mathB.fill(right);
+    await page.getByRole('button',{name:'Run check',exact:true}).click();
+    assert.match(await page.locator('#mathResult').textContent(),expected);
+  }
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+  console.log('Checked rational equations, inequalities, derivatives, Hessians and augmented rows through the offline math form.');
 } finally {await browser.close();}
