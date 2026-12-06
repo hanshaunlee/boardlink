@@ -1,0 +1,179 @@
+[
+  {
+    "source": "calc",
+    "tasks": [
+      {
+        "query": "separator options",
+        "valid": [
+          [
+            91,
+            148
+          ]
+        ],
+        "box": [
+          0.14,
+          0.29,
+          0.27,
+          0.34
+        ]
+      },
+      {
+        "query": "merge delimiters",
+        "valid": [
+          [
+            91,
+            148
+          ]
+        ],
+        "box": [
+          0.18,
+          0.47,
+          0.32,
+          0.52
+        ]
+      },
+      {
+        "query": "detect special numbers",
+        "valid": [
+          [
+            91,
+            148
+          ]
+        ],
+        "box": [
+          0.17,
+          0.585,
+          0.35,
+          0.63
+        ]
+      },
+      {
+        "query": "pivot chart",
+        "valid": []
+      }
+    ],
+    "url": "https://commons.wikimedia.org/wiki/File:LibreOffice_Calc_%E2%80%93-_Importing_Data.webm",
+    "author": "Rich Lewis",
+    "sha256": "0d556d20ac4d1f3dee0c80559f295f6bcccab2d2e6db3dfd46e7b63f74aee01b"
+  },
+  {
+    "source": "editor",
+    "tasks": [
+      {
+        "query": "isn't this weird",
+        "valid": [
+          [
+            21.5,
+            23.3
+          ]
+        ],
+        "box": [
+          0.14,
+          0.57,
+          0.28,
+          0.61
+        ],
+        "focus": {
+          "at": 24,
+          "box": [
+            0.13,
+            0.53,
+            0.48,
+            0.63
+          ]
+        }
+      },
+      {
+        "query": "publish changes",
+        "valid": [
+          [
+            0,
+            36
+          ]
+        ],
+        "box": [
+          0.73,
+          0.07,
+          0.86,
+          0.13
+        ],
+        "focus": {
+          "at": 24,
+          "box": [
+            0.7,
+            0.055,
+            0.88,
+            0.137
+          ]
+        }
+      },
+      {
+        "query": "pending deployment",
+        "valid": []
+      }
+    ],
+    "url": "https://commons.wikimedia.org/wiki/File:Screen_recording_2024-05-15_09.05.57.webm",
+    "author": "Cocobb8",
+    "sha256": "37eedf888872d1a408ea8d4fdb0ee9cf202e08dd8c6d25ceca79d7586bcf4f5c"
+  },
+  {
+    "source": "blender",
+    "tasks": [
+      {
+        "query": "3-D Model",
+        "valid": [
+          [
+            201.8,
+            209.4
+          ]
+        ],
+        "box": [
+          0.05,
+          0.03,
+          0.3,
+          0.13
+        ],
+        "focus": {
+          "at": 203,
+          "box": [
+            0.04,
+            0.04,
+            0.54,
+            0.15
+          ]
+        }
+      },
+      {
+        "query": "cylinder projection",
+        "valid": [
+          [
+            215,
+            257
+          ]
+        ],
+        "box": [
+          0.55,
+          0.263,
+          0.66,
+          0.296
+        ],
+        "focus": {
+          "at": 242,
+          "box": [
+            0.54,
+            0.067,
+            0.7,
+            0.5
+          ]
+        }
+      },
+      {
+        "query": "quadratic loss",
+        "valid": []
+      }
+    ],
+    "url": "https://commons.wikimedia.org/wiki/File:UV_Unwrapping_-_Blender_2.80_Fundamentals.webm",
+    "author": "Dillon Gu and Blender Foundation",
+    "sha256": "655721f8e23dfaebae2cae43a83954814cd418077e1827511bc0c5ddfe784c21"
+  }
+]

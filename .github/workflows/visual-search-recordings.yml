@@ -1,0 +1,40 @@
+name: BoardLink real recordings
+on:
+  push:
+    paths:
+      - '.github/workflows/visual-search-recordings.yml'
+      - 'releases/visual-search/tests/review-real-recordings.mjs'
+      - 'releases/visual-search/tests/real-recording-tasks.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recordings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: releases/visual-search
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node build.mjs && npm install --ignore-scripts --no-audit --no-fund
+      - name: Fetch the original public test inputs
+        run: |
+          recording_dir="$RUNNER_TEMP/boardlink-recordings"
+          mkdir -p "$recording_dir"
+          curl --fail --location --retry 3 --max-time 180 --user-agent 'BoardLinkResearch/1.0 (https://github.com/hanshaunlee/boardlink)' 'https://upload.wikimedia.org/wikipedia/commons/d/db/LibreOffice_Calc_%E2%80%93-_Importing_Data.webm' -o "$recording_dir/calc.webm"
+          curl --fail --location --retry 3 --max-time 180 --user-agent 'BoardLinkResearch/1.0 (https://github.com/hanshaunlee/boardlink)' 'https://upload.wikimedia.org/wikipedia/commons/a/a0/Screen_recording_2024-05-15_09.05.57.webm' -o "$recording_dir/editor.webm"
+          curl --fail --location --retry 3 --max-time 180 --user-agent 'BoardLinkResearch/1.0 (https://github.com/hanshaunlee/boardlink)' 'https://upload.wikimedia.org/wikipedia/commons/5/5f/UV_Unwrapping_-_Blender_2.80_Fundamentals.webm' -o "$recording_dir/blender.webm"
+      - name: Measure source-evidence tasks from the offline app
+        run: node tests/review-real-recordings.mjs "$RUNNER_TEMP/boardlink-recordings" | tee "$RUNNER_TEMP/recording-results.jsonl"
+        env:
+          BOARDLINK_CHROME: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boardlink-recording-results
+          path: ${{ runner.temp }}/recording-results.jsonl
+          retention-days: 14
