@@ -3720,7 +3720,10 @@ function resetMatches() {
   el('moreMatches').hidden=el('showFirstAnchor').hidden=el('compareAnchors').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=true;
   const holder=el('queryHits');
-  for(const canvas of holder.querySelectorAll('canvas')) canvas.width=canvas.height=0;
+  for(const card of holder.children) {
+    const canvas=card.children[0];
+    if(canvas) canvas.width=canvas.height=0;
+  }
   holder.replaceChildren();
   el('replayMatch').hidden=el('traceMatch').hidden=el('refineMatch').hidden=el('saveMatch').hidden=true;
 }
