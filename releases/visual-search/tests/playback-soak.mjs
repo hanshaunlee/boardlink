@@ -22,6 +22,7 @@ try {
   }
   observe(page);
   await page.goto(app);
+  let session=await context.newCDPSession(page);
   while(Date.now()<deadline) {
     const mode=seen%7,last=Date.now();
     try {
@@ -61,14 +62,17 @@ try {
       assert.ok(Math.abs(time-17)<=2,time);
       await page.locator('#nextCue').click();
       await page.waitForFunction(previous=>document.querySelector('#player').currentTime>previous+.025, time);
-      console.log(JSON.stringify({trial:seen,mode,seconds:(Date.now()-last)/1000,time}));
+      const memory=seen%10===0 ? await session.send('Runtime.getHeapUsage') : undefined;
+      console.log(JSON.stringify({trial:seen,mode,seconds:(Date.now()-last)/1000,time,memory}));
     } catch(error) {
       faults.push({trial:seen,mode,message:error.message});
       console.log(JSON.stringify({trial:seen,mode,error:error.message}));
+      await session.detach().catch(()=>{});
       await page.close().catch(()=>{});
       page=await context.newPage();
       observe(page);
       await page.goto(app);
+      session=await context.newCDPSession(page);
     }
     seen++;
     if(faults.length>=10) break;

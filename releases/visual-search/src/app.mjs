@@ -93,7 +93,7 @@ function queuedStill(source, at, size) {
     await seek(source.reader, at, source.life.signal);
     return snap(source.reader, size);
   });
-  source.stills = work.catch(() => {});
+  source.stills = work.then(() => {}, () => {});
   return work;
 }
 
@@ -123,6 +123,7 @@ async function openRecording(file, {sample = null} = {}) {
       clearVisualSearch();
       clearScreenText();
       active.life.abort();
+      active.pictureFrames?.clear();
       active.scan?.abort();
       active.mapScan?.abort();
       unload(active.reader);

@@ -2471,7 +2471,7 @@ function queuedStill(source, at, size) {
     await seek(source.reader, at, source.life.signal);
     return snap(source.reader, size);
   });
-  source.stills = work.catch(() => {});
+  source.stills = work.then(() => {}, () => {});
   return work;
 }
 
@@ -2501,6 +2501,7 @@ async function openRecording(file, {sample = null} = {}) {
       clearVisualSearch();
       clearScreenText();
       active.life.abort();
+      active.pictureFrames?.clear();
       active.scan?.abort();
       active.mapScan?.abort();
       unload(active.reader);
@@ -3718,7 +3719,9 @@ function resetMatches() {
   pickedMoment=null; earliestGroup=null; resultGroups=[];
   el('moreMatches').hidden=el('showFirstAnchor').hidden=el('compareAnchors').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=true;
-  el('queryHits').replaceChildren();
+  const holder=el('queryHits');
+  for(const canvas of holder.querySelectorAll('canvas')) canvas.width=canvas.height=0;
+  holder.replaceChildren();
   el('replayMatch').hidden=el('traceMatch').hidden=el('refineMatch').hidden=el('saveMatch').hidden=true;
 }
 function clearVisualSearch() {
@@ -3801,7 +3804,9 @@ function appendMatchCards(source) {
       thumb.getContext('2d').putImageData(pixels,0,0);
       outlineFrame(thumb,peak.box);
     } else {
-      queuedStill(source,peak.time,240).then(still=>drawComparison(thumb,still,peak.box,false)).catch(()=>{});
+      queuedStill(source,peak.time,240).then(still=>{
+        if(thumb.isConnected) drawComparison(thumb,still,peak.box,false);
+      }).catch(()=>{});
     }
   }
   el('moreMatches').hidden=holder.children.length>=resultGroups.length;
@@ -3846,6 +3851,7 @@ async function runPictureSearch(dense=false) {
   const {times,step}=windows ? captionSearchGrid(source.duration,windows,dense)
     : makeSearchGrid(source.duration,{...range,dense});
   if(!times.length) {
+    pictureJob=null;
     el('queryStop').hidden=true;
     message('queryStatus','No captions match those words in the selected range. Edit the words or search the full recording.');
     return;
@@ -3863,11 +3869,12 @@ async function runPictureSearch(dense=false) {
     }
     enableFastFrames();
     // Reuse decoded default-grid frames for the next query. Cache at regular
-    // intervals so coverage is even, with at most 64 MiB per open recording.
+    // intervals so coverage is even, with a hard limit on retained pixels.
+    const cacheLimit=8*1024*1024;
     source.pictureFrames ??= new Map();
     const dims=sampleDimensions(source.reader.videoWidth,source.reader.videoHeight);
     const bytesPerFrame=4*dims.width*dims.height;
-    const cacheStride=Math.max(1,Math.ceil(times.length*bytesPerFrame/(64*1024*1024)));
+    const cacheStride=Math.max(1,Math.ceil(times.length*bytesPerFrame/cacheLimit));
     const missing=times.filter(time=>!source.pictureFrames.has(Math.round(time*1e6)));
     pictures=sampledPictures(source.file,missing,job.signal);
     let previewShown=false;
@@ -3881,7 +3888,10 @@ async function runPictureSearch(dense=false) {
         el('queryStatus').dataset.decoder=next.value.path;
         if(job!==pictureJob) return;
         if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
-        if(fullSearch && !dense && seen%cacheStride===0) source.pictureFrames.set(key,pixels);
+        if(fullSearch && !dense && seen%cacheStride===0 && (source.pictureBytes??0)+pixels.data.byteLength<=cacheLimit) {
+          source.pictureFrames.set(key,pixels);
+          source.pictureBytes=(source.pictureBytes??0)+pixels.data.byteLength;
+        }
       }
       const [hit,after]=await matcher.score(pixels,time);
       if(second) {
