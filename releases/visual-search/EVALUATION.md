@@ -45,3 +45,20 @@ https://openaccess.thecvf.com/content/CVPR2021/html/Hausler_Patch-NetVLAD_Multi-
 Segment-level video copy localization evaluates time overlap and repeated source material. BoardLink shows independently clickable matching intervals and tests a deliberate replay. The screenshot query, held-out footage and tests here are separate from VCSL.
 
 https://openaccess.thecvf.com/content/CVPR2022/html/He_A_Large-Scale_Comprehensive_Dataset_and_Copy-Overlap_Aware_Evaluation_Protocol_for_CVPR_2022_paper.html
+
+## Stanford EE364A audit replay
+
+This is a diagnostic on the earlier lecture-7 audit windows, using the official source and the archived v12 driver. The recording, excerpt and contact sheets were processed locally. The excerpt starts at source time 879 seconds and is 480 pixels wide. The original v12 driver was run once, then a copy was run with only its RGB-range neutrality condition disabled. Each proposed pair was checked against the source frames.
+
+| Earlier audit window | Frozen v12 | Neutrality condition disabled | Manual recovery in the current app |
+|---|---|---|---|
+| 984–1004 s, Schur denominator | Abstained | Suggested 998.12–1001.65 s. The denominator is already present in both frames. | Compared readable source frames at 984 and 998 s |
+| 1006–1026 s, term squared in place | Abstained | Abstained | Compared readable source frames at 1010 and 1018 s |
+| 893–910 s, pointing only | Abstained | Abstained | Control for the automatic audit |
+| 949–967 s, hard shot cut | Abstained | Abstained | Control for the automatic audit |
+
+The archived RGB condition removes visual evidence from the yellow-paper recording, but removing it alone did not recover either edit. A second probe of the current window scanner returned no denominator proposal and a late proposal after the square was already visible. The application therefore keeps manual recovery visible after the trace abstains. **More frames near selection** adds source frames half a second and a second and a half on each side, where available. It preserves earlier frame choices and does not promote a comparison to an automatic detection.
+
+The two manual comparisons ran through the built application's file-import, selection, trace, recovery and comparison entry points using FFmpeg-decoded source pixels. This checks the interaction and the two private source pairs. The independent browser suite uses redistributable recordings. The audit does not estimate generalization.
+
+[Stanford Engineering Everywhere, EE364A lecture 7](https://see.stanford.edu/Course/EE364A/89)
