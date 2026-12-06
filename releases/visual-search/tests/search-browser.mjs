@@ -42,7 +42,15 @@ try {
   await page.locator('#visualQuery').setInputFiles(file('mit-query.jpg'));
   await finished();
   assert.equal(await first.textContent(),best);
-  assert.equal(await page.locator('#outline').isVisible(),true);
+  assert.match(await page.locator('#matchContext').textContent(),/^Matching image at/);
+  const outline=page.locator('#outline');
+  if(await outline.isVisible()){
+    const share=await outline.evaluate(node=>{
+      const stage=node.parentElement.getBoundingClientRect(),mark=node.getBoundingClientRect();
+      return (mark.width*mark.height)/(stage.width*stage.height);
+    });
+    assert.ok(share<=.36,share);
+  }
   await page.locator('#nextCue').click();
   await page.waitForFunction(()=>document.querySelector('#liveCaption').textContent.includes('multiplier') && !document.querySelector('#player').seeking);
   assert.ok(await player.evaluate(v=>v.paused));

@@ -4,6 +4,7 @@ let nextImage=null, nextURL=null, nextRequest=0;
 let resultGroups=[], range={}, captionPhrase='', samplingStep=.125, earliestGroup, markingForSearch=false, traceAfterMark=false;
 function resetMatches() {
   pickedMoment=null; earliestGroup=null; resultGroups=[];
+  if(active?.boxOrigin==='result') {active.box=[...full];active.boxOrigin=null;syncArea();}
   el('moreMatches').hidden=el('showFirstAnchor').hidden=el('compareAnchors').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=el('momentReview').hidden=el('momentProof').hidden=el('returnMoment').hidden=true;
   const holder=el('queryHits');
@@ -58,7 +59,7 @@ async function activateResult(source, group, card, reveal=false) {
   try { await seek(video,group.peak.time,source.life.signal); }
   catch(error) { if (pickedMoment===selection && active===source) message('queryStatus',error.message); return; }
   if(active!==source || pickedMoment!==selection) return;
-  source.box=[...group.peak.box];
+  source.box=[...group.peak.box]; source.boxOrigin='result';
   syncArea(); updateCaption();
   if(reveal && window.matchMedia?.('(max-width: 700px)').matches) video.scrollIntoView({block:'nearest'});
   for(const id of ['queryHits','screenHits']) for(const other of el(id).children) {
@@ -256,6 +257,7 @@ async function runPictureSearch(dense=false) {
     const index=groups.findIndex(group=>chosen.peak.time>=group.start && chosen.peak.time<=group.end);
     if(index>=0) {
       pickedMoment={source,...groups[index],peak:chosen.peak};
+      source.box=[...chosen.peak.box]; source.boxOrigin='result'; syncArea();
       el('queryHits').children[index]?.setAttribute('aria-pressed','true');
       el('momentReview').hidden=el('returnMoment').hidden=el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
       el('refineMatch').hidden=samplingStep<=.125 || !!chosen.peak.earlier;
@@ -267,7 +269,7 @@ async function runPictureSearch(dense=false) {
     ? groups.length ? groups.length+' ordered '+(groups.length===1?'match':'matches') : 'No match in that order'
     : groups.length ? groups.length+' matching '+(groups.length===1?'interval':'intervals') : 'No close match';
   message('queryStatus',result+' · '+(completed?'sampled every '+Number(step.toFixed(3))+' s':'stopped after '+seen+' frames')
-    +(groups.length ? '. The outline marks the matched area.' : '. Try a larger crop from the recording.'));
+    +(groups.length ? '. Open a match to inspect the source.' : '. Try a larger crop from the recording.'));
   el('searchAgain').hidden=completed && (dense || step<=.125);
   message('searchAgain',dense && !completed?'Restart finer search':'Search every ⅛ second');
 }

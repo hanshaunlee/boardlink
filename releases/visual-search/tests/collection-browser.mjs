@@ -26,7 +26,7 @@ try {
   assert.match(await hit.textContent(),/^mit-visual-search\.mp4/);
   await hit.click();
   await page.locator('#workspace').waitFor({state:'visible'});
-  await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.includes('Matched area at'));
+  await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.includes('Matching image at'));
   const time=await page.locator('#player').evaluate(v=>v.currentTime);
   assert.ok(Math.abs(time-17)<=2,time);
   await page.locator('#replayMatch').click();

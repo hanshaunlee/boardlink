@@ -446,12 +446,12 @@ el('region').onclick = () => {
   el('areaForm').hidden = el('drawArea').hidden = false;
   paintOutline();
 };
-el('resetArea').onclick = () => { markingForSearch=false; traceAfterMark=false; cancelRevisionMark(); active.box = [...full]; syncArea(); closeArea(); };
+el('resetArea').onclick = () => { markingForSearch=false; traceAfterMark=false; cancelRevisionMark(); active.box = [...full]; active.boxOrigin=null; syncArea(); closeArea(); };
 el('areaForm').onsubmit = event => {
   event.preventDefault();
   const [a, b, c, d] = ['left', 'top', 'right', 'bottom'].map(id => Number(el(id).value) / 100);
   if (a + c > .96 || b + d > .96) { message('scanStatus', 'Leave at least 4% of the frame on each axis.'); return; }
-  active.box = [a, b, 1 - c, 1 - d];
+  active.box = [a, b, 1 - c, 1 - d]; active.boxOrigin='user';
   syncArea(); closeArea(); void completeMarkedSearch();
 };
 
@@ -473,7 +473,7 @@ el('drawArea').onpointermove = event => {
 };
 el('drawArea').onpointerup = () => {
   if (drawBox && drawBox[2] - drawBox[0] >= .04 && drawBox[3] - drawBox[1] >= .04) {
-    active.box = drawBox;
+    active.box = drawBox; active.boxOrigin='user';
     syncArea(); closeArea(); void completeMarkedSearch();
   } else {
     drawStart = drawBox = null;
