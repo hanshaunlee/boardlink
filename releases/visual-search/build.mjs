@@ -53,6 +53,8 @@ const script = [
   'const OCR_ENGLISH = '+JSON.stringify(ocrEnglish.toString('base64'))+';',
   (await read('src/screen-text.mjs')).replace(/^export /gm,''),
   await read('src/screen-text-app.mjs'),
+  (await read('src/source-evidence.mjs')).replace(/^export /gm,''),
+  await read('src/source-evidence-app.mjs'),
   (await read('src/edit-evidence.mjs')).replace(/^export /gm,''),
   (await read('src/moving-revision.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,''),
   await read('src/edit-evidence-app.mjs'),

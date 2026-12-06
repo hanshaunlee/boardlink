@@ -124,6 +124,7 @@ async function openRecording(file, {sample = null} = {}) {
     if (active) {
       clearVisualSearch();
       clearScreenText();
+      clearSourceEvidence();
       clearRevision();
       active.life.abort();
       active.pictureFrames?.clear();
@@ -214,12 +215,14 @@ el('lectureCooling').onclick = openCooling;
 
 function switchFindMode(mode) {
   for(const [kind,panel,buttonID] of [
-    ['screen','screenTools','modeScreen'],['caption','captionTools','modeCaption'],['picture','queryPanel','modePicture'],
+    ['evidence','evidenceTools','modeEvidence'],['screen','screenTools','modeScreen'],
+    ['caption','captionTools','modeCaption'],['picture','queryPanel','modePicture'],
   ]) {
     el(panel).hidden=kind!==mode;
     el(buttonID).setAttribute('aria-pressed',String(kind===mode));
   }
 }
+el('modeEvidence').onclick=()=>switchFindMode('evidence');
 el('modeScreen').onclick=()=>switchFindMode('screen');
 el('modeCaption').onclick=()=>switchFindMode('caption');
 el('modePicture').onclick=()=>switchFindMode('picture');

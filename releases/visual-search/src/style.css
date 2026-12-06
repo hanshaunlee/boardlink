@@ -280,7 +280,7 @@ dialog::backdrop { background: #17201abc; }
 .sample-frame button { min-height: 34px; padding: 5px 9px; }
 .layout { grid-template-columns: minmax(0,1.64fr) minmax(320px,1fr); }
 .finder { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 15px; }
-.finder-modes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; margin-block: 12px; border-bottom: 1px solid var(--line); }
+.finder-modes { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; margin-block: 12px; border-bottom: 1px solid var(--line); }
 .finder-modes button { min-width: 0; padding: 7px 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
 .finder-modes button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
 .finder-field { display: grid; gap: 4px; margin-block: 10px; font-size: .86rem; font-weight: 620; }
@@ -332,3 +332,7 @@ dialog::backdrop { background: #17201abc; }
 
 #screenChanges { margin: 10px 0 7px; }
 #screenChangeStatus { color: var(--muted); font-size: .83rem; margin-block: 0 5px; }
+
+#sourceEvidenceStatus { font-size: .84rem; color: var(--muted); }
+.source-evidence-row small { display: block; font-weight: 650; margin-bottom: 3px; color: var(--muted); }
+.source-evidence-row span { line-height: 1.35; }

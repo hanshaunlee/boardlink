@@ -72,10 +72,21 @@
         <div class="finder" aria-labelledby="finderTitle">
           <h2 id="finderTitle">Find in this recording</h2>
           <div class="finder-modes" role="group" aria-label="Search method">
+            <button id="modeEvidence" type="button" aria-pressed="false">Find evidence</button>
             <button id="modeScreen" type="button" aria-pressed="true">On-screen text</button>
             <button id="modeCaption" type="button" aria-pressed="false">Captions</button>
             <button id="modePicture" type="button" aria-pressed="false">Screenshot</button>
           </div>
+          <section id="evidenceTools" aria-label="Find evidence in this recording" hidden>
+            <form id="sourceEvidenceForm">
+              <label class="finder-field" for="sourceQuestion">What are you looking for?
+                <input id="sourceQuestion" type="search" maxlength="250" placeholder="Where do they explain the pivot?" autocomplete="off" required>
+              </label>
+              <button class="primary" type="submit">Find source passages</button>
+            </form>
+            <p id="sourceEvidenceStatus" role="status" aria-live="polite"></p>
+            <div id="sourceEvidenceRows" aria-label="Source passages"></div>
+          </section>
           <section id="captionTools" class="caption-tools" aria-label="Search captions" hidden>
             <div class="actions"><label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt"></div>
             <label class="finder-field" for="captionQuery">Words to find <input type="search" id="captionQuery" placeholder="Search captions" autocomplete="off"></label>

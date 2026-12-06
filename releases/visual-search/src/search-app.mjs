@@ -65,7 +65,7 @@ async function activateResult(source, group, card, reveal=false) {
   source.box=[...group.peak.box]; source.boxOrigin='result';
   syncArea(); updateCaption();
   if(reveal && window.matchMedia?.('(max-width: 700px)').matches) video.scrollIntoView({block:'nearest'});
-  for(const id of ['queryHits','screenHits']) for(const other of el(id).children) {
+  for(const id of ['queryHits','screenHits','sourceEvidenceRows']) for(const other of el(id).children) {
     if(other.getAttribute('aria-pressed')!==null) other.setAttribute('aria-pressed',String(other===card));
   }
   for(const item of el('captionResults').children) {
