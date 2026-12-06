@@ -211,10 +211,14 @@ el('screenQueryForm').onsubmit=async event=>{
   const marked=nearby&&source.boxOrigin==='user';
   const box=marked?[...source.box]:full;
   const at=nearby?video.currentTime:null;
-  const {times,step}=screenScanPlan(source.duration,at);
+  const plan=screenScanPlan(source.duration,at);
   const key=nearby?[at,...box].map(value=>value.toFixed(3)).join(':'):'full';
   const cached=nearby?source.nearbyText:source.fullText;
-  const scope=cached?.key===key?cached:{samples:[],step,key,complete:false};
+  const request=readReviewIntent(el('screenQuery').value);
+  const windows=nearby?[]:captionSearchWindows(source.cues,request.label,0,source.duration);
+  const times=windows.length?readCaptionWindowsFirst(plan.times,windows):plan.times;
+  const scope=cached?.key===key?cached:{samples:[],step:plan.step,key,complete:false};
+  const {step}=scope;
   if(nearby) source.nearbyText=scope;
   else source.fullText=scope;
   source.screenView=scope;

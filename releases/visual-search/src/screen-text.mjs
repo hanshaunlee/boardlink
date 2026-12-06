@@ -211,6 +211,21 @@ function prioritizeScreenSamples(times) {
   return planned;
 }
 
+export function readCaptionWindowsFirst(times,windows,limit=9) {
+  const preferred=[];
+  for(const {start,end} of windows) {
+    const midpoint=(start+end)*.5;
+    const nearest=times.filter(time=>time>=start&&time<=end)
+      .sort((a,b)=>Math.abs(a-midpoint)-Math.abs(b-midpoint)).slice(0,3);
+    for(const time of nearest) {
+      if(preferred.includes(time)) continue;
+      preferred.push(time);
+      if(preferred.length===limit) return [...preferred,...times.filter(value=>!preferred.includes(value))];
+    }
+  }
+  return [...preferred,...times.filter(time=>!preferred.includes(time))];
+}
+
 export function screenScanPlan(duration,at=null) {
   const last=Math.max(0,duration-.05);
   if(at===null) {
@@ -261,7 +276,7 @@ function relativeTextBox(box,width,height,[l,t,r,b]) {
 }
 
 
-function readReviewIntent(input) {
+export function readReviewIntent(input) {
   const raw=input.trim().replace(/[.?!]+$/u,'').trim();
   const command=raw.match(/^(?:when did|find when)\s+(.+?)\s+(?:change|changed|switch|switched|go|went)\s+from\s+(.+?)\s+to\s+(.+)$/iu);
   if(command) {

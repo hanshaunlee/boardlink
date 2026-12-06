@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {findScreenText,screenWords,parseScreenText,trackNearbyNumbers,screenScanPlan,resolveVisibleValueTransitions} from '../src/screen-text.mjs';
+import {findScreenText,screenWords,parseScreenText,trackNearbyNumbers,screenScanPlan,resolveVisibleValueTransitions,readCaptionWindowsFirst} from '../src/screen-text.mjs';
 test('joins adjacent OCR samples, recovers a one-character error and retains strict short words',()=>{
   const line=(text,confidence=1)=>({text,words:screenWords(text),box:[0,.1,.5,.2],confidence});
   const samples=[{time:0,lines:[line('Observed TotaI')]},{time:2.5,lines:[line('Observed Total')]},
@@ -90,4 +90,14 @@ test('long text scans read across the timeline before filling the same sample gr
   assert.equal(step,2.5);
   assert.deepEqual(times.slice(0,5),[0,157.5,77.5,37.5,117.5]);
   assert.deepEqual([...times].sort((a,b)=>a-b),Array.from({length:64},(_,i)=>i*2.5));
+});
+
+test('matching captions change the reading order while retaining every sampled timestamp',()=>{
+  const plan=screenScanPlan(160);
+  const early=readCaptionWindowsFirst(plan.times,[{start:99,end:108}]);
+  assert.equal(early[0],102.5);
+  assert.equal(early.length,new Set(early).size);
+  assert.deepEqual([...early].sort((a,b)=>a-b),[...plan.times].sort((a,b)=>a-b));
+  const quiet=readCaptionWindowsFirst(plan.times,[]);
+  assert.deepEqual(quiet,plan.times);
 });
