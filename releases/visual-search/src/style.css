@@ -336,3 +336,7 @@ dialog::backdrop { background: #17201abc; }
 #sourceEvidenceStatus { font-size: .84rem; color: var(--muted); }
 .source-evidence-row small { display: block; font-weight: 650; margin-bottom: 3px; color: var(--muted); }
 .source-evidence-row span { line-height: 1.35; }
+
+.recording-math { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
+.recording-math .actions { margin-block: 8px; }
+#recordingMathStatus { font-size: .84rem; color: var(--muted); }

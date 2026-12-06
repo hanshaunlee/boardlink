@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 
 const chrome=process.env.BOARDLINK_CHROME||'/usr/bin/google-chrome';
 const browser=await chromium.launch({executablePath:chrome});
+const scratch=await mkdtemp(join(tmpdir(),'boardlink-math-recording-'));
 try {
   const context=await browser.newContext({offline:true});
   const page=await context.newPage({viewport:{width:1360,height:900}});
@@ -48,7 +53,34 @@ try {
   await run.click();
   assert.match(await answer.textContent(),/exact value is 1\/3/);
   assert.match(await answer.textContent(),/block matrix is positive definite/);
+  const videoPath=join(scratch,'algebra.mp4');
+  const font='/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf';
+  const filters=[
+    "drawtext=fontfile="+font+":text='x(x - 1) = 0':fontsize=66:fontcolor=white:x=80:y=120:enable='lt(t,6)'",
+    "drawtext=fontfile="+font+":text='x = 1':fontsize=66:fontcolor=white:x=80:y=120:enable='gte(t,6)'"
+  ].join(',');
+  execFileSync('ffmpeg',['-v','error','-f','lavfi','-i','color=c=0x1d242a:s=720x400:d=14:r=10',
+    '-vf',filters,'-c:v','libx264','-pix_fmt','yuv420p',videoPath]);
+  await page.getByRole('button',{name:'Recordings',exact:true}).click();
+  await page.locator('#videoFile').setInputFiles(videoPath);
+  await page.waitForFunction(()=>document.querySelector('#sourceTitle').textContent==='algebra');
+  await page.locator('#screenQuery').fill('x');
+  await page.locator('#screenIndex').click();
+  await page.waitForFunction(()=>!document.querySelector('#screenIndex').disabled,{}, {timeout:60000});
+  await page.getByRole('button',{name:'Find evidence',exact:true}).click();
+  await page.getByText('Check an equation from the recording',{exact:true}).click();
+  await page.getByRole('button',{name:'Find repeated equations',exact:true}).click();
+  const cards=page.locator('#recordingMathRows button');
+  await cards.filter({hasText:/x\s*\(x\s*-\s*1\)/i}).first().click();
+  await cards.filter({hasText:/x\s*=\s*1/i}).first().click();
+  assert.equal(await page.locator('#mathA').inputValue(),'x*(x-1)=0');
+  assert.equal(await page.locator('#mathB').inputValue(),'x=1');
+  assert.equal(await page.locator('#mathOriginalSource').isVisible(),true);
+  assert.equal(await page.locator('#mathProposedSource').isVisible(),true);
+  await run.click();
+  assert.match(await answer.textContent(),/Different solution sets. At x = 0/);
+
   assert.deepEqual(errors,[]);
   assert.deepEqual(requests,[]);
-  console.log('Imported technical recording, jumped to literal evidence, verified a scoped algebra step and found a wrong Schur complement offline.');
-} finally {await browser.close();}
+  console.log('Imported technical recording, jumped to literal evidence, verified a scoped algebra step and found a wrong Schur complement offline, including a two-frame OCR-to-math comparison.');
+} finally {await browser.close();await rm(scratch,{recursive:true,force:true});}

@@ -89,6 +89,15 @@
             </form>
             <p id="sourceEvidenceStatus" role="status" aria-live="polite"></p>
             <div id="sourceEvidenceRows" aria-label="Source passages"></div>
+            <details class="recording-math">
+              <summary>Check an equation from the recording</summary>
+              <div class="actions">
+                <button id="findRecordingMath" type="button">Find repeated equations</button>
+                <button id="resetRecordingMath" type="button" hidden>Choose a new original</button>
+              </div>
+              <p id="recordingMathStatus" role="status"></p>
+              <div id="recordingMathRows" aria-label="Read equations in source order"></div>
+            </details>
           </section>
           <section id="captionTools" class="caption-tools" aria-label="Search captions" hidden>
             <div class="actions">
@@ -308,6 +317,9 @@
       <select id="mathBlock"><option value="1">1 × 1</option><option value="2">2 × 2</option><option value="3">3 × 3</option></select>
     </label>
     <label id="mathAssumptionsLabel">Assumptions about x (optional)<input id="mathAssumptions" spellcheck="false" placeholder="x &gt; 0 and x != 1"></label>
+    <div class="actions" id="mathSourceReferences" hidden aria-label="Original recording">
+      <button id="mathOriginalSource" type="button"></button><button id="mathProposedSource" type="button"></button>
+    </div>
     <p id="mathHelp" class="muted">Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, &lt;, &lt;=, &gt;, &gt;=.</p>
     <button class="primary" type="submit">Run check</button>
     <p id="mathResult" role="status"></p>

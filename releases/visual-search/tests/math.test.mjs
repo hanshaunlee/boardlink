@@ -90,3 +90,12 @@ test('Schur complements preserve rational denominators and use the positive-defi
   assert.throws(()=>verifySchurComplement('2,0;1,3',1),/symmetric/);
   assert.throws(()=>verifySchurComplement('2,1;1,3',2),/smaller/);
 });
+
+test('negative integer powers preserve poles and derivative domains',()=>{
+  assert.match(checkMath('relation','(x-1)^-1=1','x=2'),/^Equivalent/);
+  assert.match(checkMath('relation','x^(-2)>=0','x^2>=0'),/Different.*x = 0/);
+  assert.match(checkMath('derivative','(x+3)^-2','-2*(x+3)^(-3)'),/^Correct/);
+  assert.match(checkMath('relation','(x/x)^(-1)=1','1=1'),/Different.*x = 0/);
+  assert.throws(()=>checkMath('relation','x^(-9)=1','x=1'),/integer exponent/);
+  assert.throws(()=>checkMath('relation','x^(1/2)=1','x=1'),/integer exponent/);
+});

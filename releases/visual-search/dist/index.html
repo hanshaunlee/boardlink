@@ -343,6 +343,10 @@ dialog::backdrop { background: #17201abc; }
 #sourceEvidenceStatus { font-size: .84rem; color: var(--muted); }
 .source-evidence-row small { display: block; font-weight: 650; margin-bottom: 3px; color: var(--muted); }
 .source-evidence-row span { line-height: 1.35; }
+
+.recording-math { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
+.recording-math .actions { margin-block: 8px; }
+#recordingMathStatus { font-size: .84rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -427,6 +431,15 @@ dialog::backdrop { background: #17201abc; }
             </form>
             <p id="sourceEvidenceStatus" role="status" aria-live="polite"></p>
             <div id="sourceEvidenceRows" aria-label="Source passages"></div>
+            <details class="recording-math">
+              <summary>Check an equation from the recording</summary>
+              <div class="actions">
+                <button id="findRecordingMath" type="button">Find repeated equations</button>
+                <button id="resetRecordingMath" type="button" hidden>Choose a new original</button>
+              </div>
+              <p id="recordingMathStatus" role="status"></p>
+              <div id="recordingMathRows" aria-label="Read equations in source order"></div>
+            </details>
           </section>
           <section id="captionTools" class="caption-tools" aria-label="Search captions" hidden>
             <div class="actions">
@@ -646,6 +659,9 @@ dialog::backdrop { background: #17201abc; }
       <select id="mathBlock"><option value="1">1 × 1</option><option value="2">2 × 2</option><option value="3">3 × 3</option></select>
     </label>
     <label id="mathAssumptionsLabel">Assumptions about x (optional)<input id="mathAssumptions" spellcheck="false" placeholder="x &gt; 0 and x != 1"></label>
+    <div class="actions" id="mathSourceReferences" hidden aria-label="Original recording">
+      <button id="mathOriginalSource" type="button"></button><button id="mathProposedSource" type="button"></button>
+    </div>
     <p id="mathHelp" class="muted">Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, &lt;, &lt;=, &gt;, &gt;=.</p>
     <button class="primary" type="submit">Run check</button>
     <p id="mathResult" role="status"></p>
@@ -1462,15 +1478,21 @@ function parse(text, variables = true) {
     const base = group();
     if (tokens[position] !== '^') return base;
     position++;
+    const enclosed = tokens[position] === '(';
+    if (enclosed) position++;
+    const signToken = tokens[position];
+    if (signToken === '+' || signToken === '-') position++;
     const token = tokens[position++];
-    if (!token || !/^\d+$/.test(token) || Number(token) > 8) throw new Error('Use an integer exponent from 0 to 8.');
-    const exponent = Number(token);
-    let num = [one], den = [one];
-    for (let i = 0; i < exponent; i++) {
-      num = polyMul(num, base.num);
-      den = polyMul(den, base.den);
+    if (!token || !/^\d+$/.test(token) || Number(token)>8 || (enclosed&&tokens[position++]!==')')) {
+      throw new Error('Use an integer exponent from -8 to 8.');
     }
-    return rational(num, den, [...base.holes]);
+    const magnitude = Number(token);
+    let num = [one], den = [one];
+    for (let i = 0; i < magnitude; i++) {
+      num = polyMul(num,base.num);
+      den = polyMul(den,base.den);
+    }
+    return signToken==='-'&&magnitude>0 ? rational(den,num,[...base.holes]) : rational(num,den,[...base.holes]);
   }
   function signed() {
     const token = tokens[position];
@@ -1587,6 +1609,14 @@ function relation(text) {
     .match(/^([^<>=!]+)(<=|>=|!=|=|<|>)([^<>=!]+)$/);
   if (!match) throw new Error('Each relation needs two expressions and one comparison sign.');
   return {...combine(parse(match[1]), parse(match[3]), '-'), op: match[2]};
+}
+function validateRelationSource(text) {
+  try {
+    relation(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 const predicates = {'=': s => s === 0, '!=': s => s !== 0, '<': s => s < 0,
   '<=': s => s <= 0, '>': s => s > 0, '>=': s => s >= 0};
@@ -2441,6 +2471,8 @@ async function openRecording(file, {sample = null} = {}) {
       clearVisualSearch();
       clearScreenText();
       clearSourceEvidence();
+      clearRecordingMath();
+      el('mathSourceReferences').hidden=true;
       clearRevision();
       active.life.abort();
       active.pictureFrames?.clear();
@@ -3662,6 +3694,7 @@ el('mathMode').onchange = () => {
   el('rightMathLabel').hidden=!right;
   el('mathAssumptionsLabel').hidden=!['relation','derivative'].includes(el('mathMode').value);
   el('mathBlockLabel').hidden=el('mathMode').value!=='schur';
+  el('mathSourceReferences').hidden=true;
   el('mathA').placeholder=a;
   el('mathB').placeholder=b;
   message('mathHelp',help);
@@ -5283,6 +5316,141 @@ el('sourceEvidenceForm').onsubmit=event=>{
     card.append(when,detail);
     holder.append(card);
   }
+};
+
+
+const superDigits={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+
+// Normalize only notation accepted by the exact checker. Letters outside
+// the supported variable stay visible to the user instead of being removed.
+function transcribeDisplayedRelation(text) {
+  const expression=text.trim()
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/gu,digits=>'^('+[...digits].map(char=>superDigits[char]).join('')+')')
+    .replace(/[−–]/gu,'-').replace(/[×·]/gu,'*').replace(/[÷∕⁄]/gu,'/')
+    .replaceAll('≤','<=').replaceAll('≥','>=').replaceAll('≠','!=')
+    .replace(/\s+/gu,'')
+    .replace(/(\d|\))(?=x)/gu,'$1*')
+    .replace(/([\dx)])(?=\()/gu,'$1*');
+  if(!/[=<>]/u.test(expression)||!/x/u.test(expression)||!/^[x\d.,()+*/=<>!^-]+$/u.test(expression)) return null;
+  return validateRelationSource(expression)?expression:null;
+}
+
+function linePosition([left,top,right,bottom]) {
+  return [(left+right)*.5,(top+bottom)*.5];
+}
+
+function sameLine(a,b) {
+  const [x,y]=linePosition(a),[u,v]=linePosition(b);
+  return Math.abs(x-u)<.07&&Math.abs(y-v)<.045;
+}
+
+// Require the same printed expression in adjacent observations from the same
+// position. A lone reading might be an animation, cursor, or recognition error.
+function readRepeatedRelations(samples,step) {
+  const groups=[];
+  for(const frame of samples) {
+    for(const line of frame.lines) {
+      if(!line.box||line.confidence<.55)continue;
+      const expression=transcribeDisplayedRelation(line.text);
+      if(!expression)continue;
+      const prior=groups.findLast(item=>item.expression===expression&&item.last<frame.time&&
+        frame.time-item.last<=step*1.12&&sameLine(item.box,line.box));
+      if(prior) {
+        prior.last=frame.time;
+        prior.count++;
+        if(line.confidence>prior.confidence) {
+          prior.time=frame.time;
+          prior.text=line.text;
+          prior.box=line.box;
+          prior.confidence=line.confidence;
+        }
+      } else groups.push({expression,text:line.text,first:frame.time,last:frame.time,
+        time:frame.time,box:line.box,confidence:line.confidence,count:1});
+    }
+  }
+  return groups.filter(item=>item.count>=2)
+    .sort((a,b)=>a.first-b.first || a.box[1]-b.box[1] || a.box[0]-b.box[0]);
+}
+
+let recordingMathOriginal;
+const mathSourceButtons=['mathOriginalSource','mathProposedSource'];
+
+function clearRecordingMath() {
+  recordingMathOriginal=null;
+  el('recordingMathRows').replaceChildren();
+  el('resetRecordingMath').hidden=true;
+  message('recordingMathStatus','');
+}
+
+function openSourceRelation(source,observation) {
+  if(source!==active)return;
+  mathView(false);
+  const {time,text,box}=observation;
+  return activateResult(source,{start:time,end:time,peak:{
+    time,text,box,kind:'screen',focusBoxes:[box]
+  }},null,true);
+}
+
+function openRecordingMathCheck(source,original,proposed) {
+  const mode=el('mathMode');
+  mode.value='relation';
+  mode.onchange();
+  el('mathA').value=original.expression;
+  el('mathB').value=proposed.expression;
+  el('mathAssumptions').value='';
+  el('mathSourceReferences').hidden=false;
+  for(const [index,observation] of [original,proposed].entries()) {
+    const control=el(mathSourceButtons[index]);
+    control.textContent=(index===0?'Original at ':'Proposed at ')+clock(observation.time);
+    control.onclick=()=>openSourceRelation(source,observation);
+  }
+  mathView(true);
+  el('mathA').focus();
+}
+
+function renderRecordingMath() {
+  const source=active,holder=el('recordingMathRows');
+  holder.replaceChildren();
+  const scope=source?.screenView;
+  const item=recordingMathOriginal?.source===source?recordingMathOriginal.observation:null;
+  el('resetRecordingMath').hidden=!item;
+  if(!scope?.samples.length) {
+    message('recordingMathStatus','Read the on-screen text first, ideally near the derivation.');
+    return;
+  }
+  const equations=readRepeatedRelations(screenSamples(scope),scope.step);
+  if(!equations.length) {
+    message('recordingMathStatus','No supported equation appeared in consecutive samples. Try marking the equation and searching nearby.');
+    return;
+  }
+  message('recordingMathStatus',item?
+    'Original captured at '+clock(item.time)+'. Choose the proposed equation.':
+    'Choose the original equation, then the proposed one.');
+  for(const observation of equations.slice(0,20)) {
+    const selected=item&&observation.expression===item.expression&&observation.time===item.time;
+    const row=button('',()=>{
+      if(source!==active||selected)return;
+      if(item) openRecordingMathCheck(source,item,observation);
+      else {
+        recordingMathOriginal={source,observation};
+        renderRecordingMath();
+      }
+    });
+    row.className='screen-hit';
+    row.setAttribute('aria-pressed',String(Boolean(selected)));
+    const time=document.createElement('time');
+    time.textContent=clock(observation.time);
+    const text=document.createElement('span');
+    text.textContent=observation.text;
+    row.append(time,text);
+    holder.append(row);
+  }
+}
+
+el('findRecordingMath').onclick=renderRecordingMath;
+el('resetRecordingMath').onclick=()=>{
+  recordingMathOriginal=null;
+  renderRecordingMath();
 };
 
 let captionJob;

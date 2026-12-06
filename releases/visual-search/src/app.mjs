@@ -125,6 +125,8 @@ async function openRecording(file, {sample = null} = {}) {
       clearVisualSearch();
       clearScreenText();
       clearSourceEvidence();
+      clearRecordingMath();
+      el('mathSourceReferences').hidden=true;
       clearRevision();
       active.life.abort();
       active.pictureFrames?.clear();
@@ -1346,6 +1348,7 @@ el('mathMode').onchange = () => {
   el('rightMathLabel').hidden=!right;
   el('mathAssumptionsLabel').hidden=!['relation','derivative'].includes(el('mathMode').value);
   el('mathBlockLabel').hidden=el('mathMode').value!=='schur';
+  el('mathSourceReferences').hidden=true;
   el('mathA').placeholder=a;
   el('mathB').placeholder=b;
   message('mathHelp',help);

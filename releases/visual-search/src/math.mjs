@@ -112,15 +112,21 @@ function parse(text, variables = true) {
     const base = group();
     if (tokens[position] !== '^') return base;
     position++;
+    const enclosed = tokens[position] === '(';
+    if (enclosed) position++;
+    const signToken = tokens[position];
+    if (signToken === '+' || signToken === '-') position++;
     const token = tokens[position++];
-    if (!token || !/^\d+$/.test(token) || Number(token) > 8) throw new Error('Use an integer exponent from 0 to 8.');
-    const exponent = Number(token);
-    let num = [one], den = [one];
-    for (let i = 0; i < exponent; i++) {
-      num = polyMul(num, base.num);
-      den = polyMul(den, base.den);
+    if (!token || !/^\d+$/.test(token) || Number(token)>8 || (enclosed&&tokens[position++]!==')')) {
+      throw new Error('Use an integer exponent from -8 to 8.');
     }
-    return rational(num, den, [...base.holes]);
+    const magnitude = Number(token);
+    let num = [one], den = [one];
+    for (let i = 0; i < magnitude; i++) {
+      num = polyMul(num,base.num);
+      den = polyMul(den,base.den);
+    }
+    return signToken==='-'&&magnitude>0 ? rational(den,num,[...base.holes]) : rational(num,den,[...base.holes]);
   }
   function signed() {
     const token = tokens[position];
@@ -237,6 +243,14 @@ function relation(text) {
     .match(/^([^<>=!]+)(<=|>=|!=|=|<|>)([^<>=!]+)$/);
   if (!match) throw new Error('Each relation needs two expressions and one comparison sign.');
   return {...combine(parse(match[1]), parse(match[3]), '-'), op: match[2]};
+}
+export function validateRelationSource(text) {
+  try {
+    relation(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 const predicates = {'=': s => s === 0, '!=': s => s !== 0, '<': s => s < 0,
   '<=': s => s <= 0, '>': s => s > 0, '>=': s => s >= 0};

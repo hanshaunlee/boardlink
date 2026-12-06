@@ -55,6 +55,8 @@ const script = [
   await read('src/screen-text-app.mjs'),
   (await read('src/source-evidence.mjs')).replace(/^export /gm,''),
   await read('src/source-evidence-app.mjs'),
+  (await read('src/recording-math.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,''),
+  await read('src/recording-math-app.mjs'),
   await read('src/local-captions-app.mjs'),
   (await read('src/edit-evidence.mjs')).replace(/^export /gm,''),
   (await read('src/moving-revision.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,''),
