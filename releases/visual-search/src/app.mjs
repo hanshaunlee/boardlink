@@ -88,10 +88,10 @@ function snap(media, limit, box = full) {
   return canvas;
 }
 
-function queuedStill(source, at, size, signal=source.life.signal) {
+function queuedStill(source, at, size, signal=source.life.signal, box=full) {
   const work = source.stills.then(async () => {
     await seek(source.reader, at, signal);
-    return snap(source.reader, size);
+    return snap(source.reader, size, box);
   });
   source.stills = work.then(() => {}, () => {});
   return work;
@@ -404,7 +404,7 @@ function paintOutline() {
   const area=el('outline'), marks=el('focusMarks');
   const box=drawBox??active?.box;
   const editing=el('region').getAttribute('aria-pressed')==='true';
-  const selected=pickedMoment?.source===active && pickedMoment?.peak;
+  const selected=active?.boxOrigin==='result' && pickedMoment?.source===active && pickedMoment?.peak;
   const atMatch=selected && video.paused && Math.abs(video.currentTime-selected.time)<=.25;
   const dimensions=video.videoWidth?videoBounds():null;
   if(atMatch && selected.focusBoxes?.length && !editing && dimensions) {

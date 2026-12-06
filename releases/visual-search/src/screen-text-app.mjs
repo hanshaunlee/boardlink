@@ -2,7 +2,7 @@ let ocrJob;
 function clearScreenText() {
   ocrJob?.abort();
   ocrJob=null;
-  el('screenIndex').disabled=false;
+  el('screenIndex').disabled=el('screenNearby').disabled=false;
   el('screenStop').hidden=true;
   el('screenQuery').value='';
   el('screenExampleTask').hidden=true;
@@ -13,11 +13,14 @@ function renderScreenText() {
   const source=active, query=el('screenQuery').value;
   const holder=el('screenHits');
   holder.replaceChildren();
-  if(!source?.screenIndex || !query.trim()) return;
-  const hits=findScreenText(source.screenIndex,query,source.screenStep);
+  const scope=source?.screenView;
+  if(!scope?.samples.length || !query.trim()) return;
+  const hits=findScreenText(screenSamples(scope),query,scope.step);
   if(!hits.length) {
     const empty=document.createElement('p');
-    empty.textContent=ocrJob?'No match in frames read so far.':'No matching text in the sampled frames.';
+    empty.textContent=ocrJob?'No match in frames read so far.':scope.key==='full'
+      ?'No matching text in the sampled frames. Pause near the moment and try Search nearby.'
+      :'No matching text near here. For small words, mark the part of the frame that contains them and search again.';
     holder.append(empty);
     return;
   }
@@ -25,7 +28,7 @@ function renderScreenText() {
     const {time,text,approximate}=hit.peak;
     const row=button('',async()=>{
       if(active!==source) return;
-      await activateResult(source,{...hit,peak:{...hit.peak,kind:'screen',lookup:query}},row,true);
+      await activateResult(source,{...hit,peak:{...hit.peak,kind:'screen',lookup:query,ocrScope:scope}},row,true);
     });
     row.className='screen-hit';
     const timestamp=document.createElement('time'); timestamp.textContent=clock(time);
@@ -100,61 +103,90 @@ async function recognizeScreen(engine,canvas) {
   return engine.request('recognize',{image:new Uint8Array(bytes),options:{},output:{text:true,blocks:true}},[bytes]);
 }
 
+function screenSamples(scope) {
+  return [...scope.samples].sort((a,b)=>a.time-b.time);
+}
+
+function enlargedTextCrop(canvas,widthLimit=860) {
+  const scale=Math.min(3,Math.max(1,widthLimit/Math.max(canvas.width,canvas.height)));
+  if(scale===1) return canvas;
+  const enlarged=document.createElement('canvas');
+  enlarged.width=Math.round(canvas.width*scale);
+  enlarged.height=Math.round(canvas.height*scale);
+  const context=enlarged.getContext('2d');
+  context.imageSmoothingQuality='high';
+  context.drawImage(canvas,0,0,enlarged.width,enlarged.height);
+  return enlarged;
+}
+
 el('screenQueryForm').onsubmit=async event=>{
   event.preventDefault();
   const source=active;
   if(!source || ocrJob || !screenWords(el('screenQuery').value).length) return;
-  if(source.screenComplete) {renderScreenText();return;}
+  const nearby=event.submitter===el('screenNearby');
+  const marked=nearby&&source.boxOrigin==='user';
+  const box=marked?[...source.box]:full;
+  const at=nearby?video.currentTime:null;
+  const {times,step}=screenScanPlan(source.duration,at);
+  const key=nearby?[at,...box].map(value=>value.toFixed(3)).join(':'):'full';
+  const cached=nearby?source.nearbyText:source.fullText;
+  const scope=cached?.key===key?cached:{samples:[],step,key,complete:false};
+  if(nearby) source.nearbyText=scope;
+  else source.fullText=scope;
+  source.screenView=scope;
+  if(scope.complete) {
+    message('screenStatus',scope.summary);
+    renderScreenText();
+    return;
+  }
   const job=new AbortController();
   let engine, failure='';
   ocrJob=job;
-  const times=makeSearchGrid(source.duration,{budget:120});
-  const step=Math.max(2.5,times.step), end=clipEnd(source.duration);
-  source.screenIndex??=[]; source.screenStep=step;
-  el('screenIndex').disabled=true;
+  el('screenIndex').disabled=el('screenNearby').disabled=true;
   el('screenStop').hidden=false;
 
-  el('screenHits').replaceChildren();
-  message('screenStatus','Starting local text recognition…');
+  renderScreenText();
+  const location=nearby?' near '+clock(at)+(marked?' in the marked area':''):'';
+  message('screenStatus','Starting local text recognition'+location+'…');
   try {
     engine=await loadLocalOCR(job.signal);
-    for(let i=source.screenIndex.length;i*step<=end+.001;i++) {
+    for(let i=scope.samples.length;i<times.length;i++) {
       checkSampleAbort(job.signal);
-      const time=i*step;
-      const canvas=await queuedStill(source,time,960);
+      const time=times[i];
+      const still=await queuedStill(source,time,nearby?1440:960,job.signal,box);
+      const canvas=marked?enlargedTextCrop(still):still;
       const data=await recognizeScreen(engine,canvas);
-      source.screenIndex.push({time,lines:parseScreenText(data,canvas.width,canvas.height)});
-      if(ocrJob===job) {
-
-        message('screenStatus','Reading frames · '+(i+1)+' of '+(Math.floor(end/step)+1));
-        if(el('screenQuery').value && i%4===0) renderScreenText();
+      scope.samples.push({time,lines:parseScreenText(data,canvas.width,canvas.height,box)});
+      if(ocrJob===job && (i%3===0 || i===times.length-1)) {
+        message('screenStatus','Reading'+location+' · '+(i+1)+' of '+times.length+' frames');
+        renderScreenText();
       }
     }
-    source.screenComplete=!job.signal.aborted;
+    scope.complete=!job.signal.aborted;
   } catch(error) {
     if(error.name!=='AbortError') failure=error?.message || 'Text recognition could not finish.';
   } finally {
     engine?.close();
     if(ocrJob===job) {
       ocrJob=null;
-      el('screenIndex').disabled=false;
+      el('screenIndex').disabled=el('screenNearby').disabled=false;
       el('screenStop').hidden=true;
-      if(source.screenIndex.length) {
-
-        message('screenStatus',source.screenIndex.length+' frames read · every '+Number(step.toFixed(1))+' seconds'
-          +(failure?' · '+failure:job.signal.aborted?' · Stopped':'')+'.');
+      scope.summary=scope.samples.length+' frames read'+location+' · every '+Number(step.toFixed(1))+' seconds.';
+      if(scope.samples.length) {
+        message('screenStatus',scope.summary+(failure?' '+failure:job.signal.aborted?' Stopped.':''));
         renderScreenText();
       } else message('screenStatus',failure || 'Stopped before any frames were read.');
     }
   }
 };
 
-
 el('trackNumbers').onclick=()=>{
   const selection=pickedMoment;
   if(selection?.source!==active||!selection.peak.lookup) return;
   const {source,peak}=selection;
-  const found=trackNearbyNumbers(source.screenIndex,peak.lookup,peak,source.screenStep);
+  const scope=peak.ocrScope;
+  if(!scope) return;
+  const found=trackNearbyNumbers(screenSamples(scope),peak.lookup,peak,scope.step);
   const holder=el('numberRows');
   holder.replaceChildren();
   el('numberTrail').hidden=false;

@@ -130,16 +130,32 @@ export function trackNearbyNumbers(samples,query,anchor,step) {
   }).slice(0,24);
 }
 
-export function parseScreenText(data,width,height) {
+export function screenScanPlan(duration,at=null) {
+  const last=Math.max(0,duration-.05);
+  if(at===null) {
+    const step=Math.max(2.5,duration/120);
+    return {step,times:Array.from({length:Math.floor(last/step)+1},(_,i)=>i*step)};
+  }
+  // The paused frame is available first. Scan nearby timestamps outwards.
+  const pivot=Math.min(last,Math.max(0,at));
+  const step=.5, times=[pivot];
+  for(let i=1;i<=12;i++) {
+    if(pivot-i*step>=0) times.push(pivot-i*step);
+    if(pivot+i*step<=last) times.push(pivot+i*step);
+  }
+  return {step,times};
+}
+
+export function parseScreenText(data,width,height,scope=[0,0,1,1]) {
   const output=[];
   for(const block of data.blocks??[]) for(const paragraph of block.paragraphs??[]) {
     for(const line of paragraph.lines??[]) {
       const text=line.text.trim(), words=screenWords(text);
-      const box=relativeTextBox(line.bbox,width,height);
+      const box=relativeTextBox(line.bbox,width,height,scope);
       if(words.length && box) {
         const entry={text,words,box,confidence:Math.max(0,Math.min(1,line.confidence/100))||0};
         const tokens=(line.words??[]).flatMap(word=>{
-          const bounds=relativeTextBox(word.bbox,width,height);
+          const bounds=relativeTextBox(word.bbox,width,height,scope);
           return screenWords(word.text??'').map(value=>({value,bounds,raw:word.text}));
         });
         // A word may contain multiple tokens, but every target token must
@@ -155,8 +171,9 @@ export function parseScreenText(data,width,height) {
   return output;
 }
 
-function relativeTextBox(box,width,height) {
+function relativeTextBox(box,width,height,[l,t,r,b]) {
   if(!box) return null;
   const bounds=[box.x0/width,box.y0/height,box.x1/width,box.y1/height].map(value=>Math.max(0,Math.min(1,value)));
-  return bounds.every(Number.isFinite) && bounds[2]>bounds[0] && bounds[3]>bounds[1] ? bounds : null;
+  if(!bounds.every(Number.isFinite)||bounds[2]<=bounds[0]||bounds[3]<=bounds[1]) return null;
+  return [l+bounds[0]*(r-l),t+bounds[1]*(b-t),l+bounds[2]*(r-l),t+bounds[3]*(b-t)];
 }

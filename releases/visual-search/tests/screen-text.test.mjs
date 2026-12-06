@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {findScreenText,screenWords,parseScreenText,trackNearbyNumbers} from '../src/screen-text.mjs';
+import {findScreenText,screenWords,parseScreenText,trackNearbyNumbers,screenScanPlan} from '../src/screen-text.mjs';
 test('joins adjacent OCR samples, recovers a one-character error and retains strict short words',()=>{
   const line=(text,confidence=1)=>({text,words:screenWords(text),box:[0,.1,.5,.2],confidence});
   const samples=[{time:0,lines:[line('Observed TotaI')]},{time:2.5,lines:[line('Observed Total')]},
@@ -45,4 +45,17 @@ test('tracks a repeated value only at the selected label and preserves the chang
   assert.deepEqual(runs.map(({value,first,last})=>[value,first.time,last.time]),[['$30',0,1],['$23',3,4]]);
   const ambiguous=samples.map(frame=>({...frame,lines:[...frame.lines,number('$15',.1,.496)]}));
   assert.deepEqual(trackNearbyNumbers(ambiguous,'Observed total',anchor,1),[]);
+});
+
+
+test('a nearby scan samples the paused frame first and keeps crop positions in full-frame coordinates',()=>{
+  assert.deepEqual(screenScanPlan(10,1),{step:.5,times:[1,.5,1.5,0,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7]});
+  assert.deepEqual(screenScanPlan(15),{step:2.5,times:[0,2.5,5,7.5,10,12.5]});
+  const sentence={text:'Total',bbox:{x0:0,y0:0,x1:50,y1:25},confidence:99,words:[
+    {text:'Total',bbox:{x0:0,y0:0,x1:50,y1:25}}
+  ]};
+  const sample={blocks:[{paragraphs:[{lines:[sentence]}]}]};
+  const [line]=parseScreenText(sample,100,50,[.25,.25,.75,.75]);
+  assert.deepEqual(line.box,[.25,.25,.5,.5]);
+  assert.deepEqual(line.wordBoxes,[[.25,.25,.5,.5]]);
 });
