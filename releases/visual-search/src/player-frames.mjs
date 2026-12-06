@@ -29,6 +29,28 @@ function waitForSampleEvent(video, type, change, signal) {
   });
 }
 
+// Canvas can briefly read a previously presented frame after seeking,
+// especially with display rotation. Detached readers also may never get a
+// presentation callback, so bound the wait.
+export function waitForPresentation(video,signal) {
+  const wait=video.videoHeight>video.videoWidth ? 36 : 8;
+  return new Promise(resolve=>{
+    let callback;
+    function finish() {
+      clearTimeout(timer);
+      if(callback!==undefined) video.cancelVideoFrameCallback(callback);
+      signal?.removeEventListener('abort',finish);
+      resolve();
+    }
+    const timer=setTimeout(finish,wait);
+    if(typeof video.requestVideoFrameCallback==='function') {
+      callback=video.requestVideoFrameCallback(finish);
+    }
+    signal?.addEventListener('abort',finish,{once:true});
+    if(signal?.aborted) finish();
+  });
+}
+
 export async function* playerPictures(file, times, signal) {
   const video = document.createElement('video');
   const url = URL.createObjectURL(file);
@@ -44,9 +66,8 @@ export async function* playerPictures(file, times, signal) {
       checkSampleAbort(signal);
       if (time > video.duration + .001) throw new RangeError('Frame time exceeds video duration');
       if (Math.abs(video.currentTime - time) > .00001 || video.seeking || video.readyState < 2) {
-        // Canvas captures the frame at the current playback position after
-        // seeking. Waiting for playback presentation stalls a detached reader.
         await waitForSampleEvent(video, 'seeked', () => { video.currentTime = time; }, signal);
+        await waitForPresentation(video,signal);
         checkSampleAbort(signal);
       }
       context.drawImage(video, 0, 0, canvas.width, canvas.height);

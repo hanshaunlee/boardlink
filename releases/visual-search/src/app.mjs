@@ -91,6 +91,8 @@ function snap(media, limit, box = full) {
 function queuedStill(source, at, size, signal=source.life.signal, box=full) {
   const work = source.stills.then(async () => {
     await seek(source.reader, at, signal);
+    if(source.reader.videoHeight>source.reader.videoWidth) await waitForPresentation(source.reader,signal);
+    if(signal.aborted) throw new DOMException('Cancelled', 'AbortError');
     return snap(source.reader, size, box);
   });
   source.stills = work.then(() => {}, () => {});
