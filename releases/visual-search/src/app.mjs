@@ -1293,6 +1293,7 @@ async function importCaptionFile(file,source) {
     source.cues = cues;
     el('queryPhraseRow').hidden=false;
     for (const side of ['before', 'after']) showPairCaption(side, pair[side]);
+    refreshRevisionCaptions();
     if (recovery?.source === source) updateRecovery(recovery);
     el('captionQuery').value = '';
     renderCaptions();

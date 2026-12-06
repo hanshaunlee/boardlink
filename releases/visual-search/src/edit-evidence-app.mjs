@@ -104,6 +104,23 @@ async function scanRevision() {
   }
 }
 
+function refreshRevisionCaptions() {
+  const hit=revisionPair;
+  const source=hit?.source===active?active:null;
+  const before=source?captionAt(source,hit.before):'';
+  const after=source?captionAt(source,hit.after):'';
+  const shared=before===after?before:'';
+  for(const [id,line] of [
+    ['revisionBeforeCaption',shared?'':before],
+    ['revisionAfterCaption',shared?'':after],
+    ['revisionSharedCaption',shared]
+  ]) {
+    const caption=el(id);
+    caption.textContent=line;
+    caption.hidden=!line;
+  }
+}
+
 async function renderRevision(hit) {
   for(const side of ['before','after']) {
     const isBefore=side==='before';
@@ -121,7 +138,10 @@ async function renderRevision(hit) {
       jump(at,true);
     };
   }
-  if(revisionPair===hit) el('revisionResult').hidden=false;
+  if(revisionPair===hit) {
+    refreshRevisionCaptions();
+    el('revisionResult').hidden=false;
+  }
 }
 
 el('revisionPlay').onclick=()=>{

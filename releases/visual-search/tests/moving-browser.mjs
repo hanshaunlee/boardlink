@@ -57,6 +57,16 @@ try {
   assert.ok(await page.locator('#revisionResult').isVisible(),await page.locator('#revisionStatus').textContent());
   assert.match(await page.locator('#revisionBefore').textContent(),/Before 0:04.0/);
   assert.match(await page.locator('#revisionAfter').textContent(),/After 0:04.5/);
+  async function importCaptions(text) {
+    await page.locator('#captions').setInputFiles({name:'source.vtt',mimeType:'text/vtt',buffer:Buffer.from(text)});
+  }
+  await importCaptions('WEBVTT\n\n00:00:03.000 --> 00:00:04.250\nThe control is red.\n\n00:00:04.250 --> 00:00:07.900\nThe control turned green.\n');
+  await page.locator('#revisionBeforeCaption').filter({hasText:'The control is red.'}).waitFor({state:'visible'});
+  assert.equal(await page.locator('#revisionAfterCaption').textContent(),'The control turned green.');
+  await importCaptions('WEBVTT\n\n00:00:03.000 --> 00:00:07.900\nWatch the control.\n');
+  await page.locator('#revisionSharedCaption').filter({hasText:'Watch the control.'}).waitFor({state:'visible'});
+  assert.equal(await page.locator('#revisionBeforeCaption').isVisible(),false);
+  assert.equal(await page.locator('#revisionAfterCaption').isVisible(),false);
   await page.locator('#revisionCompare').click();
   await page.locator('#afterFrame').waitFor({state:'visible'});
   await openMark(negative);

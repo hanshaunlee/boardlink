@@ -147,9 +147,16 @@
           <p id="revisionStatus" role="status" aria-live="polite"></p>
           <div id="revisionResult" hidden>
             <div class="revision-evidence">
-              <button id="revisionBefore" type="button"><canvas aria-hidden="true"></canvas><span></span></button>
-              <button id="revisionAfter" type="button"><canvas aria-hidden="true"></canvas><span></span></button>
+              <div>
+                <button id="revisionBefore" type="button" aria-describedby="revisionBeforeCaption revisionSharedCaption"><canvas aria-hidden="true"></canvas><span></span></button>
+                <p id="revisionBeforeCaption" class="revision-caption" hidden></p>
+              </div>
+              <div>
+                <button id="revisionAfter" type="button" aria-describedby="revisionAfterCaption revisionSharedCaption"><canvas aria-hidden="true"></canvas><span></span></button>
+                <p id="revisionAfterCaption" class="revision-caption" hidden></p>
+              </div>
             </div>
+            <p id="revisionSharedCaption" class="revision-caption" hidden></p>
             <div class="actions"><button id="revisionPlay" type="button">Play the change</button><button id="revisionCompare" type="button">Compare source frames</button></div>
           </div>
           <button id="revisionManual" type="button" hidden>Pick two frames</button>
