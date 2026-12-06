@@ -368,6 +368,14 @@ dialog::backdrop { background: #17201abc; }
       <section class="player-panel" aria-labelledby="sourceTitle">
         <div class="source-head"><h2 id="sourceTitle"></h2><button id="region" aria-pressed="false">Mark a detail</button></div>
         <div id="stage"><video id="player" controls playsinline preload="metadata" aria-label="Source recording"></video><div id="drawArea" hidden></div><div id="outline" hidden></div><div id="focusMarks" aria-hidden="true" hidden></div></div>
+        <div id="captionReader" hidden>
+          <p id="liveCaption" class="source-caption"></p>
+          <div class="caption-reader-actions">
+            <button id="previousCue" type="button">Previous caption</button>
+            <button id="playCue" type="button">Play this caption</button>
+            <button id="nextCue" type="button">Next caption</button>
+          </div>
+        </div>
         <section id="momentReview" class="moment-review" aria-label="Selected source moment" hidden>
           <p id="matchContext" class="match-context" hidden></p>
           <figure id="momentProof" hidden><canvas id="momentCrop" role="img" aria-label="Recognized words in the original source frame"></canvas><figcaption id="momentNote"></figcaption></figure>
@@ -377,14 +385,6 @@ dialog::backdrop { background: #17201abc; }
             <div id="numberRows"></div><button id="compareNumbers" type="button" hidden>Compare latest change</button>
           </section>
         </section>
-        <div id="captionReader" hidden>
-          <p id="liveCaption" class="source-caption"></p>
-          <div class="caption-reader-actions">
-            <button id="previousCue" type="button">Previous caption</button>
-            <button id="playCue" type="button">Play this caption</button>
-            <button id="nextCue" type="button">Next caption</button>
-          </div>
-        </div>
         <form id="areaForm" hidden>
           <p>Draw around the detail you want to rewind, or enter the area using margins.</p>
           <div class="actions" id="margins">

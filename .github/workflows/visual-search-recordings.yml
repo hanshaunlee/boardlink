@@ -5,6 +5,7 @@ on:
       - '.github/workflows/visual-search-recordings.yml'
       - 'releases/visual-search/tests/review-real-recordings.mjs'
       - 'releases/visual-search/tests/real-recording-tasks.json'
+      - 'releases/visual-search/src/screen-text.mjs'
   workflow_dispatch:
 permissions:
   contents: read

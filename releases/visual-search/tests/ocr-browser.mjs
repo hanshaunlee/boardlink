@@ -72,6 +72,7 @@ try {
   await page.locator('#screenQuery').fill('When did expected total change?');
   assert.equal(await page.locator('#screenChangeChoices button').count(),0);
   console.log('A value-change question opens both displayed states and abstains on an absent label.');
+  await capture('comparison');
   const video=page.locator('#player');
   await video.evaluate(player=>{player.currentTime=14;});
   await page.waitForFunction(()=>!document.querySelector('#player').seeking);
@@ -104,6 +105,8 @@ try {
   await page.getByRole('button',{name:/second pivot/i}).first().click();
   await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.startsWith('Caption at'));
   assert.match(await page.locator('#liveCaption').textContent(),/second pivot/i);
+  assert.ok(await page.locator('#captionReader').evaluate(node=>
+    node.previousElementSibling.id==='stage'&&node.nextElementSibling.id==='momentReview'));
   assert.equal(await page.locator('#outline').isVisible(),false);
   assert.equal(await page.locator('#momentProof').isVisible(),false);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
