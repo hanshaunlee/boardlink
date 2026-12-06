@@ -122,7 +122,7 @@ try {
     ['relation','(x+2)*(x-3)/(x+2)<=0','x<=3',/Different solution sets. At x = -2/],
     ['derivative','(x^2-1)/(x-1)','1',/Their domains differ at x = 1/],
     ['derivative','1/(x-2)','-1/(x-2)^2',/Correct derivative/],
-    ['convex','1\/3,1\/3;1\/3,1\/3','',/Positive semidefinite and singular/],
+    ['convex','1/3,1/3;1/3,1/3','',/Positive semidefinite and singular/],
     ['convex','1,2;2,1','',/principal minor on indices 1, 2 is -3/],
     ['row','2,1,5;1,-1,4','3,0,9',/Exact row combination/],
     ['row','2,1,5;1,-1,4','3,0,10',/Outside the row span/],

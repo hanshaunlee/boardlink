@@ -4612,6 +4612,8 @@ function clearScreenText() {
   el('screenExampleTask').hidden=true;
   el('screenHits').replaceChildren();
   el('screenStatus').removeAttribute('data-reused');
+  el('screenStatus').removeAttribute('data-workers');
+  el('screenStatus').removeAttribute('data-caption-priority');
   el('screenChangeChoices').replaceChildren();
   el('screenChanges').hidden=true;
   message('screenStatus','');
@@ -4858,10 +4860,11 @@ el('screenQueryForm').onsubmit=async event=>{
   el('screenStatus').setAttribute('data-caption-priority',String(windows.length>0));
   const completeTimes=new Set(scope.samples.map(frame=>frame.time));
   const pending=times.filter(time=>!completeTimes.has(time));
-  const cropArea=(box[2]-box[0])*(box[3]-box[1]);
-  // A selected menu or label acts like a compact block. A full frame
-  // needs the sparse-text model to keep separate regions independent.
-  const pageMode=marked&&cropArea<=.08?'6':'11';
+  const cropWidth=box[2]-box[0],cropHeight=box[3]-box[1];
+  const aspect=cropWidth*source.reader.videoWidth/(cropHeight*source.reader.videoHeight);
+  // A short horizontal strip behaves like a compact block. Sparse mode
+  // keeps labels independent in taller views and when reading a full frame.
+  const pageMode=marked&&cropWidth*cropHeight<=.08&&aspect>=3?'6':'11';
   const parallel=pending.length>=24&&globalThis.navigator?.hardwareConcurrency>=4?2:1;
   el('screenStatus').setAttribute('data-workers',String(parallel));
   let cursor=0;
