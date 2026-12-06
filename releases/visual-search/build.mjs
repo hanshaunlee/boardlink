@@ -57,6 +57,7 @@ const script = [
   (await read('src/screen-text.mjs')).replace(/^export /gm,''),
   await read('src/screen-text-app.mjs'),
   (await read('src/edit-evidence.mjs')).replace(/^export /gm,''),
+  (await read('src/moving-revision.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,''),
   await read('src/edit-evidence-app.mjs'),
   '})();',
 ].join('\n').replace(/<\/script/gi, '<\\/script');

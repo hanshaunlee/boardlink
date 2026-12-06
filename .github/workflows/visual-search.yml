@@ -57,6 +57,10 @@ jobs:
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
           BOARDLINK_REVIEW_CAPTURE_DIR: ${{ runner.temp }}
+      - if: always() && steps.build.outcome == 'success' && steps.browser_dependencies.outcome == 'success'
+        run: node tests/moving-browser.mjs
+        env:
+          BOARDLINK_CHROME: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v4
         if: always()
         with:

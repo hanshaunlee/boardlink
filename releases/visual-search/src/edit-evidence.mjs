@@ -152,33 +152,69 @@ function locateChangedPixels(earlier,previous,reference,style) {
     clampEdit(merged[2]+2,0,w)/w,clampEdit(merged[3]+2,0,h)/h];
 }
 
-export function findEditEvidence(frames,region,{style='ink',maxGap=10}={}) {
-  if(frames.length<5||region.length!==4) return {rows:[],pair:null};
-  const anchor=frames.at(-1);
-  if(anchor.width<24||anchor.height<24||anchor.pixels.length!==anchor.width*anchor.height*4) return {rows:[],pair:null};
-  const ref=prepareEditAnchor(anchor,region);
-  if(ref.target.length<24) return {rows:[],pair:null};
-  const rows=frames.map(frame=>mapEditFrame(ref,frame,style)??{time:frame.time,state:'unaligned'});
-  const simpleRows=rows.map(({time,state})=>({time,state}));
-  let after=null,matches=0,earlier=null;
-  for(let i=rows.length-1;i>=0;i--) {
-    const row=rows[i];
-    if(row.state==='unaligned') break;
+function newEditTracker(reference,style,maxGap) {
+  const state={after:null,matches:0,earlier:null,pair:null,ended:false};
+  function accept(row) {
+    if(state.ended||state.pair)return state.pair;
+    if(row.state==='unaligned') {
+      state.ended=true;
+      return null;
+    }
     if(row.state==='matching') {
-      if(earlier) {earlier=null;after=null;matches=0;}
-      after=row;matches++;
-      continue;
+      if(state.earlier) {
+        state.earlier=null;
+        state.after=null;
+        state.matches=0;
+      }
+      state.after=row;
+      state.matches++;
+      return null;
     }
-    if(!after||matches<2||after.time-row.time>maxGap) continue;
-    if(row.state!=='different') continue;
-    if(!earlier||earlier.time-row.time>1.65||agreementEdit(row,earlier,ref.target)<.58) {
-      earlier=row;
-      continue;
+    if(!state.after||state.matches<2||state.after.time-row.time>maxGap||row.state!=='different')return null;
+    if(!state.earlier||state.earlier.time-row.time>1.65||agreementEdit(row,state.earlier,reference.target)<.58) {
+      state.earlier=row;
+      return null;
     }
-    const changed=locateChangedPixels(earlier,row,ref,style);
-    if(!changed) {earlier=row;continue;}
-    const shiftBox=frame=>changed.map((value,index)=>clampEdit(value+(index%2?frame.dy/ref.h:frame.dx/ref.w),0,1));
-    return {rows:simpleRows,pair:{before:earlier.time,after:after.time,beforeBox:shiftBox(earlier),afterBox:shiftBox(after)}};
+    const change=locateChangedPixels(state.earlier,row,reference,style);
+    if(!change) {
+      state.earlier=row;
+      return null;
+    }
+    const shift=(event)=>change.map((coordinate,index)=>
+      clampEdit(coordinate+(index%2?event.dy/reference.h:event.dx/reference.w),0,1));
+    state.pair={before:state.earlier.time,after:state.after.time,beforeBox:shift(state.earlier),afterBox:shift(state.after)};
+    return state.pair;
   }
-  return {rows:simpleRows,pair:null};
+  return {accept};
+}
+
+function usableEditReference(anchor,region) {
+  if(!anchor||region.length!==4||anchor.width<24||anchor.height<24||
+    anchor.pixels.length!==anchor.width*anchor.height*4)return null;
+  const reference=prepareEditAnchor(anchor,region);
+  return reference.target.length>=24?reference:null;
+}
+
+export function createEditEvidenceProbe(anchor,region,{style='ink',maxGap=10}={}) {
+  const reference=usableEditReference(anchor,region);
+  if(!reference)return null;
+  const machine=newEditTracker(reference,style,maxGap);
+  const seen=[];
+  function accept(frame) {
+    const row=mapEditFrame(reference,frame,style)??{time:frame.time,state:'unaligned'};
+    seen.push({time:row.time,state:row.state});
+    return machine.accept(row);
+  }
+  return {accept,observed:()=>[...seen].reverse()};
+}
+
+export function findEditEvidence(frames,region,{style='ink',maxGap=10}={}) {
+  if(frames.length<5)return {rows:[],pair:null};
+  const reference=usableEditReference(frames.at(-1),region);
+  if(!reference)return {rows:[],pair:null};
+  const rows=frames.map(frame=>mapEditFrame(reference,frame,style)??{time:frame.time,state:'unaligned'});
+  const machine=newEditTracker(reference,style,maxGap);
+  let pair=null;
+  for(let i=rows.length-1;i>=0&&!pair;i--)pair=machine.accept(rows[i]);
+  return {rows:rows.map(({time,state})=>({time,state})),pair};
 }

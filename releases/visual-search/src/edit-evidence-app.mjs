@@ -53,26 +53,40 @@ async function scanRevision() {
   el('findRevision').disabled=true;
   el('stopRevision').hidden=false;
   const count=Math.floor((stop-start)*2)+1,frames=[];
-  message('revisionStatus','Checking nearby source frames…');
+  const style=el('traceMode').value==='graphic'?'graphic':'ink';
+  message('revisionStatus','Checking the most recent source frames…');
   try {
-    for(let i=0;i<count;i++) {
-      const time=stop-(count-1-i)/2;
+    let reading=null,hit=null;
+    for(let i=0;i<count&&!hit;i++) {
+      const time=stop-i/2;
       checkSampleAbort(job.signal);
       const canvas=await queuedStill(source,time,160,job.signal);
       const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
-      frames.push({time,pixels,width:canvas.width,height:canvas.height});
-      if(i%6===0&&revisionJob===job) message('revisionStatus','Checking frames · '+(i+1)+' of '+count);
+      const frame={time,pixels,width:canvas.width,height:canvas.height};
+      frames.push(frame);
+      if(i===0)reading=createEditEvidenceProbe(frame,crop,{style});
+      if(!reading)break;
+      hit=reading.accept(frame);
+      if(i%6===0&&revisionJob===job)message('revisionStatus','Checking earlier frames · '+(i+1)+' of '+count);
     }
-    const evidence=findEditEvidence(frames,crop,{style:el('traceMode').value==='graphic'?'graphic':'ink'});
     if(revisionJob!==job||active!==source) return;
     revisionRecovery={start,stop,crop,rows:[]};
     el('revisionManual').hidden=false;
-    if(!evidence.pair) {
+    const rows=reading?.observed()??[];
+    const hardToAlign=rows.filter(row=>row.state==='unaligned'||row.state==='blocked').length;
+    if(!hit&&hardToAlign>=frames.length*.34) {
+      frames.reverse();
+      const notify=(seen,total)=>{
+        if(revisionJob===job)message('revisionStatus','Looking for the marked detail as it moves · '+seen+' of '+total+' frames');
+      };
+      hit=await findMovingRevision(frames,crop,job.signal,notify);
+      if(revisionJob!==job||active!==source) return;
+    }
+    if(!hit) {
       message('revisionStatus','No clear change found. Choose readable frames on each side.');
       await openRecovery(revisionRecovery);
       return;
     }
-    const hit=evidence.pair;
     revisionPair={...hit,source};
     message('revisionStatus','Check the marked detail at '+clock(hit.before)+' and '+clock(hit.after)+'.');
     await renderRevision(revisionPair);
