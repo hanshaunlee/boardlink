@@ -82,13 +82,21 @@
               <label class="finder-field" for="sourceQuestion">What are you looking for?
                 <input id="sourceQuestion" type="search" maxlength="250" placeholder="Where do they explain the pivot?" autocomplete="off" required>
               </label>
-              <button class="primary" type="submit">Find source passages</button>
+              <div class="actions">
+                <button class="primary" type="submit">Find source passages</button>
+                <button id="sourceEvidenceTranscribe" type="button" hidden>Transcribe audio</button>
+              </div>
             </form>
             <p id="sourceEvidenceStatus" role="status" aria-live="polite"></p>
             <div id="sourceEvidenceRows" aria-label="Source passages"></div>
           </section>
           <section id="captionTools" class="caption-tools" aria-label="Search captions" hidden>
-            <div class="actions"><label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt"></div>
+            <div class="actions">
+              <label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt">
+              <button id="generateCaptions" type="button" hidden>Transcribe on this device</button>
+              <button id="cancelCaptions" type="button" hidden>Stop transcription</button>
+            </div>
+            <p id="captionOriginStatus" role="status" hidden></p>
             <label class="finder-field" for="captionQuery">Words to find <input type="search" id="captionQuery" placeholder="Search captions" autocomplete="off"></label>
             <ul id="captionResults"></ul>
           </section>

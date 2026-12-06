@@ -420,13 +420,21 @@ dialog::backdrop { background: #17201abc; }
               <label class="finder-field" for="sourceQuestion">What are you looking for?
                 <input id="sourceQuestion" type="search" maxlength="250" placeholder="Where do they explain the pivot?" autocomplete="off" required>
               </label>
-              <button class="primary" type="submit">Find source passages</button>
+              <div class="actions">
+                <button class="primary" type="submit">Find source passages</button>
+                <button id="sourceEvidenceTranscribe" type="button" hidden>Transcribe audio</button>
+              </div>
             </form>
             <p id="sourceEvidenceStatus" role="status" aria-live="polite"></p>
             <div id="sourceEvidenceRows" aria-label="Source passages"></div>
           </section>
           <section id="captionTools" class="caption-tools" aria-label="Search captions" hidden>
-            <div class="actions"><label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt"></div>
+            <div class="actions">
+              <label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt">
+              <button id="generateCaptions" type="button" hidden>Transcribe on this device</button>
+              <button id="cancelCaptions" type="button" hidden>Stop transcription</button>
+            </div>
+            <p id="captionOriginStatus" role="status" hidden></p>
             <label class="finder-field" for="captionQuery">Words to find <input type="search" id="captionQuery" placeholder="Search captions" autocomplete="off"></label>
             <ul id="captionResults"></ul>
           </section>
@@ -2457,6 +2465,7 @@ async function openRecording(file, {sample = null} = {}) {
     setPair({});
     el('captionQuery').value = '';
     el('captionQuery').placeholder = 'Search captions';
+    resetCaptionGenerator();
     switchFindMode('screen');
     renderSaved();
     renderCaptions();
@@ -3596,23 +3605,30 @@ el('captions').onchange = event => {
   event.target.value='';
   return importCaptionFile(file,active);
 };
-async function importCaptionFile(file,source) {
-  if (!file || !source) return;
-  try {
-    if (file.size > 5000000) throw new Error('Caption file is too large.');
-    const cues = captionsFrom(await file.text(), source.duration);
-    if (source !== active) return;
-    if (!cues.length) throw new Error('No valid captions fall inside the recording.');
-    source.cues = cues;
-    el('queryPhraseRow').hidden=false;
-    for (const side of ['before', 'after']) showPairCaption(side, pair[side]);
-    refreshRevisionCaptions();
-    if (recovery?.source === source) updateRecovery(recovery);
-    el('captionQuery').value = '';
-    renderCaptions();
+function applySourceCaptions(source,cues,generated=false) {
+  if(source!==active) return;
+  if(!cues.length) throw new Error('No valid captions fall inside the recording.');
+  source.cues=cues;
+  el('queryPhraseRow').hidden=false;
+  for (const side of ['before', 'after']) showPairCaption(side, pair[side]);
+  refreshRevisionCaptions();
+  if (recovery?.source===source) updateRecovery(recovery);
+  el('captionQuery').value='';
+  const origin=el('captionOriginStatus');
+  origin.hidden=!generated;
+  origin.textContent=generated?'Generated on this device. Check technical terms against the recording.':'';
+  renderCaptions();
+}
 
-  } catch (error) {
-    if (source === active) message('captionResults', error.message);
+async function importCaptionFile(file,source) {
+  if(!file||!source) return;
+  try {
+    if(file.size>5000000) throw new Error('Caption file is too large.');
+    const cues=captionsFrom(await file.text(),source.duration);
+    if(captionJob?.source===source) resetCaptionGenerator();
+    applySourceCaptions(source,cues);
+  } catch(error) {
+    if(source===active) message('captionResults',error.message);
   }
 }
 
@@ -5268,6 +5284,63 @@ el('sourceEvidenceForm').onsubmit=event=>{
     holder.append(card);
   }
 };
+
+let captionJob;
+const localSession=el('localSession')?.content;
+
+function resetCaptionGenerator() {
+  captionJob?.controller.abort();
+  captionJob=null;
+  el('generateCaptions').hidden=el('sourceEvidenceTranscribe').hidden=!localSession;
+  el('generateCaptions').disabled=false;
+  el('cancelCaptions').hidden=true;
+  el('captionOriginStatus').hidden=true;
+  message('captionOriginStatus','');
+}
+
+async function generateLocalCaptions(returnToEvidence=false) {
+  const source=active;
+  if(!source||!localSession||captionJob)return;
+  const controller=new AbortController();
+  const job={source,controller};
+  captionJob=job;
+  el('generateCaptions').disabled=true;
+  el('cancelCaptions').hidden=false;
+  el('captionOriginStatus').hidden=false;
+  message('captionOriginStatus','Reading the audio on this device…');
+  try {
+    const response=await fetch('/api/captions',{
+      method:'POST', headers:{'X-BoardLink-Session':localSession},
+      body:source.file, signal:controller.signal
+    });
+    const result=await response.json();
+    if(!response.ok) throw new Error(result.error||'The local transcription did not finish.');
+    if(source!==active||captionJob!==job||controller.signal.aborted)return;
+    applySourceCaptions(source,captionsFrom(result.captions,source.duration),true);
+    if(returnToEvidence) {
+      switchFindMode('evidence');
+      if(el('sourceQuestion').value.trim()) el('sourceEvidenceForm').requestSubmit();
+    }
+  } catch(error) {
+    if(source===active&&captionJob===job) {
+      const status=el('captionOriginStatus');
+      status.hidden=false;
+      message('captionOriginStatus',controller.signal.aborted?'Transcription stopped.':error.message);
+    }
+  } finally {
+    if(captionJob===job) {
+      captionJob=null;
+      el('generateCaptions').disabled=false;
+      el('cancelCaptions').hidden=true;
+    }
+  }
+}
+el('generateCaptions').onclick=()=>generateLocalCaptions();
+el('sourceEvidenceTranscribe').onclick=()=>{
+  switchFindMode('caption');
+  return generateLocalCaptions(true);
+};
+el('cancelCaptions').onclick=()=>captionJob?.controller.abort();
 
 // Compare visible states inside a marked region. Geometry and exposure are
 // estimated outside the region so the edit itself cannot explain the fit.

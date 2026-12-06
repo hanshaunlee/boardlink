@@ -149,6 +149,7 @@ async function openRecording(file, {sample = null} = {}) {
     setPair({});
     el('captionQuery').value = '';
     el('captionQuery').placeholder = 'Search captions';
+    resetCaptionGenerator();
     switchFindMode('screen');
     renderSaved();
     renderCaptions();
@@ -1288,23 +1289,30 @@ el('captions').onchange = event => {
   event.target.value='';
   return importCaptionFile(file,active);
 };
-async function importCaptionFile(file,source) {
-  if (!file || !source) return;
-  try {
-    if (file.size > 5000000) throw new Error('Caption file is too large.');
-    const cues = captionsFrom(await file.text(), source.duration);
-    if (source !== active) return;
-    if (!cues.length) throw new Error('No valid captions fall inside the recording.');
-    source.cues = cues;
-    el('queryPhraseRow').hidden=false;
-    for (const side of ['before', 'after']) showPairCaption(side, pair[side]);
-    refreshRevisionCaptions();
-    if (recovery?.source === source) updateRecovery(recovery);
-    el('captionQuery').value = '';
-    renderCaptions();
+function applySourceCaptions(source,cues,generated=false) {
+  if(source!==active) return;
+  if(!cues.length) throw new Error('No valid captions fall inside the recording.');
+  source.cues=cues;
+  el('queryPhraseRow').hidden=false;
+  for (const side of ['before', 'after']) showPairCaption(side, pair[side]);
+  refreshRevisionCaptions();
+  if (recovery?.source===source) updateRecovery(recovery);
+  el('captionQuery').value='';
+  const origin=el('captionOriginStatus');
+  origin.hidden=!generated;
+  origin.textContent=generated?'Generated on this device. Check technical terms against the recording.':'';
+  renderCaptions();
+}
 
-  } catch (error) {
-    if (source === active) message('captionResults', error.message);
+async function importCaptionFile(file,source) {
+  if(!file||!source) return;
+  try {
+    if(file.size>5000000) throw new Error('Caption file is too large.');
+    const cues=captionsFrom(await file.text(),source.duration);
+    if(captionJob?.source===source) resetCaptionGenerator();
+    applySourceCaptions(source,cues);
+  } catch(error) {
+    if(source===active) message('captionResults',error.message);
   }
 }
 
