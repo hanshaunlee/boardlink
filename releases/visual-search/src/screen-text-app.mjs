@@ -37,38 +37,66 @@ function renderScreenText() {
 el('screenQuery').oninput=renderScreenText;
 el('screenStop').onclick=()=>ocrJob?.abort();
 
-async function loadLocalOCR(signal) {
+function localTextWorker(signal) {
   if(typeof Worker!=='function' || typeof WebAssembly!=='object') throw new Error('On-screen text search needs a browser with Web Workers and WebAssembly.');
-  enableOCRBrowser();
-  const workerURL=URL.createObjectURL(new Blob([OCR_WORKER_SOURCE],{type:'text/javascript'}));
-  let worker, dead=false;
-  const close=()=>{
-    if(dead) return;
-    dead=true;
-    if(worker) void worker.terminate();
-    URL.revokeObjectURL(workerURL);
-    signal.removeEventListener('abort',close);
+  const url=URL.createObjectURL(new Blob([OCR_WORKER_SOURCE],{type:'text/javascript'}));
+  let worker;
+  try { worker=new Worker(url); }
+  catch(error) { URL.revokeObjectURL(url); throw error; }
+  let pending, id=0, closed=false;
+  function close(error=new DOMException('Stopped','AbortError')) {
+    if(closed) return;
+    closed=true;
+    pending?.finish(error);
+    worker.terminate();
+    URL.revokeObjectURL(url);
+    signal.removeEventListener('abort',stop);
+  }
+  const stop=()=>close();
+  signal.addEventListener('abort',stop,{once:true});
+  worker.onerror=event=>{
+    event.preventDefault();
+    close(new Error(event.message || 'The local recognition worker could not run.'));
   };
-  signal.addEventListener('abort',close,{once:true});
-  try {
-    const lang=Uint8Array.from(atob(OCR_ENGLISH),char=>char.charCodeAt(0));
-    worker=await Tesseract.createWorker([{code:'eng',data:lang}],1,{
-      workerPath:workerURL,workerBlobURL:false,cacheMethod:'none',gzip:true,
-      errorHandler:()=>{}
+  worker.onmessage=({data})=>{
+    if(data.jobId!==pending?.jobId) return;
+    if(data.status==='reject') pending.finish(new Error(String(data.data)));
+    if(data.status==='resolve') pending.finish(null,data.data);
+  };
+  function request(action,payload,transfer=[]) {
+    checkSampleAbort(signal);
+    if(closed) return Promise.reject(new Error('The local recognition worker stopped.'));
+    return new Promise((resolve,reject)=>{
+      const jobId=String(++id);
+      const timer=setTimeout(()=>close(new Error('Text recognition timed out. Try a shorter recording.')),25000);
+      pending={jobId,finish(error,data){
+        clearTimeout(timer);pending=null;
+        if(error) reject(error); else resolve(data);
+      }};
+      try { worker.postMessage({workerId:'boardlink',jobId,action,payload},transfer); }
+      catch(error) { close(error); }
     });
-    if(dead || signal.aborted) {void worker.terminate();throw new DOMException('Stopped','AbortError');}
-    await worker.setParameters({tessedit_pageseg_mode:'11'});
-    return {worker,close};
-  } catch(error) {close();throw error;}
+  }
+  return {request,close};
 }
 
-function abortable(promise,signal) {
-  if(signal.aborted) return Promise.reject(new DOMException('Stopped','AbortError'));
-  return new Promise((resolve,reject)=>{
-    const abort=()=>{reject(new DOMException('Stopped','AbortError'));};
-    signal.addEventListener('abort',abort,{once:true});
-    promise.then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));
-  });
+async function loadLocalOCR(signal) {
+  const engine=localTextWorker(signal);
+  try {
+    const data=Uint8Array.from(atob(OCR_ENGLISH),char=>char.charCodeAt(0));
+    await engine.request('load',{options:{lstmOnly:true}});
+    await engine.request('loadLanguage',{langs:[{code:'eng',data}],options:{cacheMethod:'none',gzip:true}},[data.buffer]);
+    await engine.request('initialize',{langs:['eng'],oem:1,config:{}});
+    await engine.request('setParameters',{params:{tessedit_pageseg_mode:'11'}});
+    return engine;
+  } catch(error) {engine.close();throw error;}
+}
+
+async function recognizeScreen(engine,canvas) {
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!blob) throw new Error('This frame could not be read.');
+  const bytes=await blob.arrayBuffer();
+  return engine.request('recognize',{image:new Uint8Array(bytes),options:{},output:{text:true,blocks:true}},[bytes]);
 }
 
 el('screenIndex').onclick=async()=>{
@@ -86,12 +114,12 @@ el('screenIndex').onclick=async()=>{
   el('screenHits').replaceChildren();
   message('screenStatus','Starting local text recognition…');
   try {
-    engine=await abortable(loadLocalOCR(job.signal),job.signal);
+    engine=await loadLocalOCR(job.signal);
     for(let i=0;i*step<=end+.001;i++) {
       checkSampleAbort(job.signal);
       const time=i*step;
       const canvas=await queuedStill(source,time,960);
-      const {data}=await abortable(engine.worker.recognize(canvas,{}, {text:true,blocks:true}),job.signal);
+      const data=await recognizeScreen(engine,canvas);
       source.screenIndex.push({time,lines:parseScreenText(data,canvas.width,canvas.height)});
       if(ocrJob===job) message('screenStatus','Reading frames · '+(i+1)+' of '+(Math.floor(end/step)+1));
     }

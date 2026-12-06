@@ -17,8 +17,8 @@ const [visualSearch, searchApp, searchVideo, searchImage, preview] = await Promi
 const matcher = visualSearch.replace(/^export /gm,'') + '\n' + (await read('src/visual-verifier.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
 const queryMath=(await read('src/keypoint-search.mjs')).replace(/^export /gm,'')+'\n'+(await read('src/visual-hit.mjs'));
 const workerBody=[matcher,queryMath,await read('src/visual-worker.mjs')].join('\n');
-const [ocrCore,ocrWorker,ocrBrowser,ocrEnglish]=await Promise.all([
-  read('vendor/ocr/core.wasm.js'),read('vendor/ocr/worker.min.js'),read('vendor/ocr/tesseract.min.js'),
+const [ocrCore,ocrWorker,ocrEnglish]=await Promise.all([
+  read('vendor/ocr/core.wasm.js'),read('vendor/ocr/worker.min.js'),
   readFile(new URL('vendor/ocr/eng.traineddata.gz',root))
 ]);
 const script = [
@@ -51,10 +51,8 @@ const script = [
   (await read('src/sequence.mjs')).replace(/^export /gm,''),
   searchApp,
   await read('src/collection-app.mjs'),
-  'function enableOCRBrowser(){ if(typeof globalThis.Tesseract!==\'undefined\') return;',
-  ocrBrowser,
-  '\n}',
-  'const OCR_WORKER_SOURCE = '+JSON.stringify(ocrCore+'\n'+ocrWorker)+';',
+  // Emscripten can decode its embedded binary directly. Avoid even a data URL fetch under the offline CSP.
+  'const OCR_WORKER_SOURCE = '+JSON.stringify(ocrCore.replace('if(!pa&&(fa||ha))','if(!pa&&!a.startsWith(Ja)&&(fa||ha))')+'\n'+ocrWorker)+';',
   'const OCR_ENGLISH = '+JSON.stringify(ocrEnglish.toString('base64'))+';',
   (await read('src/screen-text.mjs')).replace(/^export /gm,''),
   await read('src/screen-text-app.mjs'),

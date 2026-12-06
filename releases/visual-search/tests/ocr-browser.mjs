@@ -4,7 +4,8 @@ import {chromium} from 'playwright-core';
 
 const browser=await chromium.launch({executablePath:process.env.BOARDLINK_CHROME || '/usr/bin/google-chrome'});
 try {
-  const page=await browser.newPage();
+  const context=await browser.newContext({offline:true});
+  const page=await context.newPage();
   const errors=[],network=[];
   page.on('pageerror',err=>errors.push(err.message));
   page.on('request',req=>{if(/^https?:/.test(req.url())) network.push(req.url());});
@@ -14,7 +15,7 @@ try {
   await page.locator('#videoFile').setInputFiles(file);
   await page.locator('.screen-text summary').click();
   await page.locator('#screenIndex').click();
-  await page.waitForFunction(()=>!document.querySelector('#screenIndex').disabled,{},{timeout:120000});
+  await page.waitForFunction(()=>!document.querySelector('#screenIndex').disabled,{},{timeout:70000});
   assert.equal(await page.locator('#screenQueryForm').isVisible(),true,await page.locator('#screenStatus').textContent());
   await page.locator('#screenQuery').fill('observed total');
   const hit=page.locator('#screenHits button').first();
