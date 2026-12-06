@@ -12,9 +12,15 @@ const image=file('mit-query.jpg');
 const app=new URL('../dist/index.html',import.meta.url).href;
 const browser=await chromium.launch({executablePath:process.env.BOARDLINK_CHROME||'/usr/bin/google-chrome'});
 const faults=[];
-let seen=0;
+let seen=0, stage='launching';
+const watchdog=setTimeout(()=>{
+  console.error(JSON.stringify({message:'Playback soak exceeded its deadline',trials:seen,stage,faults}));
+  process.exit(1);
+},Math.max(0,deadline-Date.now())+60000);
+watchdog.unref();
 try {
   const context=await browser.newContext({viewport:{width:1360,height:900}});
+  context.setDefaultTimeout(15000);
   let page=await context.newPage();
   function observe(p) {
     p.on('pageerror',error=>faults.push({trial:seen,kind:'pageerror',message:error.message}));
@@ -26,6 +32,7 @@ try {
   while(Date.now()<deadline) {
     const mode=seen%7,last=Date.now();
     try {
+      stage='replacing recording';
       await page.getByRole('button',{name:'Recordings',exact:true}).click();
       const prior=await page.locator('#player').evaluate(v=>v.src);
       await page.locator('#videoFile').setInputFiles([footage,captions]);
@@ -33,6 +40,7 @@ try {
         const video=document.querySelector('#player');
         return video.src!==old && video.readyState>=2 && !document.querySelector('#captionReader').hidden;
       },prior);
+      stage='starting or replacing image search';
       const query=page.locator('#visualQuery');
       await query.setInputFiles(image);
       if(mode===0) {
@@ -57,17 +65,20 @@ try {
         await query.setInputFiles(image);
         await query.setInputFiles(image);
       }
-      await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('sampled every'),{},{timeout:60000});
+      stage='waiting for search result';
+      await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('sampled every'),{},{timeout:22000});
       const time=await page.locator('#player').evaluate(v=>v.currentTime);
       assert.ok(Math.abs(time-17)<=2,time);
+      stage='stepping caption';
       await page.locator('#nextCue').click();
       await page.waitForFunction(previous=>document.querySelector('#player').currentTime>previous+.025, time);
+      stage='recording renderer memory';
       const memory=seen%10===0 ? await session.send('Runtime.getHeapUsage') : undefined;
       console.log(JSON.stringify({trial:seen,mode,seconds:(Date.now()-last)/1000,time,memory}));
     } catch(error) {
       faults.push({trial:seen,mode,message:error.message});
       console.log(JSON.stringify({trial:seen,mode,error:error.message}));
-      await session.detach().catch(()=>{});
+      stage='reopening after test failure';
       await page.close().catch(()=>{});
       page=await context.newPage();
       observe(page);
@@ -79,4 +90,4 @@ try {
   }
   console.log(JSON.stringify({trials:seen,faults},null,2));
   assert.deepEqual(faults,[]);
-} finally {await browser.close();}
+} finally {stage='closing browser';await browser.close();clearTimeout(watchdog);}
