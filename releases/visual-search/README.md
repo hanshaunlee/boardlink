@@ -2,11 +2,11 @@
 
 Find the moment a detail changed in a recording you already have. Search for words printed on the screen, search imported captions, or match a screenshot. Each result opens the source frame. For printed words, BoardLink underlines the matching words and shows a small crop of the original.
 
-**Try it offline.** Open `dist/index.html` in desktop Chrome. Choose **Find a changed value** to open the original code walkthrough. Search for “observed total,” open the result, then choose **Track nearby numbers**. Compare the latest change to check the two displayed values against the video. The example uses the normal file review system and runs the search from scratch. Choose **Open my video** for your own recording. Recordings and recognition stay on your device.
+**Try it offline.** Open the released `BoardLink.html` in desktop Chrome or open `dist/index.html` from source. Choose **Find a changed value**, enter **When did observed total change?**, and select the value pair to compare the original frames. The example uses the same file review and recognition as **Open my video**. Recognition runs on the device.
 
-**Find a visual change.** Pause on a frame where the change is visible and use **Find the change**. Mark the detail if prompted. BoardLink looks back 30 seconds for evidence of the earlier and later states. If it abstains, pick frames on either side and inspect them together. Captions can stay below the paused video so you can read the explanation and inspect the relevant detail at your own pace.
+**Review a change in your own recording.** Pause where the result is visible, choose **Find the change**, and mark the detail and a little surrounding texture. BoardLink looks back up to 30 seconds. It first checks stable scene context, then tries to follow the marked detail when the location has changed. A comparison opens two original frames with tight crops. If there is no clear match, pick readable frames yourself. Adding a VTT or SRT file shows source captions beside the paused comparison.
 
-[Evaluation, failures and reproducibility](EVALUATION.md)
+[Evaluation, failures and reproducibility](EVALUATION.md) · [Research notes](../../RESEARCH.md)
 
 The initial screenshot pass examines up to eight frames per second, with a budget of roughly 480 frames on longer videos. You can stop and keep partial results. Use **Search range** to check a narrower window around a known point, or use **Search near this match** to refine an approximate result. Short windows are sampled every eighth of a second. When a transcript is available, enter a phrase under **Search range** to limit image matching to nearby caption windows. Matching patches on a persistent slide can occur at many times. The earliest match means the earliest sampled match. A small crop, quick appearance, rotated camera photo or changed rendering can be missed. Open a video, a screenshot, and its VTT/SRT captions together, or import captions later. During context playback, the caption follows the source time directly under the image. The sample includes the corresponding excerpt of the MIT caption track.
 
@@ -24,7 +24,7 @@ Use Node 24. Run `node build.mjs`, `node --test tests/*.test.mjs`, and `node tes
 
 ## Samples and attribution
 
-The new sample is an excerpt of Gilbert Strang, MIT OpenCourseWare 18.06 Linear Algebra, Spring 2010, “Lecture 2: Elimination with Matrices.” It is trimmed and transcoded; the query is a cropped still from it. The player credits this and the two additional MIT recordings with their individual source links. MIT OpenCourseWare material is under CC BY-NC-SA 4.0 and retains its separate terms. The original code walkthrough and drawn board exercise are project-authored fixtures. No Stanford lecture footage is included.
+The lecture search sample is an excerpt of Gilbert Strang, MIT OpenCourseWare 18.06 Linear Algebra, Spring 2010, “Lecture 2: Elimination with Matrices.” It is trimmed and transcoded; the query is a cropped still from it. The player credits this and the two additional MIT recordings with their individual source links. MIT OpenCourseWare material is under CC BY-NC-SA 4.0 and retains its separate terms. The original code walkthrough and drawn board exercise are project-authored fixtures. No Stanford lecture footage is included.
 
 https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-2-elimination-with-matrices/
 https://ocw.mit.edu/terms/

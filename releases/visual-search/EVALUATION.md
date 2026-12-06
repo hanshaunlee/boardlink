@@ -6,6 +6,25 @@ The code-walkthrough browser test opens the packaged HTML offline, imports the r
 
 The change finder estimates small camera translations and exposure from pixels outside the selected region. A comparison needs an earlier state with agreeing changed pixels and a later state that matches the paused frame in adjacent samples. It rejects overlarge changes and exposure shifts. It locates a compact connected region and opens the original video frames. A returned time pair is a visible bracket around the edit.
 
+
+### Moving details under compression
+
+Two-stage matching keeps the edited pixels out of registration. It fits the scene around the mark first. When scene registration is poor, a fallback locates the marked patch using luma anchors around its center. A small RGB filter limits compression shimmer before state comparison. The fallback needs a recurring earlier difference and adjacent matches to the paused state. It rejects ambiguous positions, scene cuts and brief returns. Crops use connected evidence in each original frame.
+
+We encoded 117 synthetic clips as H.264 at CRF 23. The same marked coordinates and endpoint criteria were used for both paths. A positive required a bracket containing the annotated transition, extending at most one second on each side. Compare the registered approach alone with the same approach plus the moving-patch fallback.
+
+| Controlled cases | Registered only | With moving fallback |
+| --- | ---: | ---: |
+| Translating detail changes | 0/13 | 13/13 |
+| Translating detail changes behind brief occlusion | 0/13 | 13/13 |
+| Detail changes during synthetic camera zoom | 0/13 | 0/13 |
+| False triggers on 78 negative controls | 0/78 | 0/78 |
+
+Negative controls cover a moving but unchanged state, a hand-like obstruction, a brightness step, a hard cut, a brief state return and a similar duplicate. Both positives and negatives use the same authored panel generator. The results isolate behavior under translation and codec changes. They do not measure accuracy on authentic moving-object footage. Reproduce with `node evaluation/review/measure-moving.mjs` and FFmpeg.
+
+The browser workflow imports ordinary H.264 files and marks one region using the same mouse interaction as the application. It verifies the exact before and after timestamps for a moving state change and checks that an unchanged moving state abstains. It also imports source captions after the result is open and verifies that two different cues remain next to their respective frames while a shared cue is rendered once.
+
+
 ### Revisit the lecture audit
 
 The new marked-area path was checked against the two private EE364A lecture-7 edits and the pointing and cut controls from the earlier audit. The same audit footage informed development, and the outcome is a diagnostic.

@@ -48,3 +48,16 @@ The user-facing claim to earn is “a peer can verify why this thing changed fro
 | Whiteboard extraction and lecturer removal | Compare original visible strokes and expose uncertain gaps. | Compare transformed views for legibility separately from source evidence for timing or truth. |
 
 The model shipped here was trained for Boardlink. None of the external research model weights run in the app.
+
+
+## From lecture replay to visual revision search
+
+| Work | Application to this release |
+| --- | --- |
+| [TAPIR, ICCV 2023](https://deepmind.google/research/publications/26336/) and [CoTracker3](https://arxiv.org/abs/2410.11831) | Establish correspondence independently of the patch that may have changed. BoardLink fits surrounding visual anchors and requires two agreeing observations per state. Its shipped fallback uses local correlation and is evaluated separately from learned point trackers. |
+| [Ego4D Hands and Objects, CVPR 2022](https://github.com/ego4d/hands-and-objects) | Record the earliest readable postcondition and latest readable precondition as well as the actual transition when it can be labeled. A hand or blur can hide the instant itself. BoardLink shows the two source observations and leaves a visible time interval in that case. |
+| [Negative Frames Matter in Egocentric Visual Query 2D Localization, 2022](https://arxiv.org/abs/2208.01949) and [Perception Test, 2023](https://github.com/google-deepmind/perception_test) | Test no-match and ambiguous recordings explicitly. The current controlled benchmark includes an unchanged moving detail, an obstruction, global lighting, a cut, a brief return and a duplicate. |
+| [ScreenSpot-Pro, 2025](https://arxiv.org/abs/2504.07981) | Score the place as well as the time. The recording audit checks whether each underlined word is inside the labeled source region, including tiny toolbar text. Focused search increases local resolution and preserves the original source coordinates. |
+| [Gaze Guidance for Captioned Videos for DHH Users, 2020](https://huenerfauth.ist.rit.edu/research.html) and [ClassInFocus](https://dhhcybercommunity.cs.washington.edu/publications/classinfocus-ac.pdf) | Make timing and attention part of the interface. Original captions sit beside paused evidence, and playback is optional. To test the accessibility claim, measure comprehension, retrieval time and perceived effort with deaf and hard-of-hearing users, including across caption sources and keyboard-only navigation. |
+
+The current release preserves exact algebra checks as a separate tool. Those verifiers check typed expressions and their domains. Screen recognition identifies visible words and numbers and can confuse similar glyphs.
