@@ -6,7 +6,7 @@ import {chromium} from 'playwright-core';
 
 // Run from the tagged source tree with the original, separately obtained videos.
 const directory=process.argv[2];
-if(!directory) throw new Error('Provide the directory containing calc.webm, editor.webm, and blender.webm.');
+if(!directory) throw new Error('Provide the directory containing calc.webm, editor.webm, blender.webm, and experiment.webm.');
 const records=JSON.parse(await readFile(new URL('./real-recording-tasks.json',import.meta.url),'utf8'));
 const browser=await chromium.launch({executablePath:process.env.BOARDLINK_CHROME||
   (process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'/usr/bin/google-chrome')});
@@ -67,9 +67,50 @@ async function reviewQuery(page,task,scope) {
   return {query:task.query,scope,verdict:useful?'source evidence':task.valid.length?'wrong or unreadable evidence':'false match',
     timeToSuggestionMs:first,elapsedMs:Date.now()-start,time,summary,evidence};
 }
+// The visible control appears between 5.0 and 5.5 s. Its 5.0 s frame
+// may be obstructed by the hand, so readable source evidence can start
+// at 4.5 s. Mark only the new control, excluding the running digits.
+async function reviewCameraClip(context,entry) {
+  const page=await context.newPage(), external=[], errors=[];
+  page.on('pageerror',event=>errors.push(event.message));
+  page.on('request',event=>{if(/^https?:/.test(event.url())) external.push(event.url());});
+  const path=join(directory,'experiment.webm');
+  const hash=createHash('sha256').update(await readFile(path)).digest('hex');
+  assert.equal(hash,'76f9d5bee5273b052a803bf1ca7d603fa508a85803ec44d2fc70ad09e2c27e38');
+  const tasks=[
+    {label:'new stopwatch button',at:7,box:[.607,.887,.691,.998],before:[4.5,5],after:[5.5,6]},
+    {label:'hand passing over the circuit',at:5,box:[.28,.52,.57,.92]}
+  ];
+  const results=[];
+  for(const task of tasks) {
+    await page.goto(entry);
+    await page.locator('#videoFile').setInputFiles(path);
+    await page.waitForFunction(()=>document.querySelector('#player').readyState>=2);
+    await chooseRegion(page,task);
+    const action=page.locator('#findRevision');
+    const start=Date.now();
+    await action.click();
+    await page.waitForFunction(()=>!document.querySelector('#findRevision').disabled,{},{timeout:90000});
+    const result=page.locator('#revisionResult');
+    let verdict,before,after;
+    if(await result.isVisible()) {
+      before=timeText((await page.locator('#revisionBefore span').textContent()).replace('Before ',''));
+      after=timeText((await page.locator('#revisionAfter span').textContent()).replace('After ',''));
+      const inRange=(point,[a,b])=>point>=a&&point<=b;
+      verdict=task.before?(inRange(before,task.before)&&inRange(after,task.after)?'source evidence':'wrong bracket'):'false trigger';
+    } else verdict=task.before?'abstained':'correct abstention';
+    results.push({task:task.label,verdict,before,after,elapsedMs:Date.now()-start,status:await page.locator('#revisionStatus').textContent()});
+  }
+  assert.deepEqual(external,[]);
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({recording:'experiment',results}));
+  await page.close();
+}
+
 try {
   const context=await browser.newContext({offline:true,viewport:{width:1360,height:900}});
   const guide=new URL('../dist/index.html',import.meta.url).href;
+  await reviewCameraClip(context,guide);
   for(const entry of records) {
     const path=join(directory,entry.source+'.webm');
     const actual=createHash('sha256').update(await readFile(path)).digest('hex');
