@@ -240,6 +240,7 @@ el('screenQueryForm').onsubmit=async event=>{
   // needs the sparse-text model to keep separate regions independent.
   const pageMode=marked&&cropArea<=.08?'6':'11';
   const parallel=pending.length>=24&&globalThis.navigator?.hardwareConcurrency>=4?2:1;
+  el('screenStatus').setAttribute('data-workers',String(parallel));
   let cursor=0;
   async function readFrames() {
     let engine;

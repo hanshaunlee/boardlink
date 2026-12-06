@@ -192,6 +192,7 @@ async function runPictureSearch(dense=false) {
   let seen=0,completed=false,lastProgress=0;
   try {
     matcher=await createSearchMatcher(image,second,job.signal,el('queryAppearance').value);
+    checkSampleAbort(job.signal);
     if(!matcher.usable) {
       message('queryStatus','An image has too little visible detail. Include some writing, an object, or a distinct edge.');
       return;
@@ -245,7 +246,7 @@ async function runPictureSearch(dense=false) {
     }
     completed=true;
   } catch(error) {
-    if(error.name!=='AbortError' && job===pictureJob) {
+    if(error.name!=='AbortError' && !job.signal.aborted && job===pictureJob) {
       message('queryStatus',error.message || 'Image search could not finish.');
       return;
     }
@@ -255,6 +256,7 @@ async function runPictureSearch(dense=false) {
     if(job===pictureJob) el('queryStop').hidden=true;
   }
   if(job!==pictureJob || active!==source) return;
+  completed=completed&&!job.signal.aborted;
   const groups=intervalList(second ? pairSequence(earlierRows,laterRows,{max:maxGap}) : rows,step);
   const chosen=pickedMoment;
   showSearchResults(source,groups);
@@ -268,7 +270,7 @@ async function runPictureSearch(dense=false) {
       el('refineMatch').hidden=samplingStep<=.125 || !!chosen.peak.earlier;
       el('showFirstAnchor').hidden=el('compareAnchors').hidden=!chosen.peak.earlier;
     }
-  } else if(groups.length) await activateResult(source,groups[0],el('queryHits').children[0]);
+  } else if(groups.length&&completed) await activateResult(source,groups[0],el('queryHits').children[0]);
   if(job!==pictureJob || active!==source) return;
   const result=second
     ? groups.length ? groups.length+' ordered '+(groups.length===1?'match':'matches') : 'No match in that order'
@@ -360,7 +362,12 @@ window.addEventListener('paste',event=>{
   const image=Array.from(event.clipboardData?.items || []).find(item=>item.type.startsWith('image/'));
   if(image) {event.preventDefault();void choosePicture(image.getAsFile());}
 });
-el('queryStop').onclick=()=>pictureJob?.abort();
+el('queryStop').onclick=()=>{
+  if(!pictureJob||pictureJob.signal.aborted)return;
+  pictureJob.abort();
+  el('queryStop').hidden=true;
+  message('queryStatus','Search stopped. Keeping any source matches found.');
+};
 el('queryAppearance').onchange=()=>{if(pictureImage) return queuePictureSearch();};
 el('searchAgain').onclick=()=>queuePictureSearch(true);
 el('moreMatches').onclick=()=>{if(active) appendMatchCards(active);};
