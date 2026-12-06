@@ -5186,12 +5186,13 @@ el('findRevision').onclick=()=>{
   if(!active || revisionJob) return;
   video.pause();
   const [l,t,r,b]=active.box;
-  if((r-l)*(b-t)>.24) {
+  if(active.boxOrigin!=='user'||(r-l)*(b-t)>.24) {
     markingForSearch=false;
     traceAfterMark=false;
     if(el('drawArea').hidden) el('region').click();
     revisionMark=true;
     message('revisionStatus','Mark just the changed words or object in the player.');
+    el('region').focus();
     return;
   }
   return scanRevision();
