@@ -326,3 +326,5 @@ dialog::backdrop { background: #17201abc; }
 #numberStatus { margin-block: 3px; font-size: .82rem; color: var(--muted); }
 #numberRows { max-height: 190px; overflow-y: auto; }
 #compareNumbers { margin-top: 6px; min-height: 32px; font-size: .8rem; }
+
+.screen-example-task { margin: 0 0 12px; color: var(--muted); font-size: .88rem; }

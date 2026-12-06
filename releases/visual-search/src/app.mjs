@@ -221,6 +221,13 @@ function switchFindMode(mode) {
 el('modeScreen').onclick=()=>switchFindMode('screen');
 el('modeCaption').onclick=()=>switchFindMode('caption');
 el('modePicture').onclick=()=>switchFindMode('picture');
+el('tryChange').onclick=async()=>{
+  const source=await openSample(CODE_MP4,'Original code walkthrough.mp4',null);
+  if(!source||active!==source) return;
+  switchFindMode('screen');
+  el('screenExampleTask').hidden=false;
+  el('screenQuery').focus({preventScroll:true});
+};
 el('tryWords').onclick=async()=>{
   const source=await openSample(SEARCH_VIDEO,'MIT 18.06 · Elimination with matrices.mp4',null);
   if(!source || active!==source) return;

@@ -5,6 +5,7 @@ function clearScreenText() {
   el('screenIndex').disabled=false;
   el('screenStop').hidden=true;
   el('screenQuery').value='';
+  el('screenExampleTask').hidden=true;
   el('screenHits').replaceChildren();
   message('screenStatus','');
 }

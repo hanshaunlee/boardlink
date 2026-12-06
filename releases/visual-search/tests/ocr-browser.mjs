@@ -11,8 +11,13 @@ try {
   page.on('request',req=>{if(/^https?:/.test(req.url())) network.push(req.url());});
   page.on('console',msg=>{if(msg.type()==='error') console.log('Browser:',msg.text());});
   await page.goto(new URL('../dist/index.html',import.meta.url).href);
+  await page.getByRole('button',{name:'Find a changed value',exact:true}).click();
+  await page.locator('#screenExampleTask').waitFor({state:'visible'});
+  assert.equal(await page.locator('#screenQuery').inputValue(),'');
+  assert.equal(await page.locator('#screenHits button').count(),0);
   const file=fileURLToPath(new URL('../fixtures/Original code walkthrough.mp4',import.meta.url));
   await page.locator('#videoFile').setInputFiles(file);
+  await page.locator('#screenExampleTask').waitFor({state:'hidden'});
   await page.locator('#screenQuery').fill('observed total');
   await page.locator('#screenQuery').press('Enter');
   await page.waitForFunction(()=>!document.querySelector('#screenIndex').disabled,{},{timeout:70000});

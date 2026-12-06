@@ -17,15 +17,15 @@
   <section class="workspace-head" id="lectureDemo" aria-labelledby="heroTitle">
     <div class="workspace-copy">
       <h1 id="heroTitle"><span class="landing-title">Find what you <em>missed.</em></span><span class="opened-title">Review recording</span></h1>
-      <p class="hero-description">Search for words on a slide, a phrase in captions, or an image you remember. Jump straight to the source frame.</p>
+      <p class="hero-description">Find where a setting changed, a result appeared, or a line was corrected. Pause on the original frame and see the words or captions beside it.</p>
       <div class="open-actions"><label class="button primary open-video" for="videoFile"><span aria-hidden="true">+</span> Open my video</label><input class="visually-hidden" type="file" id="videoFile" multiple accept="video/*,image/*,.vtt,.srt"></div>
       <p id="notice" class="notice" role="status">Drop a video here, with captions if you have them. Files stay on this device.</p>
     </div>
     <figure id="empty" class="sample-frame">
       <img src="/* DISCOVERY_PREVIEW */" width="960" height="540" alt="A sample frame from an MIT OpenCourseWare chalkboard lecture.">
       <figcaption>
-        <span><strong>Try a recording</strong><small>Find a spoken phrase or a visual detail.</small></span>
-        <div class="sample-actions"><button id="tryWords" type="button">Search captions</button><button id="querySample" type="button">Try this search</button></div>
+        <span><strong>Try a recording</strong><small>Find a changed value in a code walkthrough or a spoken phrase in a lecture.</small></span>
+        <div class="sample-actions"><button id="tryChange" type="button">Find a changed value</button><button id="tryWords" type="button">Search captions</button><button id="querySample" type="button">Try this search</button></div>
       </figcaption>
     </figure>
   </section>
@@ -128,6 +128,7 @@
           <div class="actions query-actions"><button id="firstMatch" hidden>Earliest matching frame</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
         </section>
         <section id="screenTools" class="screen-text" aria-label="Search words on screen">
+          <p id="screenExampleTask" class="screen-example-task" hidden>Find “observed total,” then check how its value changed.</p>
           <form id="screenQueryForm">
             <label class="finder-field" for="screenQuery">Words to find <input id="screenQuery" type="search" maxlength="130" placeholder="e.g. observed total" autocomplete="off" required></label>
             <div class="actions"><button id="screenIndex" class="primary" type="submit">Find on screen</button><button id="screenStop" type="button" hidden>Stop</button></div>
