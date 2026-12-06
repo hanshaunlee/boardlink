@@ -21,6 +21,7 @@ try {
   await page.goto(new URL('../dist/index.html',import.meta.url).href);
   await page.locator('#videoFile').setInputFiles(fixture('mit-visual-search.mp4'));
   await page.waitForFunction(()=>document.querySelector('#player').readyState>=2);
+  await page.locator('#modePicture').click();
   await page.locator('#queryAppearance').selectOption('appearance');
   await page.locator('#visualQuery').setInputFiles(altered);
   await page.waitForFunction(()=>document.querySelector('#queryStatus').textContent.includes('sampled every'),{},{timeout:120000});

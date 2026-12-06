@@ -19,36 +19,53 @@ jobs:
         with:
           node-version: 24
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: node build.mjs && node --test tests/*.test.mjs && node tests/recovery.mjs
-      - run: npm install --ignore-scripts --no-audit --no-fund
-      - run: node tests/search-browser.mjs
+      - id: build
+        run: node build.mjs && node --test tests/*.test.mjs && node tests/recovery.mjs
+      - id: browser_dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - if: always() && steps.build.outcome == 'success' && steps.browser_dependencies.outcome == 'success'
+        run: node tests/search-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
           BOARDLINK_UI_CAPTURE: ${{ runner.temp }}/boardlink-search.png
-      - run: node tests/fast-frames-browser.mjs
+      - if: always() && steps.build.outcome == 'success' && steps.browser_dependencies.outcome == 'success'
+        run: node tests/fast-frames-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
-      - run: node tests/search-long-browser.mjs
+      - if: always() && steps.build.outcome == 'success' && steps.browser_dependencies.outcome == 'success'
+        run: node tests/search-long-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
-      - run: node tests/sequence-browser.mjs
+      - if: always() && steps.build.outcome == 'success' && steps.browser_dependencies.outcome == 'success'
+        run: node tests/sequence-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
-      - run: node tests/collection-browser.mjs
+      - if: always() && steps.build.outcome == 'success' && steps.browser_dependencies.outcome == 'success'
+        run: node tests/collection-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
-      - run: node tests/appearance-browser.mjs
+      - if: always() && steps.build.outcome == 'success' && steps.browser_dependencies.outcome == 'success'
+        run: node tests/appearance-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
-      - run: node tests/mobile-fallback-browser.mjs
+      - if: always() && steps.build.outcome == 'success' && steps.browser_dependencies.outcome == 'success'
+        run: node tests/mobile-fallback-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
-      - run: node tests/ocr-browser.mjs
+      - if: always() && steps.build.outcome == 'success' && steps.browser_dependencies.outcome == 'success'
+        run: node tests/ocr-browser.mjs
         env:
           BOARDLINK_CHROME: /usr/bin/google-chrome
+          BOARDLINK_REVIEW_CAPTURE_DIR: ${{ runner.temp }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: boardlink-search-ui
           path: ${{ runner.temp }}/boardlink-search.png
           retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boardlink-review-ui
+          path: ${{ runner.temp }}/boardlink-review-*.png
+          retention-days: 2

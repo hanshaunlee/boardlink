@@ -1,16 +1,22 @@
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
 import {chromium} from 'playwright-core';
 
 const browser=await chromium.launch({executablePath:process.env.BOARDLINK_CHROME || '/usr/bin/google-chrome'});
 try {
   const context=await browser.newContext({offline:true});
   const page=await context.newPage();
+  await page.setViewportSize({width:1360,height:900});
+  const capture=path=>process.env.BOARDLINK_REVIEW_CAPTURE_DIR
+    ? page.screenshot({path:join(process.env.BOARDLINK_REVIEW_CAPTURE_DIR,'boardlink-review-'+path+'.png')})
+    : undefined;
   const errors=[],network=[];
   page.on('pageerror',err=>errors.push(err.message));
   page.on('request',req=>{if(/^https?:/.test(req.url())) network.push(req.url());});
   page.on('console',msg=>{if(msg.type()==='error') console.log('Browser:',msg.text());});
   await page.goto(new URL('../dist/index.html',import.meta.url).href);
+  await capture('entry');
   await page.getByRole('button',{name:'Find a changed value',exact:true}).click();
   await page.locator('#screenExampleTask').waitFor({state:'visible'});
   assert.equal(await page.locator('#screenQuery').inputValue(),'');
@@ -44,6 +50,12 @@ try {
   assert.deepEqual(await page.locator('#numberRows button span').allTextContents(),['$30','$23']);
   await page.locator('#numberRows button').last().click();
   await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.includes('$23'));
+  await capture('value');
+  await page.setViewportSize({width:375,height:812});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  await page.locator('#numberTrail').scrollIntoViewIfNeeded();
+  await capture('mobile');
+  await page.setViewportSize({width:1360,height:900});
   await page.locator('#compareNumbers').click();
   await page.locator('#afterFrame').waitFor({state:'visible'});
   console.log('Traced both displayed values and opened a comparison of their closest sampled source frames.');
