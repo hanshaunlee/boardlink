@@ -16,7 +16,7 @@ function renderScreenText() {
   const hits=findScreenText(source.screenIndex,query,source.screenStep);
   if(!hits.length) {
     const empty=document.createElement('p');
-    empty.textContent='No matching text in the sampled frames.';
+    empty.textContent=ocrJob?'No match in frames read so far.':'No matching text in the sampled frames.';
     holder.append(empty);
     return;
   }
@@ -103,7 +103,7 @@ el('screenIndex').onclick=async()=>{
   const source=active;
   if(!source || ocrJob) return;
   const job=new AbortController();
-  let engine;
+  let engine, failure='';
   ocrJob=job;
   const times=makeSearchGrid(source.duration,{budget:120});
   const step=Math.max(2.5,times.step), end=clipEnd(source.duration);
@@ -121,10 +121,14 @@ el('screenIndex').onclick=async()=>{
       const canvas=await queuedStill(source,time,960);
       const data=await recognizeScreen(engine,canvas);
       source.screenIndex.push({time,lines:parseScreenText(data,canvas.width,canvas.height)});
-      if(ocrJob===job) message('screenStatus','Reading frames · '+(i+1)+' of '+(Math.floor(end/step)+1));
+      if(ocrJob===job) {
+        el('screenQueryForm').hidden=false;
+        message('screenStatus','Reading frames · '+(i+1)+' of '+(Math.floor(end/step)+1));
+        if(el('screenQuery').value && i%4===0) renderScreenText();
+      }
     }
   } catch(error) {
-    if(error.name!=='AbortError' && ocrJob===job) message('screenStatus',error?.message || 'Text recognition could not finish.');
+    if(error.name!=='AbortError') failure=error?.message || 'Text recognition could not finish.';
   } finally {
     engine?.close();
     if(ocrJob===job) {
@@ -134,9 +138,9 @@ el('screenIndex').onclick=async()=>{
       if(source.screenIndex.length) {
         el('screenQueryForm').hidden=false;
         message('screenStatus',source.screenIndex.length+' frames read · every '+Number(step.toFixed(1))+' seconds'
-          +(job.signal.aborted?' · Stopped':'')+'.');
+          +(failure?' · '+failure:job.signal.aborted?' · Stopped':'')+'.');
         renderScreenText();
-      } else if(job.signal.aborted) message('screenStatus','Stopped before any frames were read.');
+      } else message('screenStatus',failure || 'Stopped before any frames were read.');
     }
   }
 };

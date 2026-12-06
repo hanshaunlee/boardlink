@@ -61,4 +61,5 @@ const script = [
 const html = template.replace('/* DISCOVERY_PREVIEW */','data:image/jpeg;base64,'+preview.toString('base64')).replace('/* BOARDLINK_STYLE */', () => style)
   .replace('/* BOARDLINK_SCRIPT */', () => script);
 await mkdir(new URL('dist/', root), {recursive: true});
-await writeFile(new URL('dist/index.html', root), html);
+const ocrNotices=await Promise.all([read('vendor/ocr/LICENSE'),read('vendor/ocr/worker.LICENSE.txt')]);
+await writeFile(new URL('dist/index.html', root), html + '\n<!-- Tesseract.js 6.0.1, Tesseract.js-core 6.0.0 and English training data 1.0.0\n' + ocrNotices.join('\n') + '\n-->\n');

@@ -11,6 +11,8 @@ The initial pass examines up to eight frames per second, with a budget of roughl
 - **Find two moments in order** searches for a first screenshot followed by a second within a chosen time window. Compare the matched source frames or replay the span.
 - **Search across files** checks up to 16 chosen recordings locally. Open a result to inspect its original video. The selected files are held for the current tab.
 - **Changed lighting or an overlay** compares the positions of local features. Try the ordinary screenshot mode for tiny, clean crops.
+- **Find on-screen text** recognizes printed English in sampled source frames. Open the search while the scan is still running, then jump to the highlighted source line. It works offline without captions. Handwriting and text too small to read can be missed.
+- **More frames near selection** shows four nearby source frames during manual before-and-after recovery. It keeps your chosen pair.
 - **Previous caption**, **Play this caption** and **Next caption** let you review one cue at a time with the recording held in view.
 
 
@@ -24,5 +26,7 @@ The new sample is an excerpt of Gilbert Strang, MIT OpenCourseWare 18.06 Linear 
 
 https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-2-elimination-with-matrices/
 https://ocw.mit.edu/terms/
+
+On-screen text search uses the bundled Tesseract.js 6.0.1 worker, Tesseract.js-core 6.0.0 WASM, and English data 1.0.0. Vendor notices are included in the HTML and source tree.
 
 The original CS193T poster evaluated an earlier region-tracing system. Its findings do not evaluate screenshot retrieval. The project uses the earlier verifiers for an optional follow-up after finding a source moment.

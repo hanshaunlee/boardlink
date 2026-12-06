@@ -175,6 +175,10 @@ assert.ok(before.children[0].highlights > 0 && after.children[0].highlights > 0)
 assert.ok(before.children[0].width < width / 2, 'The assistive view magnifies the target.');
 before.click();
 el('recoveryBefore').click();
+assert.equal(el('recoveryMore').disabled, false);
+await el('recoveryMore').click();
+assert.ok(el('recoveryFrames').children.some(card => card.textContent === '0:01.5'));
+assert.match(el('recoveryStatus').textContent, /Before 0:02.0/);
 assert.equal(el('recoveryAfter').disabled, true, 'Reject duplicate/reversed timestamps.');
 assert.equal(el('saveStep').disabled, true, 'The model suggestion is not a saved answer.');
 after.click();

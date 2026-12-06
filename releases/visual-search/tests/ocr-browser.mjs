@@ -17,6 +17,8 @@ try {
   await page.locator('#screenIndex').click();
   await page.waitForFunction(()=>!document.querySelector('#screenIndex').disabled,{},{timeout:70000});
   assert.equal(await page.locator('#screenQueryForm').isVisible(),true,await page.locator('#screenStatus').textContent());
+  await page.locator('#screenQuery').fill('phrase absent from the screen');
+  assert.match(await page.locator('#screenHits').textContent(),/No matching text/);
   await page.locator('#screenQuery').fill('observed total');
   const hit=page.locator('#screenHits button').first();
   assert.ok(await hit.count(),await page.locator('#screenHits').textContent());

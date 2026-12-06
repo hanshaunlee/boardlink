@@ -31,7 +31,7 @@ let active = null, loadRequest = 0, pairRequest = 0, stripRequest = 0;
 let pair = {}, stripCenter = 0, recallStep, pendingChallenge;
 let zoomComparison = false;
 let clipPlayback, mapView = 'chapter';
-let recovery, recoveryRequest = 0;
+let recovery;
 let drawStart = null, drawBox = null;
 let bracket, probeRequest = 0, recallRequest = 0;
 
@@ -599,7 +599,8 @@ async function runScan(tracing, referenceTime = video.currentTime, showCompariso
       ? (shown.length < results.length ? 'Showing 12 of ' : '') + results.length +
         (results.length === 1 ? ' possible change' : ' possible changes') + '. Compare the frames to confirm.'
       : 'No stable edit found in ' + clock(start) + '–' + clock(stop) + '. Browse nearby frames to choose your own pair.');
-    if (!results.length) el('suggestions').append(button('Browse nearby frames', () => openStrip(video.currentTime)));
+    if (!results.length) el('suggestions').append(button('Check frames from this scan', () =>
+      openRecovery({start, stop, crop, rows:[]})));
     for (const result of shown) {
       const [cx0, cy0, cx1, cy1] = crop, [x0, y0, x1, y1] = result.box;
       const box = [cx0 + x0 * (cx1 - cx0), cy0 + y0 * (cy1 - cy0), cx0 + x1 * (cx1 - cx0), cy0 + y1 * (cy1 - cy0)];
@@ -622,56 +623,79 @@ async function runScan(tracing, referenceTime = video.currentTime, showCompariso
 el('cancel').onclick = () => active?.scan?.abort();
 
 function closeRecovery() {
-  recoveryRequest++;
   recovery = undefined;
   el('recovery').hidden = true;
 }
 
 async function openRecovery({start, stop, coarse, crop, rows, shifted}) {
-  const source = active;
-  const id = ++recoveryRequest;
-  // A coarse bracket can stop at a partial stroke. Always give the user
-  // views across the whole search window as well as near that bracket.
   const grid = Array.from({length:5}, (_, i) => stop - Math.round((stop-start)*(4-i)/2)/2);
   const aroundHint = coarse ? [coarse.before, (coarse.before+coarse.after)/2, coarse.after] : [];
-  const times = [...new Set([...grid, ...aroundHint].map(t => clamp(t, start, stop)))].sort((a,b) => a-b);
-  const state = {source, cards:[], selected:null, before:null, after:null};
+  const state = {source:active, start, stop, crop, rows, shifted, cards:[], selected:null, before:null, after:null};
   recovery = state;
-  const tray = el('recoveryFrames');
-  tray.replaceChildren();
+  el('recoveryFrames').replaceChildren();
   el('recovery').hidden = false;
-  updateRecovery(state);
   el('recovery').scrollIntoView({block:'nearest'});
   el('recoveryTitle').focus({preventScroll:true});
+  await loadRecoveryFrames(state,[...grid,...aroundHint]);
+}
+
+function newRecoveryTimes(state,times) {
+  const possibilities=times.map(t=>Math.round(clamp(t,state.start,state.stop)*1000)/1000);
+  return [...new Set(possibilities)].sort((a,b)=>a-b)
+    .filter(time=>!state.cards.some(card=>Math.abs(card.time-time)<.001))
+    .slice(0,18-state.cards.length);
+}
+
+function nearbyRecoveryTimes(state) {
+  if(!state.selected) return [];
+  const time=state.selected.time;
+  return newRecoveryTimes(state,[-1.5,-.5,.5,1.5].map(delta=>time+delta));
+}
+
+async function loadRecoveryFrames(state,times) {
+  const {source,rows,crop,shifted}=state;
+  const tray=el('recoveryFrames');
+  state.loading=true;
+  updateRecovery(state);
   try {
-    for (const time of times) {
-      if (id !== recoveryRequest || source !== active) return;
-      const row = rows.find(r => Math.abs(r.time-time) < .001);
-      // Use the registered crop only for a classified, aligned frame. The
-      // source position remains a reference on ambiguous or occluded frames.
-      const box = row?.state === 'earlier' || row?.state === 'matches'
-        ? shifted([row.dx ?? 0, row.dy ?? 0, row.scale ?? 1]) : crop;
-      const still = await queuedStill(source, time, 880);
-      if (id !== recoveryRequest || source !== active) return;
-      const canvas = document.createElement('canvas');
-      drawComparison(canvas, still, box, true);
-      canvas.setAttribute('aria-hidden', 'true');
-      const label = document.createElement('span');
-      const card = {time, box, label};
-      card.button = button('', () => {
-        state.selected = card;
+    for(const time of newRecoveryTimes(state,times)) {
+      if(recovery!==state || source!==active) return;
+      const row=rows.find(r=>Math.abs(r.time-time)<.001);
+      const box=shifted && (row?.state==='earlier' || row?.state==='matches')
+        ? shifted([row.dx??0,row.dy??0,row.scale??1]) : crop;
+      const still=await queuedStill(source,time,880);
+      if(recovery!==state || source!==active) return;
+      const canvas=document.createElement('canvas');
+      drawComparison(canvas,still,box,true);
+      canvas.setAttribute('aria-hidden','true');
+      const label=document.createElement('span');
+      const card={time,box,label};
+      card.button=button('',()=>{
+        state.selected=card;
         jump(time);
         updateRecovery(state);
       });
-      card.button.append(canvas, label);
-      tray.append(card.button);
+      card.button.append(canvas,label);
       state.cards.push(card);
+      if(state.cards.length===1 || state.cards.at(-2).time<=time) tray.append(card.button);
+      else {
+        state.cards.sort((a,b)=>a.time-b.time);
+        tray.replaceChildren(...state.cards.map(item=>item.button));
+      }
       updateRecovery(state);
     }
-  } catch (error) {
-    if (id === recoveryRequest && source === active) message('recoveryStatus', error.message);
+  } catch(error) {
+    if(recovery===state && source===active) state.error=error.message;
+  } finally {
+    state.loading=false;
+    if(recovery===state && source===active) updateRecovery(state);
   }
 }
+
+el('recoveryMore').onclick=()=>{
+  if(!recovery || recovery.loading) return;
+  return loadRecoveryFrames(recovery,nearbyRecoveryTimes(recovery));
+};
 
 function updateRecovery(state) {
   const {selected, before, after} = state;
@@ -682,8 +706,9 @@ function updateRecovery(state) {
   el('recoveryBefore').disabled = !selected || Boolean(after && selected.time >= after.time);
   el('recoveryAfter').disabled = !selected || Boolean(before && selected.time <= before.time);
   el('recoveryCompare').disabled = !before || !after;
+  el('recoveryMore').disabled = state.loading || !nearbyRecoveryTimes(state).length;
   message('recoveryStatus', [before && 'Before ' + clock(before.time), after && 'After ' + clock(after.time)]
-    .filter(Boolean).join(' · ') || 'Choose a frame to inspect its spot in the recording.');
+    .filter(Boolean).join(' · ') || state.error || (state.loading ? 'Loading source frames…' : 'Choose a frame to inspect its spot in the recording.'));
   const caption = selected && captionAt(state.source, selected.time);
   if (caption) message('recoveryStatus', el('recoveryStatus').textContent + ' · ' + caption);
 }

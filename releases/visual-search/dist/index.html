@@ -426,6 +426,7 @@ dialog::backdrop { background: #17201abc; }
       <div class="actions recovery-controls">
         <button id="recoveryBefore" disabled>Mark as before</button>
         <button id="recoveryAfter" disabled>Mark as after</button>
+        <button id="recoveryMore" disabled>More frames near selection</button>
         <button id="recoveryCompare" class="primary" disabled>Compare my frames</button>
       </div>
       <p id="recoveryStatus" role="status"></p>
@@ -2409,7 +2410,7 @@ let active = null, loadRequest = 0, pairRequest = 0, stripRequest = 0;
 let pair = {}, stripCenter = 0, recallStep, pendingChallenge;
 let zoomComparison = false;
 let clipPlayback, mapView = 'chapter';
-let recovery, recoveryRequest = 0;
+let recovery;
 let drawStart = null, drawBox = null;
 let bracket, probeRequest = 0, recallRequest = 0;
 
@@ -2977,7 +2978,8 @@ async function runScan(tracing, referenceTime = video.currentTime, showCompariso
       ? (shown.length < results.length ? 'Showing 12 of ' : '') + results.length +
         (results.length === 1 ? ' possible change' : ' possible changes') + '. Compare the frames to confirm.'
       : 'No stable edit found in ' + clock(start) + '–' + clock(stop) + '. Browse nearby frames to choose your own pair.');
-    if (!results.length) el('suggestions').append(button('Browse nearby frames', () => openStrip(video.currentTime)));
+    if (!results.length) el('suggestions').append(button('Check frames from this scan', () =>
+      openRecovery({start, stop, crop, rows:[]})));
     for (const result of shown) {
       const [cx0, cy0, cx1, cy1] = crop, [x0, y0, x1, y1] = result.box;
       const box = [cx0 + x0 * (cx1 - cx0), cy0 + y0 * (cy1 - cy0), cx0 + x1 * (cx1 - cx0), cy0 + y1 * (cy1 - cy0)];
@@ -3000,56 +3002,79 @@ async function runScan(tracing, referenceTime = video.currentTime, showCompariso
 el('cancel').onclick = () => active?.scan?.abort();
 
 function closeRecovery() {
-  recoveryRequest++;
   recovery = undefined;
   el('recovery').hidden = true;
 }
 
 async function openRecovery({start, stop, coarse, crop, rows, shifted}) {
-  const source = active;
-  const id = ++recoveryRequest;
-  // A coarse bracket can stop at a partial stroke. Always give the user
-  // views across the whole search window as well as near that bracket.
   const grid = Array.from({length:5}, (_, i) => stop - Math.round((stop-start)*(4-i)/2)/2);
   const aroundHint = coarse ? [coarse.before, (coarse.before+coarse.after)/2, coarse.after] : [];
-  const times = [...new Set([...grid, ...aroundHint].map(t => clamp(t, start, stop)))].sort((a,b) => a-b);
-  const state = {source, cards:[], selected:null, before:null, after:null};
+  const state = {source:active, start, stop, crop, rows, shifted, cards:[], selected:null, before:null, after:null};
   recovery = state;
-  const tray = el('recoveryFrames');
-  tray.replaceChildren();
+  el('recoveryFrames').replaceChildren();
   el('recovery').hidden = false;
-  updateRecovery(state);
   el('recovery').scrollIntoView({block:'nearest'});
   el('recoveryTitle').focus({preventScroll:true});
+  await loadRecoveryFrames(state,[...grid,...aroundHint]);
+}
+
+function newRecoveryTimes(state,times) {
+  const possibilities=times.map(t=>Math.round(clamp(t,state.start,state.stop)*1000)/1000);
+  return [...new Set(possibilities)].sort((a,b)=>a-b)
+    .filter(time=>!state.cards.some(card=>Math.abs(card.time-time)<.001))
+    .slice(0,18-state.cards.length);
+}
+
+function nearbyRecoveryTimes(state) {
+  if(!state.selected) return [];
+  const time=state.selected.time;
+  return newRecoveryTimes(state,[-1.5,-.5,.5,1.5].map(delta=>time+delta));
+}
+
+async function loadRecoveryFrames(state,times) {
+  const {source,rows,crop,shifted}=state;
+  const tray=el('recoveryFrames');
+  state.loading=true;
+  updateRecovery(state);
   try {
-    for (const time of times) {
-      if (id !== recoveryRequest || source !== active) return;
-      const row = rows.find(r => Math.abs(r.time-time) < .001);
-      // Use the registered crop only for a classified, aligned frame. The
-      // source position remains a reference on ambiguous or occluded frames.
-      const box = row?.state === 'earlier' || row?.state === 'matches'
-        ? shifted([row.dx ?? 0, row.dy ?? 0, row.scale ?? 1]) : crop;
-      const still = await queuedStill(source, time, 880);
-      if (id !== recoveryRequest || source !== active) return;
-      const canvas = document.createElement('canvas');
-      drawComparison(canvas, still, box, true);
-      canvas.setAttribute('aria-hidden', 'true');
-      const label = document.createElement('span');
-      const card = {time, box, label};
-      card.button = button('', () => {
-        state.selected = card;
+    for(const time of newRecoveryTimes(state,times)) {
+      if(recovery!==state || source!==active) return;
+      const row=rows.find(r=>Math.abs(r.time-time)<.001);
+      const box=shifted && (row?.state==='earlier' || row?.state==='matches')
+        ? shifted([row.dx??0,row.dy??0,row.scale??1]) : crop;
+      const still=await queuedStill(source,time,880);
+      if(recovery!==state || source!==active) return;
+      const canvas=document.createElement('canvas');
+      drawComparison(canvas,still,box,true);
+      canvas.setAttribute('aria-hidden','true');
+      const label=document.createElement('span');
+      const card={time,box,label};
+      card.button=button('',()=>{
+        state.selected=card;
         jump(time);
         updateRecovery(state);
       });
-      card.button.append(canvas, label);
-      tray.append(card.button);
+      card.button.append(canvas,label);
       state.cards.push(card);
+      if(state.cards.length===1 || state.cards.at(-2).time<=time) tray.append(card.button);
+      else {
+        state.cards.sort((a,b)=>a.time-b.time);
+        tray.replaceChildren(...state.cards.map(item=>item.button));
+      }
       updateRecovery(state);
     }
-  } catch (error) {
-    if (id === recoveryRequest && source === active) message('recoveryStatus', error.message);
+  } catch(error) {
+    if(recovery===state && source===active) state.error=error.message;
+  } finally {
+    state.loading=false;
+    if(recovery===state && source===active) updateRecovery(state);
   }
 }
+
+el('recoveryMore').onclick=()=>{
+  if(!recovery || recovery.loading) return;
+  return loadRecoveryFrames(recovery,nearbyRecoveryTimes(recovery));
+};
 
 function updateRecovery(state) {
   const {selected, before, after} = state;
@@ -3060,8 +3085,9 @@ function updateRecovery(state) {
   el('recoveryBefore').disabled = !selected || Boolean(after && selected.time >= after.time);
   el('recoveryAfter').disabled = !selected || Boolean(before && selected.time <= before.time);
   el('recoveryCompare').disabled = !before || !after;
+  el('recoveryMore').disabled = state.loading || !nearbyRecoveryTimes(state).length;
   message('recoveryStatus', [before && 'Before ' + clock(before.time), after && 'After ' + clock(after.time)]
-    .filter(Boolean).join(' · ') || 'Choose a frame to inspect its spot in the recording.');
+    .filter(Boolean).join(' · ') || state.error || (state.loading ? 'Loading source frames…' : 'Choose a frame to inspect its spot in the recording.'));
   const caption = selected && captionAt(state.source, selected.time);
   if (caption) message('recoveryStatus', el('recoveryStatus').textContent + ' · ' + caption);
 }
@@ -4452,7 +4478,7 @@ function renderScreenText() {
   const hits=findScreenText(source.screenIndex,query,source.screenStep);
   if(!hits.length) {
     const empty=document.createElement('p');
-    empty.textContent='No matching text in the sampled frames.';
+    empty.textContent=ocrJob?'No match in frames read so far.':'No matching text in the sampled frames.';
     holder.append(empty);
     return;
   }
@@ -4539,7 +4565,7 @@ el('screenIndex').onclick=async()=>{
   const source=active;
   if(!source || ocrJob) return;
   const job=new AbortController();
-  let engine;
+  let engine, failure='';
   ocrJob=job;
   const times=makeSearchGrid(source.duration,{budget:120});
   const step=Math.max(2.5,times.step), end=clipEnd(source.duration);
@@ -4557,10 +4583,14 @@ el('screenIndex').onclick=async()=>{
       const canvas=await queuedStill(source,time,960);
       const data=await recognizeScreen(engine,canvas);
       source.screenIndex.push({time,lines:parseScreenText(data,canvas.width,canvas.height)});
-      if(ocrJob===job) message('screenStatus','Reading frames · '+(i+1)+' of '+(Math.floor(end/step)+1));
+      if(ocrJob===job) {
+        el('screenQueryForm').hidden=false;
+        message('screenStatus','Reading frames · '+(i+1)+' of '+(Math.floor(end/step)+1));
+        if(el('screenQuery').value && i%4===0) renderScreenText();
+      }
     }
   } catch(error) {
-    if(error.name!=='AbortError' && ocrJob===job) message('screenStatus',error?.message || 'Text recognition could not finish.');
+    if(error.name!=='AbortError') failure=error?.message || 'Text recognition could not finish.';
   } finally {
     engine?.close();
     if(ocrJob===job) {
@@ -4570,9 +4600,9 @@ el('screenIndex').onclick=async()=>{
       if(source.screenIndex.length) {
         el('screenQueryForm').hidden=false;
         message('screenStatus',source.screenIndex.length+' frames read · every '+Number(step.toFixed(1))+' seconds'
-          +(job.signal.aborted?' · Stopped':'')+'.');
+          +(failure?' · '+failure:job.signal.aborted?' · Stopped':'')+'.');
         renderScreenText();
-      } else if(job.signal.aborted) message('screenStatus','Stopped before any frames were read.');
+      } else message('screenStatus',failure || 'Stopped before any frames were read.');
     }
   }
 };
@@ -4580,3 +4610,222 @@ el('screenIndex').onclick=async()=>{
 })();</script>
 </body>
 </html>
+
+<!-- Tesseract.js 6.0.1, Tesseract.js-core 6.0.0 and English training data 1.0.0
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "{}"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright {yyyy} {name of copyright owner}
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+/*!
+ * The buffer module from node.js, for the browser.
+ *
+ * @author   Feross Aboukhadijeh <https://feross.org>
+ * @license  MIT
+ */
+
+/*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh <https://feross.org/opensource> */
+
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */
+
+/** @license zlib.js 2012 - imaya [ https://github.com/imaya/zlib.js ] The MIT License */
+
+-->
