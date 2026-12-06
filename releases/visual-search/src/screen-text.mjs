@@ -295,10 +295,10 @@ export function readReviewIntent(input) {
   return {type:'words',label:input.trim()};
 }
 
-export function resolveVisibleValueTransitions(samples,query,step,resolveChanges=true) {
+export function resolveVisibleValueTransitions(samples,query,step) {
   const request=readReviewIntent(query);
   const hits=findScreenText(samples,request.label,step);
-  if(request.type==='words'||!resolveChanges)return {request,hits,choices:[]};
+  if(request.type==='words')return {request,hits,choices:[]};
   const distinct=[];
   for(const hit of hits) {
     if(hit.peak.approximate||!hit.peak.focusBoxes.length)continue;

@@ -24,8 +24,12 @@ try {
   const file=fileURLToPath(new URL('../fixtures/Original code walkthrough.mp4',import.meta.url));
   await page.locator('#videoFile').setInputFiles(file);
   await page.locator('#screenExampleTask').waitFor({state:'hidden'});
+  const captionSource='WEBVTT\n\n00:00:11.500 --> 00:00:14.000\nLook at the observed total.\n';
+  await page.locator('#captions').setInputFiles({name:'walkthrough.vtt',mimeType:'text/vtt',buffer:Buffer.from(captionSource)});
+  await page.locator('#captionReader').waitFor({state:'visible'});
   await page.locator('#screenQuery').fill('observed total');
   await page.locator('#screenQuery').press('Enter');
+  await page.waitForFunction(()=>document.querySelector('#screenStatus').dataset.captionPriority==='true');
   await page.waitForFunction(()=>!document.querySelector('#screenIndex').disabled,{},{timeout:70000});
   assert.equal(await page.locator('#screenQueryForm').isVisible(),true,await page.locator('#screenStatus').textContent());
   await page.locator('#screenQuery').fill('phrase absent from the screen');

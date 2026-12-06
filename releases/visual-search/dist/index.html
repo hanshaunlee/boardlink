@@ -4577,10 +4577,10 @@ function readReviewIntent(input) {
   return {type:'words',label:input.trim()};
 }
 
-function resolveVisibleValueTransitions(samples,query,step,resolveChanges=true) {
+function resolveVisibleValueTransitions(samples,query,step) {
   const request=readReviewIntent(query);
   const hits=findScreenText(samples,request.label,step);
-  if(request.type==='words'||!resolveChanges)return {request,hits,choices:[]};
+  if(request.type==='words')return {request,hits,choices:[]};
   const distinct=[];
   for(const hit of hits) {
     if(hit.peak.approximate||!hit.peak.focusBoxes.length)continue;
@@ -4631,21 +4631,34 @@ function sameScreenHit(previous,source,scope,query,hit) {
   return textTrackDistance(previous.hit.peak.box,hit.peak.box)<.045;
 }
 
+const transitionRows=new WeakMap();
+
 function renderValueTransitions(source,result) {
-  const panel=el('screenChanges');
-  const caption=el('screenChangeStatus');
-  const list=el('screenChangeChoices');
-  list.replaceChildren();
+  const panel=el('screenChanges'),caption=el('screenChangeStatus'),list=el('screenChangeChoices');
   panel.hidden=result.request.type!=='transition';
-  if(panel.hidden)return;
-  if(ocrJob||!result.choices.length){
-    caption.textContent=ocrJob?'Looking for both displayed states…':'No repeated change found in the sampled frames.';
+  if(panel.hidden||!result.choices.length) {
+    if(list.childElementCount) list.replaceChildren();
+    if(!panel.hidden) caption.textContent=ocrJob?'Looking for both displayed states…':'No repeated change found in the sampled frames.';
     return;
   }
-  caption.textContent='Open the source frames for a displayed-value change.';
-  for(const choice of result.choices.slice(0,12)){
-    const name=choice.earlier+' → '+choice.later;
-    const control=button('',async ()=>{
+  caption.textContent=ocrJob?'Changes found so far. Open the source frames.':'Open the source frames for a displayed-value change.';
+  const previous=[...list.children],focused=document.activeElement,claimed=new Set();
+  const cards=result.choices.slice(0,12).map(choice=>{
+    const identity=[choice.label,choice.earlier,choice.later,choice.before.time,choice.after.time];
+    const key=JSON.stringify(identity);
+    let control=previous.find(node=>{
+      const entry=transitionRows.get(node);
+      return !claimed.has(node)&&entry?.source===source&&entry.key===key&&
+        textTrackDistance(entry.box,choice.after.labelBox)<.03;
+    });
+    if(!control) {
+      control=button('',()=>{});
+      control.className='screen-hit';
+      control.append(document.createElement('time'),document.createElement('span'));
+    }
+    claimed.add(control);
+    transitionRows.set(control,{source,key,box:choice.after.labelBox});
+    control.onclick=async()=>{
       if(active!==source)return;
       const peak={...choice.after,text:choice.later,kind:'screen',isNumber:true};
       await activateResult(source,{start:choice.after.time,end:choice.after.time,peak},control,true);
@@ -4653,17 +4666,18 @@ function renderValueTransitions(source,result) {
       setPair({before:choice.before.time,after:choice.after.time,beforeBox:choice.before.box,
         afterBox:choice.after.box,origin:'review',prompt:choice.label.slice(0,160)},true);
       el('zoomPair').click();
-    });
-    control.className='screen-hit';
-    const at=document.createElement('time'),description=document.createElement('span');
-    at.textContent=clock(choice.before.time)+' – '+clock(choice.after.time);
-    description.textContent=name;
-    if(result.choices.some(other=>Math.hypot(other.position[0]-choice.position[0],other.position[1]-choice.position[1])>.06)){
-      description.textContent+=' · '+screenHitPosition(choice.after.labelBox);
-    }
-    control.append(at,description);
-    list.append(control);
+    };
+    const distinctPositions=result.choices.some(other=>Math.hypot(other.position[0]-choice.position[0],other.position[1]-choice.position[1])>.06);
+    control.children[0].textContent=clock(choice.before.time)+' – '+clock(choice.after.time);
+    control.children[1].textContent=choice.earlier+' → '+choice.later+
+      (distinctPositions?' · '+screenHitPosition(choice.after.labelBox):'');
+    return control;
+  });
+  for(const node of previous) if(!claimed.has(node)) node.remove();
+  for(const [index,card] of cards.entries()) {
+    if(list.children[index]!==card) list.insertBefore(card,list.children[index]??null);
   }
+  if(claimed.has(focused)&&focused!==document.activeElement) focused.focus({preventScroll:true});
 }
 
 function renderScreenText() {
@@ -4674,7 +4688,7 @@ function renderScreenText() {
     el('screenChanges').hidden=true;
     return;
   }
-  const result=resolveVisibleValueTransitions(screenSamples(scope),query,scope.step,!ocrJob);
+  const result=resolveVisibleValueTransitions(screenSamples(scope),query,scope.step);
   renderValueTransitions(source,result);
   const {hits}=result,lookup=result.request.label;
   if(!hits.length) {
@@ -4841,6 +4855,7 @@ el('screenQueryForm').onsubmit=async event=>{
   renderScreenText();
   const location=nearby?' near '+clock(at)+(marked?' in the marked area':''):'';
   message('screenStatus','Starting local text recognition'+location+'…');
+  el('screenStatus').setAttribute('data-caption-priority',String(windows.length>0));
   const completeTimes=new Set(scope.samples.map(frame=>frame.time));
   const pending=times.filter(time=>!completeTimes.has(time));
   const cropArea=(box[2]-box[0])*(box[3]-box[1]);
