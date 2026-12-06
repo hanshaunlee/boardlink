@@ -6,6 +6,7 @@ import {chromium} from 'playwright-core';
 
 const minutes=Math.max(1,Math.min(175,Number(process.env.BOARDLINK_SOAK_MINUTES)||5));
 const deadline=Date.now()+minutes*60000;
+const cancelOnly=process.env.BOARDLINK_SOAK_CANCEL_ONLY==='1';
 const file=name=>fileURLToPath(new URL('../fixtures/'+name,import.meta.url));
 const footage=file('mit-visual-search.mp4'), captions=file('mit-visual-search.vtt');
 const image=file('mit-query.jpg');
@@ -30,7 +31,7 @@ try {
   await page.goto(app);
   let session=await context.newCDPSession(page);
   while(Date.now()<deadline) {
-    const mode=seen%7,last=Date.now();
+    const mode=cancelOnly?0:seen%7,last=Date.now();
     try {
       stage='replacing recording';
       await page.getByRole('button',{name:'Recordings',exact:true}).click();

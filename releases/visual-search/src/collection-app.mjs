@@ -83,7 +83,7 @@ async function searchCollectionFile(file,matcher,budget,signal,progress) {
     if(strongest.length>3) strongest.pop();
     group=null;
   }
-  for await(const {time,pixels} of sampledPictures(file,times,signal)) {
+  for await(const {time,pixels} of playerPictures(file,times,signal)) {
     const [hit]=await matcher.score(pixels,time);
     if(hit) {
       if(group && time-group.end>step*1.02) keep();
@@ -166,7 +166,6 @@ async function runCollection(job,files,image,mode) {
       message('collectionStatus','Choose a screenshot with more visible detail.');
       return;
     }
-    enableFastFrames();
     for(const file of files) {
       message('collectionStatus','Searching '+file.name+' · '+(completed+skipped+1)+' of '+files.length);
       try {

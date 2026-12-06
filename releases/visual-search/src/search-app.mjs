@@ -195,7 +195,6 @@ async function runPictureSearch(dense=false) {
       message('queryStatus','An image has too little visible detail. Include some writing, an object, or a distinct edge.');
       return;
     }
-    enableFastFrames();
     // Reuse decoded default-grid frames for the next query. Cache at regular
     // intervals so coverage is even, with a hard limit on retained pixels.
     const cacheLimit=8*1024*1024;
@@ -204,7 +203,9 @@ async function runPictureSearch(dense=false) {
     const bytesPerFrame=4*dims.width*dims.height;
     const cacheStride=Math.max(1,Math.ceil(times.length*bytesPerFrame/cacheLimit));
     const missing=times.filter(time=>!source.pictureFrames.has(Math.round(time*1e6)));
-    pictures=sampledPictures(source.file,missing,job.signal);
+    // Match the same presentation frames as the player. This path can be
+    // stopped repeatedly without tearing down a native WebCodecs decoder.
+    pictures=playerPictures(source.file,missing,job.signal);
     let previewShown=false;
     for(const time of times) {
       const key=Math.round(time*1e6);
