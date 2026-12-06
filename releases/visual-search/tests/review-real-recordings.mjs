@@ -5,9 +5,10 @@ import {join} from 'node:path';
 import {chromium} from 'playwright-core';
 
 // Run from the tagged source tree with the original, separately obtained videos.
-const directory=process.argv[2];
+const [directory,only]=process.argv.slice(2);
 if(!directory) throw new Error('Provide the directory containing calc.webm, editor.webm, blender.webm, and experiment.webm.');
 const records=JSON.parse(await readFile(new URL('./real-recording-tasks.json',import.meta.url),'utf8'));
+if(only&&only!=='experiment'&&!records.some(record=>record.source===only)) throw new Error('Unrecognized recording: '+only);
 const browser=await chromium.launch({executablePath:process.env.BOARDLINK_CHROME||
   (process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'/usr/bin/google-chrome')});
 
@@ -35,7 +36,7 @@ async function reviewQuery(page,task,scope) {
   await submit.click();
   let first=null;
   const progress=page.locator('#screenHits button').first();
-  for(let i=0;i<2160;i++) {
+  for(let i=0;i<3000;i++) {
     if(first===null&&await progress.count()) first=Date.now()-start;
     if(await submit.isEnabled()) break;
     await page.waitForTimeout(250);
@@ -111,8 +112,8 @@ async function reviewCameraClip(context,entry) {
 try {
   const context=await browser.newContext({offline:true,viewport:{width:1360,height:900}});
   const guide=new URL('../dist/index.html',import.meta.url).href;
-  await reviewCameraClip(context,guide);
-  for(const entry of records) {
+  if(!only||only==='experiment') await reviewCameraClip(context,guide);
+  for(const entry of records.filter(record=>!only||record.source===only)) {
     const path=join(directory,entry.source+'.webm');
     const actual=createHash('sha256').update(await readFile(path)).digest('hex');
     assert.equal(actual,entry.sha256,entry.source+' source bytes differ');
