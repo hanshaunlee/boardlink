@@ -3601,6 +3601,8 @@ function intervalList(rows,step) {
 
 async function activateResult(source, group, card, reveal=false) {
   if(source!==active) return;
+  const sameMoment=pickedMoment?.source===source&&pickedMoment.peak===group.peak;
+  if(!sameMoment&&!group.peak.isNumber) el('numberTrail').hidden=true;
   const selection={source,...group};
   pickedMoment=selection;
   closeArea();
@@ -3620,7 +3622,6 @@ async function activateResult(source, group, card, reveal=false) {
   }
   const kind=group.peak.kind;
   el('trackNumbers').hidden=kind!=='screen'||!group.peak.lookup||group.peak.approximate||!group.peak.focusBoxes?.length;
-  if(!group.peak.isNumber) el('numberTrail').hidden=true;
   el('momentReview').hidden=el('returnMoment').hidden=el('replayMatch').hidden=el('saveMatch').hidden=false;
   el('traceMatch').hidden=kind==='caption' || (kind==='screen' && !group.peak.focusBoxes?.length);
   el('refineMatch').hidden=!!kind || samplingStep<=.125 || !!group.peak.earlier;
@@ -3763,7 +3764,7 @@ async function runPictureSearch(dense=false) {
         const next=await pictures.next();
         if(next.done || next.value.time!==time) throw new Error('Video sample unavailable. Reopen the recording to retry.');
         pixels=next.value.pixels;
-        el('queryStatus').dataset.decoder=next.value.path;
+        el('queryStatus').setAttribute('data-decoder',next.value.path);
         if(job!==pictureJob) return;
         if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
         if(fullSearch && !dense && seen%cacheStride===0 && (source.pictureBytes??0)+pixels.data.byteLength<=cacheLimit) {
@@ -4550,7 +4551,7 @@ function clearScreenText() {
   el('screenQuery').value='';
   el('screenExampleTask').hidden=true;
   el('screenHits').replaceChildren();
-  delete el('screenStatus').dataset.reused;
+  el('screenStatus').removeAttribute('data-reused');
   el('screenChangeChoices').replaceChildren();
   el('screenChanges').hidden=true;
   message('screenStatus','');
@@ -4762,7 +4763,7 @@ el('screenQueryForm').onsubmit=async event=>{
   else source.fullText=scope;
   source.screenView=scope;
   if(scope.complete) {
-    el('screenStatus').dataset.reused=String(scope.reused??0);
+    el('screenStatus').setAttribute('data-reused',String(scope.reused??0));
     message('screenStatus',scope.summary);
     renderScreenText();
     return;
@@ -4800,7 +4801,7 @@ el('screenQueryForm').onsubmit=async event=>{
       ocrJob=null;
       el('screenIndex').disabled=el('screenNearby').disabled=false;
       el('screenStop').hidden=true;
-      el('screenStatus').dataset.reused=String(scope.reused??0);
+      el('screenStatus').setAttribute('data-reused',String(scope.reused??0));
       scope.summary=scope.samples.length+' frames read'+location+' · every '+Number(step.toFixed(1))+' seconds.';
       if(scope.samples.length) {
         message('screenStatus',scope.summary+(failure?' '+failure:job.signal.aborted?' Stopped.':''));

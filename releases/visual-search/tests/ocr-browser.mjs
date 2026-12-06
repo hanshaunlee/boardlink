@@ -48,6 +48,8 @@ try {
   console.log('Recognized, cropped and replayed printed words offline:',await hit.textContent());
   await page.locator('#trackNumbers').click();
   assert.deepEqual(await page.locator('#numberRows button span').allTextContents(),['$30','$23']);
+  await page.waitForFunction(()=>!document.querySelector('#player').seeking);
+  assert.equal(await page.locator('#numberTrail').isVisible(),true);
   await page.locator('#numberRows button').last().click();
   await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.includes('$23'));
   await capture('value');

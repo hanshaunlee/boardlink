@@ -52,6 +52,8 @@ function intervalList(rows,step) {
 
 async function activateResult(source, group, card, reveal=false) {
   if(source!==active) return;
+  const sameMoment=pickedMoment?.source===source&&pickedMoment.peak===group.peak;
+  if(!sameMoment&&!group.peak.isNumber) el('numberTrail').hidden=true;
   const selection={source,...group};
   pickedMoment=selection;
   closeArea();
@@ -71,7 +73,6 @@ async function activateResult(source, group, card, reveal=false) {
   }
   const kind=group.peak.kind;
   el('trackNumbers').hidden=kind!=='screen'||!group.peak.lookup||group.peak.approximate||!group.peak.focusBoxes?.length;
-  if(!group.peak.isNumber) el('numberTrail').hidden=true;
   el('momentReview').hidden=el('returnMoment').hidden=el('replayMatch').hidden=el('saveMatch').hidden=false;
   el('traceMatch').hidden=kind==='caption' || (kind==='screen' && !group.peak.focusBoxes?.length);
   el('refineMatch').hidden=!!kind || samplingStep<=.125 || !!group.peak.earlier;
@@ -214,7 +215,7 @@ async function runPictureSearch(dense=false) {
         const next=await pictures.next();
         if(next.done || next.value.time!==time) throw new Error('Video sample unavailable. Reopen the recording to retry.');
         pixels=next.value.pixels;
-        el('queryStatus').dataset.decoder=next.value.path;
+        el('queryStatus').setAttribute('data-decoder',next.value.path);
         if(job!==pictureJob) return;
         if(job.signal.aborted) throw new DOMException('Stopped','AbortError');
         if(fullSearch && !dense && seen%cacheStride===0 && (source.pictureBytes??0)+pixels.data.byteLength<=cacheLimit) {

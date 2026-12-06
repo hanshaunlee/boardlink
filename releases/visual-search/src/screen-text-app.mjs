@@ -7,7 +7,7 @@ function clearScreenText() {
   el('screenQuery').value='';
   el('screenExampleTask').hidden=true;
   el('screenHits').replaceChildren();
-  delete el('screenStatus').dataset.reused;
+  el('screenStatus').removeAttribute('data-reused');
   el('screenChangeChoices').replaceChildren();
   el('screenChanges').hidden=true;
   message('screenStatus','');
@@ -219,7 +219,7 @@ el('screenQueryForm').onsubmit=async event=>{
   else source.fullText=scope;
   source.screenView=scope;
   if(scope.complete) {
-    el('screenStatus').dataset.reused=String(scope.reused??0);
+    el('screenStatus').setAttribute('data-reused',String(scope.reused??0));
     message('screenStatus',scope.summary);
     renderScreenText();
     return;
@@ -257,7 +257,7 @@ el('screenQueryForm').onsubmit=async event=>{
       ocrJob=null;
       el('screenIndex').disabled=el('screenNearby').disabled=false;
       el('screenStop').hidden=true;
-      el('screenStatus').dataset.reused=String(scope.reused??0);
+      el('screenStatus').setAttribute('data-reused',String(scope.reused??0));
       scope.summary=scope.samples.length+' frames read'+location+' · every '+Number(step.toFixed(1))+' seconds.';
       if(scope.samples.length) {
         message('screenStatus',scope.summary+(failure?' '+failure:job.signal.aborted?' Stopped.':''));
