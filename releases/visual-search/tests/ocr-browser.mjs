@@ -13,8 +13,8 @@ try {
   await page.goto(new URL('../dist/index.html',import.meta.url).href);
   const file=fileURLToPath(new URL('../fixtures/Original code walkthrough.mp4',import.meta.url));
   await page.locator('#videoFile').setInputFiles(file);
-  await page.locator('.screen-text summary').click();
-  await page.locator('#screenIndex').click();
+  await page.locator('#screenQuery').fill('observed total');
+  await page.locator('#screenQuery').press('Enter');
   await page.waitForFunction(()=>!document.querySelector('#screenIndex').disabled,{},{timeout:70000});
   assert.equal(await page.locator('#screenQueryForm').isVisible(),true,await page.locator('#screenStatus').textContent());
   await page.locator('#screenQuery').fill('phrase absent from the screen');
@@ -24,7 +24,25 @@ try {
   assert.ok(await hit.count(),await page.locator('#screenHits').textContent());
   await hit.click();
   await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.startsWith('Recognized text'));
-  assert.equal(await page.locator('#outline').isVisible(),true);
+  await page.locator('#momentProof').waitFor({state:'visible'});
+  assert.equal(await page.locator('#outline').isVisible(),false);
+  assert.equal(await page.locator('#focusMarks span').count(),2);
+  const proof=await page.locator('#momentCrop').evaluate(canvas=>({w:canvas.width,h:canvas.height}));
+  assert.ok(proof.w>60 && proof.h<140,JSON.stringify(proof));
+  await page.locator('#replayMatch').click();
+  await page.waitForFunction(()=>!document.querySelector('#player').paused);
+  await page.locator('#returnMoment').click();
+  await page.waitForFunction(()=>document.querySelector('#player').paused && !document.querySelector('#focusMarks').hidden);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  console.log('Recognized visible text with no captions and no network:',await hit.textContent());
+  console.log('Recognized, cropped and replayed printed words offline:',await hit.textContent());
+  await page.reload();
+  await page.getByRole('button',{name:'Search captions',exact:true}).click();
+  await page.locator('#captionQuery').fill('second pivot');
+  await page.getByRole('button',{name:/second pivot/i}).first().click();
+  await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.startsWith('Caption at'));
+  assert.match(await page.locator('#liveCaption').textContent(),/second pivot/i);
+  assert.equal(await page.locator('#outline').isVisible(),false);
+  assert.equal(await page.locator('#momentProof').isVisible(),false);
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+  console.log('The caption demo used the same search and source replay as an imported recording.');
 } finally {await browser.close();}

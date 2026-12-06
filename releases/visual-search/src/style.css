@@ -266,3 +266,51 @@ dialog::backdrop { background: #17201abc; }
 .screen-hit { width:100%; justify-content:start; text-align:left; }
 .screen-hit time { color:var(--accent); font-variant-numeric:tabular-nums; min-width:4em; }
 #screenStatus { color:var(--muted); font-size:.84rem; }
+
+/* The review workspace gives the player and the current source moment
+   permanent space, with the three search methods in one narrow column. */
+.workspace-head { min-height: 0; padding-block: clamp(32px,7vw,88px); }
+.workspace-head:not(:has(#empty[hidden])) h1 { font-size: clamp(2.8rem,6vw,5.1rem); }
+.workspace-head:has(#empty[hidden]) h1 { font-size: clamp(1.55rem,3vw,2.4rem); letter-spacing: -.045em; }
+.sample-frame { max-width: 560px; justify-self: end; box-shadow: none; }
+.sample-frame img { max-height: 225px; object-fit: cover; object-position: 50% 52%; }
+.sample-frame figcaption { flex-wrap: wrap; align-items: flex-start; padding: 12px; }
+.sample-frame small { color: #d3ded2; font-size: .76rem; line-height: 1.45; letter-spacing: 0; text-transform: none; }
+.sample-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sample-frame button { min-height: 34px; padding: 5px 9px; }
+.layout { grid-template-columns: minmax(0,1.64fr) minmax(320px,1fr); }
+.finder { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 15px; }
+.finder-modes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; margin-block: 12px; border-bottom: 1px solid var(--line); }
+.finder-modes button { min-width: 0; padding: 7px 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+.finder-modes button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
+.finder-field { display: grid; gap: 4px; margin-block: 10px; font-size: .86rem; font-weight: 620; }
+.finder-field input { width: 100%; font-size: 1rem; }
+.finder .caption-tools { border: 0; padding: 0; }
+.finder .query-panel { padding: 0; }
+#captionResults,#screenHits { margin: 8px 0 0; max-height: 18rem; overscroll-behavior: contain; }
+#captionResults li { margin-bottom: 4px; }
+.screen-hit { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; align-items: flex-start; padding: 8px 4px; }
+.screen-hit time { flex: 0 0 4.1ch; min-width: 0; margin-right: 5px; }
+.screen-hit span { overflow-wrap: anywhere; font-weight: 500; }
+.screen-hit[aria-pressed=true] { box-shadow: inset 2px 0 var(--accent); padding-left: 9px; background: #f3eee7; }
+#outline { border-width: 1px; box-shadow: none; }
+#focusMarks { position: absolute; inset: 0; pointer-events: none; }
+#focusMarks span { position: absolute; height: 2px; background: var(--gold); box-shadow: 0 1px 1px #19221e; }
+.moment-review { border-bottom: 1px solid var(--line); background: var(--surface); }
+.moment-review .match-context { background: transparent; border: 0; padding: 7px 13px 1px; }
+#momentProof { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 13px; }
+#momentProof canvas { display: block; width: auto; max-width: min(100%,460px); height: auto; max-height: 72px; object-fit: contain; align-self: flex-start; }
+#momentProof figcaption { color: var(--muted); font-size: .78rem; }
+.moment-actions { padding: 7px 13px 10px; }
+.moment-actions button { min-height: 32px; font-size: .8rem; }
+#recoveryFrames { grid-template-columns: repeat(auto-fill,minmax(100px,1fr)); max-width: 860px; }
+#recoveryFrames canvas { aspect-ratio: auto; max-height: 92px; }
+@media(max-width:850px) {
+  .layout { grid-template-columns: minmax(0,1.2fr) minmax(295px,1fr); }
+}
+@media(max-width:700px) {
+  .layout { grid-template-columns: minmax(0,1fr); }
+  .sample-frame { width: 100%; justify-self: start; }
+  .workspace-head { padding-block: 30px 20px; }
+  .finder { padding: 12px; }
+}

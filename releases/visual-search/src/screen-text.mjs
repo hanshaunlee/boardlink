@@ -1,12 +1,12 @@
 export function screenWords(value) {
-  return value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('−','-').replaceAll('≤','<=').replaceAll('≥','>=').match(/<=|>=|[\p{L}]+|\p{N}+(?:[.,]\p{N}+)*|[-+*=<>^]/gu) ?? [];
 }
 
 // Keep short tokens strict. A single insertion, deletion, or substitution
 // in a longer token helps with OCR mistakes without making acronyms fuzzy.
 function closeWord(a,b) {
   if(a===b) return true;
-  if(Math.min(a.length,b.length)<5 || Math.abs(a.length-b.length)>1) return false;
+  if(!/^\p{L}{5,}$/u.test(a) || !/^\p{L}{5,}$/u.test(b) || Math.abs(a.length-b.length)>1) return false;
   if(a.length>b.length) return closeWord(b,a);
   let x=0,y=0,differences=0;
   while(x<a.length && y<b.length) {
@@ -32,9 +32,12 @@ export function findScreenText(samples,query,step,limit=80) {
           if(words[i+j]===wanted[j]) exact++;
           else if(!closeWord(words[i+j],wanted[j])) {matches=false;break;}
         }
-        if(!matches) continue;
+        if(!matches || exact<wanted.length-1 || exact===0) continue;
+        const focus=line.wordBoxes?.slice(i,i+wanted.length);
+        const focusBoxes=focus?.every(Boolean) ? focus.filter((box,i)=>i===0||box!==focus[i-1]) : [];
+        const box=focusBoxes.length ? focusBoxes.reduce(([l,t,r,b],[x,y,u,v])=>[Math.min(l,x),Math.min(t,y),Math.max(r,u),Math.max(b,v)],[1,1,0,0]) : line.box;
         const score=exact/wanted.length+.1*line.confidence;
-        if(!best || score>best.score) best={...line,time:frame.time,score};
+        if(!best || score>best.score) best={...line,time:frame.time,score,box,focusBoxes,approximate:exact!==wanted.length};
       }
     }
     if(!best) continue;
@@ -52,12 +55,27 @@ export function parseScreenText(data,width,height) {
   for(const block of data.blocks??[]) for(const paragraph of block.paragraphs??[]) {
     for(const line of paragraph.lines??[]) {
       const text=line.text.trim(), words=screenWords(text);
-      const box=[line.bbox.x0/width,line.bbox.y0/height,line.bbox.x1/width,line.bbox.y1/height]
-        .map(value=>Math.max(0,Math.min(1,value)));
-      if(words.length && box.every(Number.isFinite) && box[2]>box[0] && box[3]>box[1]) {
-        output.push({text,words,box,confidence:Math.max(0,Math.min(1,line.confidence/100))||0});
+      const box=relativeTextBox(line.bbox,width,height);
+      if(words.length && box) {
+        const entry={text,words,box,confidence:Math.max(0,Math.min(1,line.confidence/100))||0};
+        const tokens=(line.words??[]).flatMap(word=>{
+          const bounds=relativeTextBox(word.bbox,width,height);
+          return screenWords(word.text??'').map(value=>({value,bounds}));
+        });
+        // A word may contain multiple tokens, but every target token must
+        // map to its real source position before we draw pixel marks.
+        if(tokens.length===words.length && tokens.every((token,i)=>token.value===words[i])) {
+          entry.wordBoxes=tokens.map(token=>token.bounds);
+        }
+        output.push(entry);
       }
     }
   }
   return output;
+}
+
+function relativeTextBox(box,width,height) {
+  if(!box) return null;
+  const bounds=[box.x0/width,box.y0/height,box.x1/width,box.y1/height].map(value=>Math.max(0,Math.min(1,value)));
+  return bounds.every(Number.isFinite) && bounds[2]>bounds[0] && bounds[3]>bounds[1] ? bounds : null;
 }

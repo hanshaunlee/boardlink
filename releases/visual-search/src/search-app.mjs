@@ -5,7 +5,7 @@ let resultGroups=[], range={}, captionPhrase='', samplingStep=.125, earliestGrou
 function resetMatches() {
   pickedMoment=null; earliestGroup=null; resultGroups=[];
   el('moreMatches').hidden=el('showFirstAnchor').hidden=el('compareAnchors').hidden=true;
-  el('firstMatch').hidden=el('matchContext').hidden=true;
+  el('firstMatch').hidden=el('matchContext').hidden=el('momentReview').hidden=el('momentProof').hidden=el('returnMoment').hidden=true;
   const holder=el('queryHits');
   for(const card of holder.children) {
     const canvas=card.children[0];
@@ -61,15 +61,49 @@ async function activateResult(source, group, card, reveal=false) {
   source.box=[...group.peak.box];
   syncArea(); updateCaption();
   if(reveal && window.matchMedia?.('(max-width: 700px)').matches) video.scrollIntoView({block:'nearest'});
-  for(const other of el('queryHits').children) other.setAttribute('aria-pressed',String(other===card));
-  el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
-  el('refineMatch').hidden=samplingStep<=.125 || !!group.peak.earlier;
+  for(const id of ['queryHits','screenHits']) for(const other of el(id).children) {
+    if(other.getAttribute('aria-pressed')!==null) other.setAttribute('aria-pressed',String(other===card));
+  }
+  for(const item of el('captionResults').children) {
+    item.children[0]?.setAttribute?.('aria-pressed',String(item.children[0]===card));
+  }
+  const kind=group.peak.kind;
+  el('momentReview').hidden=el('returnMoment').hidden=el('replayMatch').hidden=el('saveMatch').hidden=false;
+  el('traceMatch').hidden=kind==='caption' || (kind==='screen' && !group.peak.focusBoxes?.length);
+  el('refineMatch').hidden=!!kind || samplingStep<=.125 || !!group.peak.earlier;
   el('showFirstAnchor').hidden=el('compareAnchors').hidden=!group.peak.earlier;
   const context=el('matchContext');
   context.hidden=false;
-  context.textContent='Matched area at '+clock(group.peak.time)
-    +(group.end-group.start>1 ? ' · Similar views sampled from '+clock(group.start)+' to '+clock(group.end) : '')
-    +'.';
+  const description=kind==='screen' ? (group.peak.approximate?'Possible text at ':'Recognized text at ')
+    : kind==='caption' ? 'Caption at ' : 'Matching image at ';
+  context.textContent=description+clock(group.peak.time)+(kind==='caption'?' · '+group.peak.text:'');
+  el('momentProof').hidden=true;
+  if(kind==='screen') void renderTextProof(selection);
+}
+
+async function renderTextProof(selection) {
+  const {source,peak}=selection;
+  if(!peak.focusBoxes?.length) return;
+  try {
+    const still=await queuedStill(source,peak.time,1000);
+    if(pickedMoment!==selection||active!==source) return;
+    const [a,b,c,d]=peak.box;
+    const paddingX=Math.max(.018,(c-a)*.14),paddingY=Math.max(.015,(d-b)*.55);
+    const l=Math.max(0,a-paddingX),t=Math.max(0,b-paddingY);
+    const r=Math.min(1,c+paddingX),e=Math.min(1,d+paddingY);
+    const sw=(r-l)*still.width,sh=(e-t)*still.height;
+    const canvas=el('momentCrop');
+    canvas.width=Math.max(1,Math.round(sw));canvas.height=Math.max(1,Math.round(sh));
+    canvas.getContext('2d').drawImage(still,l*still.width,t*still.height,sw,sh,0,0,canvas.width,canvas.height);
+    el('momentProof').hidden=false;
+    message('momentNote',peak.approximate?'Check the text in this source crop.':'Matched words in the source frame.');
+  } catch { /* The original frame remains available in the player. */ }
+}
+
+el('returnMoment').onclick=()=>{
+  if(!pickedMoment) return;
+  const {source,peak,start,end}=pickedMoment;
+  return activateResult(source,{peak,start,end},null,true);
 }
 
 function appendMatchCards(source) {
@@ -223,7 +257,7 @@ async function runPictureSearch(dense=false) {
     if(index>=0) {
       pickedMoment={source,...groups[index],peak:chosen.peak};
       el('queryHits').children[index]?.setAttribute('aria-pressed','true');
-      el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
+      el('momentReview').hidden=el('returnMoment').hidden=el('matchContext').hidden=el('replayMatch').hidden=el('traceMatch').hidden=el('saveMatch').hidden=false;
       el('refineMatch').hidden=samplingStep<=.125 || !!chosen.peak.earlier;
       el('showFirstAnchor').hidden=el('compareAnchors').hidden=!chosen.peak.earlier;
     }
@@ -240,6 +274,7 @@ async function runPictureSearch(dense=false) {
 async function setPicture(url, owned=false) {
   if(!active) {if(owned) URL.revokeObjectURL(url);return;}
   const source=active, request=++imageRequest;
+  switchFindMode('picture');
   pictureJob?.abort(); pictureJob=null; pictureImage=null;
   resetMatches(); el('searchAgain').hidden=el('queryStop').hidden=true;
   const previous=pictureURL;

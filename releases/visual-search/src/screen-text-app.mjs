@@ -3,7 +3,7 @@ function clearScreenText() {
   ocrJob?.abort();
   ocrJob=null;
   el('screenIndex').disabled=false;
-  el('screenStop').hidden=el('screenQueryForm').hidden=true;
+  el('screenStop').hidden=true;
   el('screenQuery').value='';
   el('screenHits').replaceChildren();
   message('screenStatus','');
@@ -21,15 +21,15 @@ function renderScreenText() {
     return;
   }
   for(const hit of hits) {
-    const {time,text,box}=hit.peak;
+    const {time,text,approximate}=hit.peak;
     const row=button('',async()=>{
       if(active!==source) return;
-      await activateResult(source,{...hit,peak:{time,box}},null,true);
-      message('matchContext','Recognized text at '+clock(time)+'. Check the words in the outlined source area.');
+      await activateResult(source,{...hit,peak:{...hit.peak,kind:'screen'}},row,true);
     });
     row.className='screen-hit';
     const timestamp=document.createElement('time'); timestamp.textContent=clock(time);
-    const snippet=document.createElement('span'); snippet.textContent=text;
+    const snippet=document.createElement('span'); snippet.textContent=text+(approximate?' · Possible reading':'');
+    row.setAttribute('aria-pressed','false');
     row.append(timestamp,snippet);
     holder.append(row);
   }
@@ -99,34 +99,37 @@ async function recognizeScreen(engine,canvas) {
   return engine.request('recognize',{image:new Uint8Array(bytes),options:{},output:{text:true,blocks:true}},[bytes]);
 }
 
-el('screenIndex').onclick=async()=>{
+el('screenQueryForm').onsubmit=async event=>{
+  event.preventDefault();
   const source=active;
-  if(!source || ocrJob) return;
+  if(!source || ocrJob || !screenWords(el('screenQuery').value).length) return;
+  if(source.screenComplete) {renderScreenText();return;}
   const job=new AbortController();
   let engine, failure='';
   ocrJob=job;
   const times=makeSearchGrid(source.duration,{budget:120});
   const step=Math.max(2.5,times.step), end=clipEnd(source.duration);
-  source.screenIndex=[]; source.screenStep=step;
+  source.screenIndex??=[]; source.screenStep=step;
   el('screenIndex').disabled=true;
   el('screenStop').hidden=false;
-  el('screenQueryForm').hidden=true;
+
   el('screenHits').replaceChildren();
   message('screenStatus','Starting local text recognition…');
   try {
     engine=await loadLocalOCR(job.signal);
-    for(let i=0;i*step<=end+.001;i++) {
+    for(let i=source.screenIndex.length;i*step<=end+.001;i++) {
       checkSampleAbort(job.signal);
       const time=i*step;
       const canvas=await queuedStill(source,time,960);
       const data=await recognizeScreen(engine,canvas);
       source.screenIndex.push({time,lines:parseScreenText(data,canvas.width,canvas.height)});
       if(ocrJob===job) {
-        el('screenQueryForm').hidden=false;
+
         message('screenStatus','Reading frames · '+(i+1)+' of '+(Math.floor(end/step)+1));
         if(el('screenQuery').value && i%4===0) renderScreenText();
       }
     }
+    source.screenComplete=!job.signal.aborted;
   } catch(error) {
     if(error.name!=='AbortError') failure=error?.message || 'Text recognition could not finish.';
   } finally {
@@ -136,7 +139,7 @@ el('screenIndex').onclick=async()=>{
       el('screenIndex').disabled=false;
       el('screenStop').hidden=true;
       if(source.screenIndex.length) {
-        el('screenQueryForm').hidden=false;
+
         message('screenStatus',source.screenIndex.length+' frames read · every '+Number(step.toFixed(1))+' seconds'
           +(failure?' · '+failure:job.signal.aborted?' · Stopped':'')+'.');
         renderScreenText();

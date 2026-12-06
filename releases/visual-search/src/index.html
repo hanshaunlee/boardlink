@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>BoardLink · Find a moment by screenshot</title>
+<title>BoardLink · Review a recording</title>
 <style>/* BOARDLINK_STYLE */</style>
 </head>
 <body>
@@ -16,16 +16,16 @@
 <section id="study">
   <section class="workspace-head" id="lectureDemo" aria-labelledby="heroTitle">
     <div class="workspace-copy">
-      <h1 id="heroTitle"><span class="landing-title">Find the moment behind a <em>screenshot.</em></span><span class="opened-title">Find a moment</span></h1>
-      <p class="hero-description">Open a recording and search with a screenshot of the screen, slide, or board. Use the matching moment to replay what happened around it.</p>
+      <h1 id="heroTitle"><span class="landing-title">Find what you <em>missed.</em></span><span class="opened-title">Review recording</span></h1>
+      <p class="hero-description">Search for words on a slide, a phrase in captions, or an image you remember. Jump straight to the source frame.</p>
       <div class="open-actions"><label class="button primary open-video" for="videoFile"><span aria-hidden="true">+</span> Open my video</label><input class="visually-hidden" type="file" id="videoFile" multiple accept="video/*,image/*,.vtt,.srt"></div>
-      <p id="notice" class="notice" role="status">Drop a video here. You can include a screenshot and captions. Files stay on this device.</p>
+      <p id="notice" class="notice" role="status">Drop a video here, with captions if you have them. Files stay on this device.</p>
     </div>
     <figure id="empty" class="sample-frame">
       <img src="/* DISCOVERY_PREVIEW */" width="960" height="540" alt="A sample frame from an MIT OpenCourseWare chalkboard lecture.">
       <figcaption>
-        <span><small>MIT OpenCourseWare</small><strong>Find this chalkboard moment</strong></span>
-        <button id="querySample"><span class="play-icon" aria-hidden="true"></span> Try this search</button>
+        <span><strong>Try a recording</strong><small>Find a spoken phrase or a visual detail.</small></span>
+        <div class="sample-actions"><button id="tryWords" type="button">Search captions</button><button id="querySample" type="button">Try this search</button></div>
       </figcaption>
     </figure>
   </section>
@@ -33,8 +33,12 @@
     <div class="layout">
       <section class="player-panel" aria-labelledby="sourceTitle">
         <div class="source-head"><h2 id="sourceTitle"></h2><button id="region" aria-pressed="false">Mark a detail</button></div>
-        <div id="stage"><video id="player" controls playsinline preload="metadata" aria-label="Source recording"></video><div id="drawArea" hidden></div><div id="outline" hidden></div></div>
-        <p id="matchContext" class="match-context" hidden></p>
+        <div id="stage"><video id="player" controls playsinline preload="metadata" aria-label="Source recording"></video><div id="drawArea" hidden></div><div id="outline" hidden></div><div id="focusMarks" aria-hidden="true" hidden></div></div>
+        <section id="momentReview" class="moment-review" aria-label="Selected source moment" hidden>
+          <p id="matchContext" class="match-context" hidden></p>
+          <figure id="momentProof" hidden><canvas id="momentCrop" role="img" aria-label="Recognized words in the original source frame"></canvas><figcaption id="momentNote"></figcaption></figure>
+          <div class="actions moment-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="returnMoment" hidden>Return to match</button><button id="saveMatch" hidden>Review replay clip</button><button id="compareAnchors" hidden>Compare both frames</button><button id="showFirstAnchor" hidden>Show first image in video</button><button id="refineMatch" hidden>Search near this match</button><button id="traceMatch" hidden>Trace matched area</button></div>
+        </section>
         <div id="captionReader" hidden>
           <p id="liveCaption" class="source-caption"></p>
           <div class="caption-reader-actions">
@@ -59,15 +63,22 @@
         </div>
         </details>
         <div class="clip-strip" id="clipStrip" hidden><output id="clipBounds"></output><button id="reviewClip" disabled>Review and save</button></div>
-        <details class="caption-tools">
-          <summary>Captions</summary>
-          <div class="actions"><label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt"><label class="search">Search <input type="search" id="captionQuery"></label></div>
-          <ul id="captionResults"></ul>
-        </details>
       </section>
       <section class="side">
-        <section id="queryPanel" class="panel query-panel" aria-labelledby="queryTitle">
-          <h2 id="queryTitle">Search by screenshot</h2>
+        <div class="finder" aria-labelledby="finderTitle">
+          <h2 id="finderTitle">Find in this recording</h2>
+          <div class="finder-modes" role="group" aria-label="Search method">
+            <button id="modeScreen" type="button" aria-pressed="true">On-screen text</button>
+            <button id="modeCaption" type="button" aria-pressed="false">Captions</button>
+            <button id="modePicture" type="button" aria-pressed="false">Screenshot</button>
+          </div>
+          <section id="captionTools" class="caption-tools" aria-label="Search captions" hidden>
+            <div class="actions"><label class="button" for="captions">Open VTT or SRT</label><input class="visually-hidden" id="captions" type="file" accept=".vtt,.srt"></div>
+            <label class="finder-field" for="captionQuery">Words to find <input type="search" id="captionQuery" placeholder="Search captions" autocomplete="off"></label>
+            <ul id="captionResults"></ul>
+          </section>
+        <section id="queryPanel" class="query-panel" aria-labelledby="queryTitle" hidden>
+          <h2 id="queryTitle" class="visually-hidden">Search by screenshot</h2>
           <div class="query-input">
             <img id="queryPreview" hidden alt="Your search image">
             <div><label class="button primary" for="visualQuery"><span aria-hidden="true">+</span> Choose image</label><button id="useMarkedQuery" type="button">Use part of this video</button><input class="visually-hidden" type="file" id="visualQuery" accept="image/*">
@@ -110,18 +121,17 @@
           <p id="queryStatus" role="status" aria-live="polite"></p>
           <div id="queryHits" role="group" aria-label="Suggested source moments"></div>
           <button id="moreMatches" hidden>Show more matches</button>
-          <div class="actions query-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="saveMatch" hidden>Review replay clip</button><button id="compareAnchors" hidden>Compare both frames</button><button id="showFirstAnchor" hidden>Show first image in video</button><button id="firstMatch" hidden>Earliest matching frame</button><button id="refineMatch" hidden>Search near this match</button><button id="traceMatch" hidden>Trace matched area</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
+          <div class="actions query-actions"><button id="firstMatch" hidden>Earliest matching frame</button><button id="queryStop" hidden>Stop search</button><button id="searchAgain" hidden>Search again</button></div>
         </section>
-        <details class="panel screen-text">
-          <summary>Search words on screen</summary>
-          <p class="muted">Find printed text in slides, screen recordings, and diagrams. The scan runs locally.</p>
-          <div class="actions"><button id="screenIndex">Read text in this recording</button><button id="screenStop" hidden>Stop</button></div>
+        <section id="screenTools" class="screen-text" aria-label="Search words on screen">
+          <form id="screenQueryForm">
+            <label class="finder-field" for="screenQuery">Words to find <input id="screenQuery" type="search" maxlength="130" placeholder="e.g. observed total" autocomplete="off" required></label>
+            <div class="actions"><button id="screenIndex" class="primary" type="submit">Find on screen</button><button id="screenStop" type="button" hidden>Stop</button></div>
+          </form>
           <p id="screenStatus" role="status" aria-live="polite"></p>
-          <div id="screenQueryForm" hidden>
-            <label for="screenQuery">Words to find</label> <input id="screenQuery" type="search" maxlength="130" placeholder="e.g. observed total">
-          </div>
-          <div id="screenHits"></div>
-        </details>
+          <div id="screenHits" aria-label="Text matches"></div>
+        </section>
+        </div>
         <section id="visualTools" class="panel rewind" aria-labelledby="rewindTitle">
           <details class="manual-trace"><summary id="rewindTitle">Find or trace a marked detail</summary>
             <p class="muted">Pause where a detail is visible and mark it in the player.</p>

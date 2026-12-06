@@ -110,6 +110,7 @@ function renderCollectionMatches(groups) {
       const source=await openRecording(group.file);
       if(!source || active!==source) return;
       mathView(false);
+      switchFindMode('picture');
       pictureImage=collectionImage;
       el('queryAppearance').value=el('collectionAppearance').value;
       const preview=el('queryPreview');

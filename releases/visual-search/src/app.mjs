@@ -144,6 +144,8 @@ async function openRecording(file, {sample = null} = {}) {
     syncArea();
     setPair({});
     el('captionQuery').value = '';
+    el('captionQuery').placeholder = 'Search captions';
+    switchFindMode('screen');
     renderSaved();
     renderCaptions();
     mapView = 'chapter';
@@ -154,7 +156,7 @@ async function openRecording(file, {sample = null} = {}) {
     updatePlayback();
     if(el('videoMap').open) void indexVideo(active);
     message('sourceTitle', file.name.replace(/\.[^.]+$/, ''));
-    message('notice', 'Recording opened. Choose a screenshot to find it in this video.');
+    message('notice', 'Recording opened. Search this video or play it to review.');
     message('sessionStatus', '');
     message('scanStatus', '');
     el('suggestions').replaceChildren();
@@ -206,6 +208,29 @@ const openCooling = () => openSample(COOLING_MP4, 'MIT 18.03 · Newton’s law o
   {box:[.472,.277,.557,.388],time:10.5,label:'Find when dt appears',lectureId:'lectureCooling',
     task:'What goes under the fraction bar? Find a clear frame on each side of the edit.'});
 el('lectureCooling').onclick = openCooling;
+
+function switchFindMode(mode) {
+  for(const [kind,panel,buttonID] of [
+    ['screen','screenTools','modeScreen'],['caption','captionTools','modeCaption'],['picture','queryPanel','modePicture'],
+  ]) {
+    el(panel).hidden=kind!==mode;
+    el(buttonID).setAttribute('aria-pressed',String(kind===mode));
+  }
+}
+el('modeScreen').onclick=()=>switchFindMode('screen');
+el('modeCaption').onclick=()=>switchFindMode('caption');
+el('modePicture').onclick=()=>switchFindMode('picture');
+el('tryWords').onclick=async()=>{
+  const source=await openSample(SEARCH_VIDEO,'MIT 18.06 · Elimination with matrices.mp4',null);
+  if(!source || active!==source) return;
+  source.cues=captionsFrom(SEARCH_CAPTIONS,source.duration);
+  el('queryPhraseRow').hidden=false;
+  switchFindMode('caption');
+  el('captionQuery').value='';
+  el('captionQuery').placeholder='Try “second pivot”';
+  renderCaptions();
+  el('captionQuery').focus({preventScroll:true});
+};
 el('lectureCalculus').onclick = () => openSample(DERIVATIVES_MP4, 'MIT 18.01 · Derivatives.mp4',
   {box:[.854,.157,.918,.259],time:5,label:'Trace the point label P',lectureId:'lectureCalculus'});
 el('sample').onclick = ()=>openSample(SAMPLE_MP4,'Original board exercise.mp4',
@@ -368,18 +393,32 @@ function videoBounds() {
 }
 
 function paintOutline() {
-  const area = el('outline');
-  const box = drawBox ?? active?.box;
-  const editing = el('region').getAttribute('aria-pressed') === 'true';
-  area.hidden = !box || (box.every((v, i) => v === full[i]) && !drawBox)
-    || (!editing && !drawBox && pickedMoment?.source===active
-      && box.every((value,i)=>value===pickedMoment.peak.box[i]) && (!video.paused || Math.abs(video.currentTime-pickedMoment.peak.time)>.25));
-  area.className = editing ? '' : 'selection-kept';
-  if (area.hidden || !video.videoWidth) return;
-  const {left, top, width, height} = videoBounds();
-  const [x0, y0, x1, y1] = box;
-  Object.assign(area.style, {left: left + width * x0 + 'px', top: top + height * y0 + 'px',
-    width: width * (x1 - x0) + 'px', height: height * (y1 - y0) + 'px'});
+  const area=el('outline'), marks=el('focusMarks');
+  const box=drawBox??active?.box;
+  const editing=el('region').getAttribute('aria-pressed')==='true';
+  const selected=pickedMoment?.source===active && pickedMoment?.peak;
+  const atMatch=selected && video.paused && Math.abs(video.currentTime-selected.time)<=.25;
+  const dimensions=video.videoWidth?videoBounds():null;
+  if(atMatch && selected.focusBoxes?.length && !editing && dimensions) {
+    const {left,top,width,height}=dimensions;
+    while(marks.children.length!==selected.focusBoxes.length) {
+      marks.replaceChildren(...selected.focusBoxes.map(()=>document.createElement('span')));
+    }
+    selected.focusBoxes.forEach(([l,t,r,b],index)=>{
+      Object.assign(marks.children[index].style,{left:left+width*l+'px',top:top+height*b+'px',width:width*(r-l)+'px'});
+    });
+    marks.hidden=false;
+  } else marks.hidden=true;
+  const isFull=box?.every((v,i)=>v===full[i]);
+  const broad=box && (box[2]-box[0])*(box[3]-box[1])>.36;
+  area.hidden=!box||!dimensions||Boolean(isFull&&!drawBox)
+    || (!editing&&!drawBox&&((selected&&(!atMatch||selected.kind==='screen'))||broad));
+  area.className=editing?'':'selection-kept';
+  if(area.hidden) return;
+  const {left,top,width,height}=dimensions;
+  const [x0,y0,x1,y1]=box;
+  Object.assign(area.style,{left:left+width*x0+'px',top:top+height*y0+'px',
+    width:width*(x1-x0)+'px',height:height*(y1-y0)+'px'});
 }
 
 function syncArea() {
@@ -1173,16 +1212,23 @@ function renderCaptions() {
   const list = el('captionResults');
   list.replaceChildren();
   const query = el('captionQuery').value.trim().toLowerCase();
-  const matches = active.cues.filter(cue => cue.line.toLowerCase().includes(query));
-  for (const cue of matches.slice(0, 40)) {
+  const source=active;
+  const matches = source.cues.filter(cue => cue.line.toLowerCase().includes(query));
+  if(!source.cues.length) message('captionResults','Open a caption file to search this recording.');
+  for (const cue of matches.slice(0, query?40:8)) {
     const li = document.createElement('li');
-    li.append(button(clock(cue.a) + ' · ' + cue.line, () => jump(cue.a)));
+    const row=button('',()=>activateResult(source,{start:cue.a,end:Math.min(source.duration,cue.b),
+      peak:{time:cue.a,box:full,kind:'caption',text:cue.line}},row,true));
+    row.className='screen-hit';
+    const time=document.createElement('time');time.textContent=clock(cue.a);
+    const text=document.createElement('span');text.textContent=cue.line;
+    row.append(time,text);li.append(row);
     list.append(li);
   }
   if (query && !matches.length) message('captionResults', 'No matching caption.');
-  if (matches.length > 40) {
+  if (matches.length > (query?40:8)) {
     const li = document.createElement('li');
-    li.textContent = 'Showing the first 40 matches. Search to narrow the list.';
+    li.textContent = query?'Showing the first 40 matches. Search to narrow the list.':'Search to find a later caption.';
     list.append(li);
   }
   updateCaption();
@@ -1207,12 +1253,7 @@ function updateCaption() {
     el('playCue').disabled=!active.cues.some(cue=>cue.a<=now && now<cue.b);
   }
   if(caption.textContent!==text) caption.textContent=text;
-  if(pickedMoment?.source===active && active) {
-    paintOutline();
-    if(Math.abs(video.currentTime-pickedMoment.peak.time)>.25 || !video.paused) {
-      message('matchContext','Source at '+clock(video.currentTime));
-    }
-  }
+  if(pickedMoment?.source===active && active) paintOutline();
 }
 function goToCaption(direction) {
   if(!active?.cues.length) return;
