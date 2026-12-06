@@ -324,9 +324,10 @@ dialog::backdrop { background: #17201abc; }
 
 .revision > p { color: var(--muted); font-size: .86rem; }
 .revision-evidence { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin: 8px 0; }
-.revision-evidence button { display: grid; justify-content: stretch; text-align: left; padding: 4px; gap: 3px; }
+.revision-evidence button { width: 100%; display: grid; justify-content: stretch; text-align: left; padding: 4px; gap: 3px; }
 .revision-evidence canvas { width: 100%; max-height: 88px; object-fit: contain; }
 .revision-evidence span { padding: 2px 4px; font-variant-numeric: tabular-nums; }
+.revision-caption { margin: 6px 0 8px; padding: 0 6px; font-size: .83rem; line-height: 1.45; overflow-wrap: anywhere; }
 #revisionManual { margin-top: 8px; }
 
 #numberTrail { padding: 9px 13px; border-top: 1px solid var(--line); }
@@ -477,9 +478,16 @@ dialog::backdrop { background: #17201abc; }
           <p id="revisionStatus" role="status" aria-live="polite"></p>
           <div id="revisionResult" hidden>
             <div class="revision-evidence">
-              <button id="revisionBefore" type="button"><canvas aria-hidden="true"></canvas><span></span></button>
-              <button id="revisionAfter" type="button"><canvas aria-hidden="true"></canvas><span></span></button>
+              <div>
+                <button id="revisionBefore" type="button" aria-describedby="revisionBeforeCaption revisionSharedCaption"><canvas aria-hidden="true"></canvas><span></span></button>
+                <p id="revisionBeforeCaption" class="revision-caption" hidden></p>
+              </div>
+              <div>
+                <button id="revisionAfter" type="button" aria-describedby="revisionAfterCaption revisionSharedCaption"><canvas aria-hidden="true"></canvas><span></span></button>
+                <p id="revisionAfterCaption" class="revision-caption" hidden></p>
+              </div>
             </div>
+            <p id="revisionSharedCaption" class="revision-caption" hidden></p>
             <div class="actions"><button id="revisionPlay" type="button">Play the change</button><button id="revisionCompare" type="button">Compare source frames</button></div>
           </div>
           <button id="revisionManual" type="button" hidden>Pick two frames</button>
@@ -1397,24 +1405,6 @@ function waitForSampleEvent(video, type, change, signal) {
   });
 }
 
-// A seek can complete before Chromium has presented the replacement frame.
-// A detached decoder may never receive a frame callback, so bound the wait.
-function settlePresentation(video, signal) {
-  return new Promise(resolve=>{
-    let frame;
-    const finish=()=>{
-      clearTimeout(timer);
-      if(frame!==undefined) video.cancelVideoFrameCallback(frame);
-      signal?.removeEventListener('abort',finish);
-      resolve();
-    };
-    const timer=setTimeout(finish,36);
-    if(typeof video.requestVideoFrameCallback==='function') frame=video.requestVideoFrameCallback(finish);
-    signal?.addEventListener('abort',finish,{once:true});
-    if(signal?.aborted) finish();
-  });
-}
-
 async function* playerPictures(file, times, signal) {
   const video = document.createElement('video');
   const url = URL.createObjectURL(file);
@@ -1430,8 +1420,9 @@ async function* playerPictures(file, times, signal) {
       checkSampleAbort(signal);
       if (time > video.duration + .001) throw new RangeError('Frame time exceeds video duration');
       if (Math.abs(video.currentTime - time) > .00001 || video.seeking || video.readyState < 2) {
+        // Canvas captures the frame at the current playback position after
+        // seeking. Waiting for playback presentation stalls a detached reader.
         await waitForSampleEvent(video, 'seeked', () => { video.currentTime = time; }, signal);
-        await settlePresentation(video,signal);
         checkSampleAbort(signal);
       }
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -3766,6 +3757,7 @@ async function importCaptionFile(file,source) {
     source.cues = cues;
     el('queryPhraseRow').hidden=false;
     for (const side of ['before', 'after']) showPairCaption(side, pair[side]);
+    refreshRevisionCaptions();
     if (recovery?.source === source) updateRecovery(recovery);
     el('captionQuery').value = '';
     renderCaptions();
@@ -5308,6 +5300,15 @@ function statePixelBounds(pixels,width,height) {
   return [Math.max(0,l-1),Math.max(0,t-1),Math.min(width,r+1),Math.min(height,b+1)];
 }
 
+// A small spatial filter suppresses chroma subsampling differences as a
+// moving edge crosses the codec's pixel grid. Keep the original for tracking.
+function filteredChannel(pixels,index,stride) {
+  const left=index-4,right=index+4;
+  return (pixels[left-stride]+2*pixels[index-stride]+pixels[right-stride]+
+    2*pixels[left]+4*pixels[index]+2*pixels[right]+
+    pixels[left+stride]+2*pixels[index+stride]+pixels[right+stride])/16;
+}
+
 function createObservedDetail(reference,patchWidth,patchHeight) {
   const interior=(x,y)=>x>patchWidth*.22&&x<patchWidth*.78&&y>patchHeight*.22&&y<patchHeight*.78;
   const model=stableStateReference(reference,reference,patchWidth,patchHeight,interior);
@@ -5334,8 +5335,9 @@ function createObservedDetail(reference,patchWidth,patchHeight) {
       const at=y*patchWidth+x,observed=sampleIndex(x,y);
       let delta=0;
       for(let channel=0;channel<3;channel++) {
-        const predicted=gains[channel]*reference[at*4+channel]+offsets[channel];
-        const difference=pixels[observed+channel]-Math.max(0,Math.min(255,predicted));
+        const expected=filteredChannel(reference,at*4+channel,patchWidth*4);
+        const predicted=gains[channel]*expected+offsets[channel];
+        const difference=filteredChannel(pixels,observed+channel,width*4)-Math.max(0,Math.min(255,predicted));
         if(Math.abs(difference)>Math.abs(delta))delta=difference;
       }
       if(interior(x,y)) {
@@ -5566,6 +5568,23 @@ async function scanRevision() {
   }
 }
 
+function refreshRevisionCaptions() {
+  const hit=revisionPair;
+  const source=hit?.source===active?active:null;
+  const before=source?captionAt(source,hit.before):'';
+  const after=source?captionAt(source,hit.after):'';
+  const shared=before===after?before:'';
+  for(const [id,line] of [
+    ['revisionBeforeCaption',shared?'':before],
+    ['revisionAfterCaption',shared?'':after],
+    ['revisionSharedCaption',shared]
+  ]) {
+    const caption=el(id);
+    caption.textContent=line;
+    caption.hidden=!line;
+  }
+}
+
 async function renderRevision(hit) {
   for(const side of ['before','after']) {
     const isBefore=side==='before';
@@ -5583,7 +5602,10 @@ async function renderRevision(hit) {
       jump(at,true);
     };
   }
-  if(revisionPair===hit) el('revisionResult').hidden=false;
+  if(revisionPair===hit) {
+    refreshRevisionCaptions();
+    el('revisionResult').hidden=false;
+  }
 }
 
 el('revisionPlay').onclick=()=>{

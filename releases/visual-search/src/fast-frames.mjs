@@ -143,24 +143,6 @@ function waitForSampleEvent(video, type, change, signal) {
   });
 }
 
-// A seek can complete before Chromium has presented the replacement frame.
-// A detached decoder may never receive a frame callback, so bound the wait.
-function settlePresentation(video, signal) {
-  return new Promise(resolve=>{
-    let frame;
-    const finish=()=>{
-      clearTimeout(timer);
-      if(frame!==undefined) video.cancelVideoFrameCallback(frame);
-      signal?.removeEventListener('abort',finish);
-      resolve();
-    };
-    const timer=setTimeout(finish,36);
-    if(typeof video.requestVideoFrameCallback==='function') frame=video.requestVideoFrameCallback(finish);
-    signal?.addEventListener('abort',finish,{once:true});
-    if(signal?.aborted) finish();
-  });
-}
-
 async function* playerPictures(file, times, signal) {
   const video = document.createElement('video');
   const url = URL.createObjectURL(file);
@@ -176,8 +158,9 @@ async function* playerPictures(file, times, signal) {
       checkSampleAbort(signal);
       if (time > video.duration + .001) throw new RangeError('Frame time exceeds video duration');
       if (Math.abs(video.currentTime - time) > .00001 || video.seeking || video.readyState < 2) {
+        // Canvas captures the frame at the current playback position after
+        // seeking. Waiting for playback presentation stalls a detached reader.
         await waitForSampleEvent(video, 'seeked', () => { video.currentTime = time; }, signal);
-        await settlePresentation(video,signal);
         checkSampleAbort(signal);
       }
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
