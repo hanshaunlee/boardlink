@@ -321,3 +321,8 @@ dialog::backdrop { background: #17201abc; }
 .revision-evidence canvas { width: 100%; max-height: 88px; object-fit: contain; }
 .revision-evidence span { padding: 2px 4px; font-variant-numeric: tabular-nums; }
 #revisionManual { margin-top: 8px; }
+
+#numberTrail { padding: 9px 13px; border-top: 1px solid var(--line); }
+#numberStatus { margin-block: 3px; font-size: .82rem; color: var(--muted); }
+#numberRows { max-height: 190px; overflow-y: auto; }
+#compareNumbers { margin-top: 6px; min-height: 32px; font-size: .8rem; }

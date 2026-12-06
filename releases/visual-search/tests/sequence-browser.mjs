@@ -25,6 +25,7 @@ try {
   await page.goto(new URL('../dist/index.html',import.meta.url).href);
   await page.locator('#videoFile').setInputFiles(reel);
   await page.waitForFunction(()=>document.querySelector('#player').readyState>=2);
+  await page.locator('#modePicture').click();
   await page.locator('#querySequence summary').click();
   await page.locator('#nextImage').setInputFiles(second);
   await page.locator('#nextPreview').waitFor({state:'visible'});

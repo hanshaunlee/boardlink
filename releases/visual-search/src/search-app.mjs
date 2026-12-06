@@ -6,6 +6,7 @@ function resetMatches() {
   pickedMoment=null; earliestGroup=null; resultGroups=[];
   if(active?.boxOrigin==='result') {active.box=[...full];active.boxOrigin=null;syncArea();}
   el('moreMatches').hidden=el('showFirstAnchor').hidden=el('compareAnchors').hidden=true;
+  el('trackNumbers').hidden=el('numberTrail').hidden=true;
   el('firstMatch').hidden=el('matchContext').hidden=el('momentReview').hidden=el('momentProof').hidden=el('returnMoment').hidden=true;
   const holder=el('queryHits');
   for(const card of holder.children) {
@@ -69,13 +70,15 @@ async function activateResult(source, group, card, reveal=false) {
     item.children[0]?.setAttribute?.('aria-pressed',String(item.children[0]===card));
   }
   const kind=group.peak.kind;
+  el('trackNumbers').hidden=kind!=='screen'||!group.peak.lookup||group.peak.approximate||!group.peak.focusBoxes?.length;
+  if(!group.peak.isNumber) el('numberTrail').hidden=true;
   el('momentReview').hidden=el('returnMoment').hidden=el('replayMatch').hidden=el('saveMatch').hidden=false;
   el('traceMatch').hidden=kind==='caption' || (kind==='screen' && !group.peak.focusBoxes?.length);
   el('refineMatch').hidden=!!kind || samplingStep<=.125 || !!group.peak.earlier;
   el('showFirstAnchor').hidden=el('compareAnchors').hidden=!group.peak.earlier;
   const context=el('matchContext');
   context.hidden=false;
-  const description=kind==='screen' ? (group.peak.approximate?'Possible text at ':'Recognized text at ')
+  const description=group.peak.isNumber?'Visible value '+group.peak.text+' at ':kind==='screen' ? (group.peak.approximate?'Possible text at ':'Recognized text at ')
     : kind==='caption' ? 'Caption at ' : 'Matching image at ';
   context.textContent=description+clock(group.peak.time)+(kind==='caption'?' · '+group.peak.text:'');
   el('momentProof').hidden=true;

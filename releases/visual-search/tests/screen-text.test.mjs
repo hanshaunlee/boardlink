@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {findScreenText,screenWords,parseScreenText} from '../src/screen-text.mjs';
+import {findScreenText,screenWords,parseScreenText,trackNearbyNumbers} from '../src/screen-text.mjs';
 test('joins adjacent OCR samples, recovers a one-character error and retains strict short words',()=>{
   const line=(text,confidence=1)=>({text,words:screenWords(text),box:[0,.1,.5,.2],confidence});
   const samples=[{time:0,lines:[line('Observed TotaI')]},{time:2.5,lines:[line('Observed Total')]},
@@ -31,4 +31,18 @@ test('highlights the exact words and preserves decimal and operator distinctions
   assert.equal(findScreenText(samples,'9.3',2.5).length,0);
   assert.equal(findScreenText(samples,'9 2',2.5).length,0);
   assert.deepEqual(screenWords('x − 1 ≤ 10'),['x','-','1','<=','10']);
+});
+
+
+test('tracks a repeated value only at the selected label and preserves the change boundaries',()=>{
+  const label=(x)=>({text:'Observed total',words:['observed','total'],
+    wordBoxes:[[x,.4,x+.07,.45],[x+.08,.4,x+.13,.45]],box:[x,.4,x+.13,.45],confidence:.99});
+  const number=(text,x,y)=>({text,words:screenWords(text),box:[x,y,x+.08,y+.04],confidence:.98});
+  const samples=['$30','$30','$88','$23','$23'].map((value,time)=>({time,
+    lines:[label(.1),number('$100',.1,.3),number(value,.1,.49),label(.6),number('$99',.6,.49)]}));
+  const anchor=findScreenText(samples,'Observed total',1)[0].peak;
+  const runs=trackNearbyNumbers(samples,'Observed total',anchor,1);
+  assert.deepEqual(runs.map(({value,first,last})=>[value,first.time,last.time]),[['$30',0,1],['$23',3,4]]);
+  const ambiguous=samples.map(frame=>({...frame,lines:[...frame.lines,number('$15',.1,.496)]}));
+  assert.deepEqual(trackNearbyNumbers(ambiguous,'Observed total',anchor,1),[]);
 });

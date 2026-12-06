@@ -35,6 +35,13 @@ try {
   await page.waitForFunction(()=>document.querySelector('#player').paused && !document.querySelector('#focusMarks').hidden);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   console.log('Recognized, cropped and replayed printed words offline:',await hit.textContent());
+  await page.locator('#trackNumbers').click();
+  assert.deepEqual(await page.locator('#numberRows button span').allTextContents(),['$30','$23']);
+  await page.locator('#numberRows button').last().click();
+  await page.waitForFunction(()=>document.querySelector('#matchContext').textContent.includes('$23'));
+  await page.locator('#compareNumbers').click();
+  await page.locator('#afterFrame').waitFor({state:'visible'});
+  console.log('Traced both displayed values and opened a comparison of their closest sampled source frames.');
   const video=page.locator('#player');
   await video.evaluate(player=>{player.currentTime=14;});
   await page.waitForFunction(()=>!document.querySelector('#player').seeking);

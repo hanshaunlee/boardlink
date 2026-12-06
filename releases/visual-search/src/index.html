@@ -37,7 +37,11 @@
         <section id="momentReview" class="moment-review" aria-label="Selected source moment" hidden>
           <p id="matchContext" class="match-context" hidden></p>
           <figure id="momentProof" hidden><canvas id="momentCrop" role="img" aria-label="Recognized words in the original source frame"></canvas><figcaption id="momentNote"></figcaption></figure>
-          <div class="actions moment-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="returnMoment" hidden>Return to match</button><button id="saveMatch" hidden>Review replay clip</button><button id="compareAnchors" hidden>Compare both frames</button><button id="showFirstAnchor" hidden>Show first image in video</button><button id="refineMatch" hidden>Search near this match</button><button id="traceMatch" hidden>Trace matched area</button></div>
+          <div class="actions moment-actions"><button id="replayMatch" class="primary" hidden>Replay surrounding context</button><button id="returnMoment" hidden>Return to match</button><button id="saveMatch" hidden>Review replay clip</button><button id="compareAnchors" hidden>Compare both frames</button><button id="showFirstAnchor" hidden>Show first image in video</button><button id="refineMatch" hidden>Search near this match</button><button id="traceMatch" hidden>Trace matched area</button><button id="trackNumbers" hidden>Track nearby numbers</button></div>
+          <section id="numberTrail" aria-labelledby="numberTrailTitle" hidden>
+            <h3 id="numberTrailTitle">Nearby numbers over time</h3><p id="numberStatus" role="status"></p>
+            <div id="numberRows"></div><button id="compareNumbers" type="button" hidden>Compare latest change</button>
+          </section>
         </section>
         <div id="captionReader" hidden>
           <p id="liveCaption" class="source-caption"></p>

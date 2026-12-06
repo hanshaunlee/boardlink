@@ -24,7 +24,7 @@ function renderScreenText() {
     const {time,text,approximate}=hit.peak;
     const row=button('',async()=>{
       if(active!==source) return;
-      await activateResult(source,{...hit,peak:{...hit.peak,kind:'screen'}},row,true);
+      await activateResult(source,{...hit,peak:{...hit.peak,kind:'screen',lookup:query}},row,true);
     });
     row.className='screen-hit';
     const timestamp=document.createElement('time'); timestamp.textContent=clock(time);
@@ -146,4 +146,38 @@ el('screenQueryForm').onsubmit=async event=>{
       } else message('screenStatus',failure || 'Stopped before any frames were read.');
     }
   }
+};
+
+
+el('trackNumbers').onclick=()=>{
+  const selection=pickedMoment;
+  if(selection?.source!==active||!selection.peak.lookup) return;
+  const {source,peak}=selection;
+  const found=trackNearbyNumbers(source.screenIndex,peak.lookup,peak,source.screenStep);
+  const holder=el('numberRows');
+  holder.replaceChildren();
+  el('numberTrail').hidden=false;
+  message('numberStatus',found.length
+    ? 'Repeated values near “'+peak.lookup+'” in sampled frames.'
+    : 'No nearby number repeated in the frames read so far.');
+  for(const state of found){
+    const row=button('',()=>{
+      if(source!==active) return;
+      return activateResult(source,{start:state.start,end:state.end,peak:{...state.peak,kind:'screen',isNumber:true}},row,true);
+    });
+    row.className='screen-hit';
+    const time=document.createElement('time');time.textContent=clock(state.peak.time);
+    const value=document.createElement('span');value.textContent=state.value;
+    row.append(time,value);holder.append(row);
+  }
+  const compare=el('compareNumbers');
+  const next=found.findLastIndex((state,index)=>index>0&&state.identity!==found[index-1].identity);
+  const a=found[next-1]?.last,b=found[next]?.first;
+  compare.hidden=!a||!b;
+  compare.onclick=()=>{
+    if(active!==source||compare.hidden) return;
+    setPair({before:a.time,after:b.time,beforeBox:a.box,afterBox:b.box,
+      origin:'review',prompt:peak.lookup.slice(0,160)},true);
+    el('zoomPair').click();
+  };
 };
