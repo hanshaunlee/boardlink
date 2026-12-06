@@ -1331,6 +1331,7 @@ el('mathMode').onchange = () => {
   el('leftMathLabel').querySelector('span').textContent=left;
   el('rightMathLabel').querySelector('span').textContent=right;
   el('rightMathLabel').hidden=!right;
+  el('mathAssumptionsLabel').hidden=!['relation','derivative'].includes(el('mathMode').value);
   el('mathA').placeholder=a;
   el('mathB').placeholder=b;
   message('mathHelp',help);
@@ -1339,7 +1340,7 @@ el('mathMode').onchange = () => {
 el('mathForm').onsubmit = event => {
   event.preventDefault();
   try {
-    message('mathResult', checkMath(el('mathMode').value, el('mathA').value, el('mathB').value));
+    message('mathResult', checkMath(el('mathMode').value, el('mathA').value, el('mathB').value, el('mathAssumptions').value));
   } catch (error) {
     message('mathResult', error.message);
   }

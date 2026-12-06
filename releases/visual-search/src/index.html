@@ -285,6 +285,7 @@
     <label>Check <select id="mathMode"><option value="relation">Same equation or inequality solutions</option><option value="derivative">Derivative, with domain comparison</option><option value="convex">Constant Hessian block</option><option value="row">Exact linear row combination</option></select></label>
     <label id="leftMathLabel"><span>Original relation</span><input id="mathA" spellcheck="false" required placeholder="(x^2-1)/(x-1) = 2"></label>
     <label id="rightMathLabel"><span>Proposed relation</span><input id="mathB" spellcheck="false" placeholder="x+1 = 2"></label>
+    <label id="mathAssumptionsLabel">Assumptions about x (optional)<input id="mathAssumptions" spellcheck="false" placeholder="x &gt; 0 and x != 1"></label>
     <p id="mathHelp" class="muted">Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, &lt;, &lt;=, &gt;, &gt;=.</p>
     <button class="primary" type="submit">Run check</button>
     <p id="mathResult" role="status"></p>

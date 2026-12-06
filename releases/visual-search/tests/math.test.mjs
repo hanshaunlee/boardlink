@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {checkMath} from '../src/math.mjs';
+import {checkMath,verifyRelationStep} from '../src/math.mjs';
 
 const cases = [
   ['relation','(x^2-1)/(x-1)=2','x+1=2',/Different.*x = 1/],
@@ -40,4 +40,35 @@ test('64 exact transformed inequalities preserve their solution set', () => {
       assert.match(checkMath('relation', `${a}*(x-(${b}))<=0`, `${a}*x<=${boundary}`), /^Equivalent/);
     }
   }
+});
+
+test('an assumption restricts the actual real solution set', () => {
+  const first=verifyRelationStep('(x^2-1)/(x-1)=2','x+1=2','x > 0 and x != 1');
+  assert.equal(first.verdict,'equivalent');
+  assert.deepEqual(first.witnesses,{introduced:null,lost:null});
+  const second=verifyRelationStep('(x^2-1)/(x-1)=2','x+1=2','x > 0');
+  assert.equal(second.verdict,'introduced');
+  assert.equal(second.witnesses.introduced,'x = 1');
+  const irrational=verifyRelationStep('x^2<2','x^2<=2','x > 0 ∧ x < 2');
+  assert.equal(irrational.verdict,'introduced');
+  assert.match(irrational.witnesses.introduced,/isolated real root/);
+});
+
+test('distinguishes losing, introducing and replacing solutions', () => {
+  assert.equal(verifyRelationStep('x^2=x','x=1').verdict,'lost');
+  assert.equal(verifyRelationStep('x=1','x^2=x').verdict,'introduced');
+  const replacement=verifyRelationStep('x=1','x=2');
+  assert.deepEqual(replacement.witnesses,{introduced:'x = 2',lost:'x = 1'});
+  assert.match(replacement.summary,/adds x = 2 and removes x = 1/);
+  const empty=verifyRelationStep('x=1','x=2','x < -2 && x > 1');
+  assert.equal(empty.verdict,'inconsistent-assumptions');
+  assert.match(empty.summary,/no common real solution/);
+});
+
+test('checks derivative domains inside the assumptions', () => {
+  const left='(x^2-1)/(x-1)';
+  assert.match(checkMath('derivative',left,'1','x != 1'),/^Correct derivative under/);
+  assert.match(checkMath('derivative',left,'1','x=1'),/domains differ at x = 1/);
+  assert.match(checkMath('derivative','1/x','-1/x^2','x=0'),/undefined throughout/);
+  assert.match(checkMath('derivative','x','1','x<=0 and x>0'),/no common real solution/);
 });

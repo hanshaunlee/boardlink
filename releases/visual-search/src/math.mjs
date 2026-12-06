@@ -243,26 +243,82 @@ const predicates = {'=': s => s === 0, '!=': s => s !== 0, '<': s => s < 0,
 function satisfies(r, cell) {
   return Boolean(defined(r, cell) && predicates[r.op](cell.signOf(r.num) * cell.signOf(r.den)));
 }
-function relationCheck(left, right) {
-  const a = relation(left), b = relation(right);
-  const tests = cells([a.num, a.den, b.num, b.den, ...a.holes, ...b.holes]);
-  const mismatch = tests.find(cell => satisfies(a, cell) !== satisfies(b, cell));
-  if (!mismatch) return 'Equivalent. Both relations have the same real solution set.';
-  return 'Different solution sets. At ' + witness(mismatch) +
-    (satisfies(a, mismatch) ? ', only the original relation is satisfied.' : ', only the proposed relation is satisfied.');
+function statedConditions(text) {
+  if (!text.trim()) return [];
+  const conditions = text.trim().split(/\s*(?:&&|∧|\band\b|;|\n)\s*/iu);
+  if (conditions.length > 6) throw new Error('Enter up to six real-variable assumptions.');
+  return conditions.map(relation);
 }
-function derivativeCheck(left, right) {
+
+function permittedCells(polynomials, conditions) {
+  const boundaries = conditions.flatMap(r => [r.num, r.den, ...r.holes]);
+  return cells([...polynomials, ...boundaries]).filter(cell =>
+    conditions.every(condition => satisfies(condition, cell)));
+}
+
+function relationComparison(left, right, assumptions) {
+  const original = relation(left), proposed = relation(right);
+  const scope = statedConditions(assumptions);
+  const tests = permittedCells([
+    original.num, original.den, proposed.num, proposed.den, ...original.holes, ...proposed.holes
+  ], scope);
+  let introduced, lost, firstDifference;
+  for (const cell of tests) {
+    const earlier = satisfies(original, cell), later = satisfies(proposed, cell);
+    if (earlier === later) continue;
+    firstDifference ??= {cell, earlier};
+    if (earlier) lost ??= cell;
+    else introduced ??= cell;
+  }
+  return {tests, introduced, lost, firstDifference};
+}
+
+// Each witness lies within the stated assumptions. A satisfied relation
+// must be defined there, including domain holes created by cancellation.
+export function verifyRelationStep(left, right, assumptions = '') {
+  const result = relationComparison(left, right, assumptions);
+  const scope = assumptions.trim();
+  const consequence = result.lost ? (result.introduced ? 'both' : 'lost') :
+    result.introduced ? 'introduced' : 'equivalent';
+  const verdict = result.tests.length ? consequence : 'inconsistent-assumptions';
+  const witnesses = {
+    introduced: result.introduced ? witness(result.introduced) : null,
+    lost: result.lost ? witness(result.lost) : null
+  };
+  const summary = {
+    equivalent: scope ? 'Equivalent under the stated assumptions.' : 'Equivalent. Both relations have the same real solution set.',
+    introduced: 'The proposed step adds solutions. At ' + witnesses.introduced + ', only the proposed relation is satisfied.',
+    lost: 'The proposed step removes solutions. At ' + witnesses.lost + ', only the original relation is satisfied.',
+    both: 'The proposed step adds ' + witnesses.introduced + ' and removes ' + witnesses.lost + '.',
+    'inconsistent-assumptions': 'The stated assumptions have no common real solution.'
+  };
+  return {verdict, assumptions: scope, witnesses, summary: summary[verdict]};
+}
+
+function relationCheck(left, right, assumptions = '') {
+  if (assumptions.trim()) return verifyRelationStep(left, right, assumptions).summary;
+  const {firstDifference} = relationComparison(left, right, '');
+  if (!firstDifference) return 'Equivalent. Both relations have the same real solution set.';
+  return 'Different solution sets. At ' + witness(firstDifference.cell) +
+    (firstDifference.earlier ? ', only the original relation is satisfied.' : ', only the proposed relation is satisfied.');
+}
+
+function derivativeCheck(left, right, assumptions = '') {
   const original = parse(left), proposed = parse(right);
+  const conditions = statedConditions(assumptions);
   const {num, den} = original;
   const numerator = polySub(polyMul(derivative(num), den), polyMul(num, derivative(den)));
   const denominator = polyMul(den, den);
   const difference = polySub(polyMul(numerator, proposed.den), polyMul(proposed.num, denominator));
-  const tests = cells([difference, ...original.holes, ...proposed.holes]);
+  const tests = permittedCells([difference, ...original.holes, ...proposed.holes], conditions);
+  if (!tests.length) return 'The stated assumptions have no common real solution.';
   const mismatch = tests.find(cell => defined(original, cell) && defined(proposed, cell) && cell.signOf(difference));
   if (mismatch) return 'Incorrect derivative. The expressions differ at ' + witness(mismatch) + '.';
   const domain = tests.find(cell => defined(original, cell) !== defined(proposed, cell));
   if (domain) return 'The derivative agrees wherever both are defined. Their domains differ at ' + witness(domain) + '.';
-  return 'Correct derivative. The formula and real domain agree.';
+  if (!tests.some(cell => defined(original, cell))) return 'The original function is undefined throughout the stated scope.';
+  return conditions.length ? 'Correct derivative under the stated assumptions. The formula and real domain agree there.' :
+    'Correct derivative. The formula and real domain agree.';
 }
 
 function determinant(matrix) {
@@ -327,9 +383,9 @@ function rowWitness(previous, next) {
     ' This produces the proposed row, including the right-hand side.';
 }
 
-export function checkMath(mode, left, right) {
-  if (mode === 'relation') return relationCheck(left, right);
-  if (mode === 'derivative') return derivativeCheck(left, right);
+export function checkMath(mode, left, right, assumptions = '') {
+  if (mode === 'relation') return relationCheck(left, right, assumptions);
+  if (mode === 'derivative') return derivativeCheck(left, right, assumptions);
   if (mode === 'convex') return convexCheck(left);
   if (mode === 'row') return rowWitness(left, right);
   throw new Error('Unknown math check.');
