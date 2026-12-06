@@ -282,9 +282,12 @@
   <h1>Math checker</h1>
   <p>Enter expressions you transcribed from the source. The checker reports exact results within its supported scope.</p>
   <form id="mathForm" class="panel math-form">
-    <label>Check <select id="mathMode"><option value="relation">Same equation or inequality solutions</option><option value="derivative">Derivative, with domain comparison</option><option value="convex">Constant Hessian block</option><option value="row">Exact linear row combination</option></select></label>
+    <label>Check <select id="mathMode"><option value="relation">Same equation or inequality solutions</option><option value="derivative">Derivative, with domain comparison</option><option value="convex">Constant Hessian block</option><option value="schur">Schur complement</option><option value="row">Exact linear row combination</option></select></label>
     <label id="leftMathLabel"><span>Original relation</span><input id="mathA" spellcheck="false" required placeholder="(x^2-1)/(x-1) = 2"></label>
     <label id="rightMathLabel"><span>Proposed relation</span><input id="mathB" spellcheck="false" placeholder="x+1 = 2"></label>
+    <label id="mathBlockLabel" hidden>Leading block size
+      <select id="mathBlock"><option value="1">1 × 1</option><option value="2">2 × 2</option><option value="3">3 × 3</option></select>
+    </label>
     <label id="mathAssumptionsLabel">Assumptions about x (optional)<input id="mathAssumptions" spellcheck="false" placeholder="x &gt; 0 and x != 1"></label>
     <p id="mathHelp" class="muted">Use x, ^, *, /, parentheses, and explicit multiplication. Supported relations are =, !=, &lt;, &lt;=, &gt;, &gt;=.</p>
     <button class="primary" type="submit">Run check</button>

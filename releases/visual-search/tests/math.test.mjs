@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {checkMath,verifyRelationStep} from '../src/math.mjs';
+import {checkMath,verifyRelationStep,verifySchurComplement} from '../src/math.mjs';
 
 const cases = [
   ['relation','(x^2-1)/(x-1)=2','x+1=2',/Different.*x = 1/],
@@ -71,4 +71,22 @@ test('checks derivative domains inside the assumptions', () => {
   assert.match(checkMath('derivative',left,'1','x=1'),/domains differ at x = 1/);
   assert.match(checkMath('derivative','1/x','-1/x^2','x=0'),/undefined throughout/);
   assert.match(checkMath('derivative','x','1','x<=0 and x>0'),/no common real solution/);
+});
+
+test('Schur complements preserve rational denominators and use the positive-definite hypothesis', () => {
+  const scalar=verifySchurComplement('2,1;1,3',1,'5/2');
+  assert.deepEqual(scalar.complement,[['5/2']]);
+  assert.equal(scalar.agrees,true);
+  assert.equal(scalar.verdict,'positive-definite');
+  const singular=verifySchurComplement('4,2;2,1',1,'0');
+  assert.deepEqual(singular.complement,[['0']]);
+  assert.equal(singular.verdict,'psd-singular');
+  const wrong=verifySchurComplement('2,1,1;1,2,0;1,0,1',2,'1/2');
+  assert.deepEqual(wrong.difference,{row:1,column:1,expected:'1/3',proposed:'1/2'});
+  const indefinite=verifySchurComplement('4,3;3,1',1);
+  assert.equal(indefinite.verdict,'indefinite-or-negative');
+  assert.equal(verifySchurComplement('0,0;0,1',1).verdict,'leading-block-condition');
+  assert.equal(verifySchurComplement('-1,0;0,1',1).verdict,'leading-block-condition');
+  assert.throws(()=>verifySchurComplement('2,0;1,3',1),/symmetric/);
+  assert.throws(()=>verifySchurComplement('2,1;1,3',2),/smaller/);
 });

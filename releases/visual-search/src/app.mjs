@@ -1323,6 +1323,8 @@ const mathFields = {
     'Use x, ^, *, /, parentheses, and explicit multiplication. The checker tracks the domain.'],
   convex:['Hessian matrix, rows separated by semicolons','','2, 1; 1, 2','',
     'Enter a symmetric matrix up to 4 × 4. Entries may be exact fractions or finite decimals.'],
+  schur:['Full symmetric block matrix','Proposed complement (optional)','2, 1; 1, 3','5/2',
+    'Split the matrix after the chosen leading block. The check uses exact fractions and verifies the positive-definiteness condition.'],
   row:['Earlier augmented rows','Proposed augmented row','2, 1, 5; 1, -1, 4','3, 0, 9',
     'Use comma-separated entries and semicolons between earlier rows. Put the right-hand side last. For 2x + y = 5, enter 2, 1, 5.'],
 };
@@ -1332,6 +1334,7 @@ el('mathMode').onchange = () => {
   el('rightMathLabel').querySelector('span').textContent=right;
   el('rightMathLabel').hidden=!right;
   el('mathAssumptionsLabel').hidden=!['relation','derivative'].includes(el('mathMode').value);
+  el('mathBlockLabel').hidden=el('mathMode').value!=='schur';
   el('mathA').placeholder=a;
   el('mathB').placeholder=b;
   message('mathHelp',help);
@@ -1340,7 +1343,7 @@ el('mathMode').onchange = () => {
 el('mathForm').onsubmit = event => {
   event.preventDefault();
   try {
-    message('mathResult', checkMath(el('mathMode').value, el('mathA').value, el('mathB').value, el('mathAssumptions').value));
+    message('mathResult', checkMath(el('mathMode').value, el('mathA').value, el('mathB').value, el('mathAssumptions').value, Number(el('mathBlock').value)));
   } catch (error) {
     message('mathResult', error.message);
   }

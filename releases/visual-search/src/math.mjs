@@ -329,22 +329,94 @@ function determinant(matrix) {
     return j % 2 ? sub(total, term) : add(total, term);
   }, zero);
 }
-function convexCheck(text) {
+function squareMatrix(text) {
   const rows = text.trim().split(/;|\n/).map(row => row.trim().split(','));
   const n = rows.length;
   if (n > 4 || rows.some(row => row.length !== n)) throw new Error('Enter a square matrix from 1 × 1 to 4 × 4.');
-  const matrix = rows.map(row => row.map(text => parse(text, false).num[0]));
-  if (matrix.some((row, i) => row.some((v, j) => sign(sub(v, matrix[j][i]))))) throw new Error('A Hessian block must be symmetric.');
+  return rows.map(row => row.map(value => parse(value, false).num[0]));
+}
+
+function isSymmetric(matrix) {
+  return matrix.every((row,i) => row.every((value,j) => sign(sub(value,matrix[j][i])) === 0));
+}
+
+function classifySymmetricMatrix(matrix) {
+  const n = matrix.length;
   let singular = false;
   for (let set = 1; set < 2 ** n; set++) {
-    const keep = Array.from({length: n}, (_, i) => i).filter(i => set & (1 << i));
-    const det = determinant(keep.map(i => keep.map(j => matrix[i][j])));
-    if (sign(det) < 0) return 'Not positive semidefinite. The principal minor on indices ' +
-      keep.map(i => i + 1).join(', ') + ' is ' + valueLabel(det) + '.';
-    if (sign(det) === 0) singular = true;
+    const indices = Array.from({length: n}, (_,i) => i).filter(i => set & (1 << i));
+    const minor = determinant(indices.map(i => indices.map(j => matrix[i][j])));
+    if (sign(minor) < 0) return {kind:'indefinite-or-negative',indices,minor};
+    if (sign(minor) === 0) singular = true;
   }
-  return singular ? 'Positive semidefinite and singular. This constant Hessian block is convex.' :
+  return {kind:singular ? 'psd-singular' : 'positive-definite'};
+}
+
+function convexCheck(text) {
+  const matrix = squareMatrix(text);
+  if (!isSymmetric(matrix)) throw new Error('A Hessian block must be symmetric.');
+  const result = classifySymmetricMatrix(matrix);
+  if (result.kind === 'indefinite-or-negative') return 'Not positive semidefinite. The principal minor on indices ' +
+    result.indices.map(i => i + 1).join(', ') + ' is ' + valueLabel(result.minor) + '.';
+  return result.kind === 'psd-singular' ? 'Positive semidefinite and singular. This constant Hessian block is convex.' :
     'Positive definite. This constant Hessian block is strictly convex.';
+}
+
+function solvePositiveDefinite(A, B) {
+  const width = A.length;
+  const rows = A.map((row,i) => [...row,...B[i]]);
+  for (let column = 0; column < width; column++) {
+    const pivot = rows[column][column];
+    rows[column] = rows[column].map(value => div(value,pivot));
+    for (let row = 0; row < width; row++) {
+      if (row === column) continue;
+      const weight = rows[row][column];
+      if (sign(weight)) rows[row] = rows[row].map((value,j) => sub(value,mul(weight,rows[column][j])));
+    }
+  }
+  return rows.map(row => row.slice(width));
+}
+
+// For a symmetric [[A,B],[Bᵀ,D]], apply the positive-definite-leading-block
+// identity only after checking A. Solve A X = B with exact fractions.
+export function verifySchurComplement(source, leadingSize, proposed = '') {
+  const matrix = squareMatrix(source), n = matrix.length;
+  if (!isSymmetric(matrix)) throw new Error('The full block matrix must be symmetric.');
+  if (!Number.isInteger(leadingSize) || leadingSize < 1 || leadingSize >= n) {
+    throw new Error('Choose a leading block smaller than the full matrix.');
+  }
+  const A = matrix.slice(0,leadingSize).map(row => row.slice(0,leadingSize));
+  const first = classifySymmetricMatrix(A);
+  if (first.kind !== 'positive-definite') {
+    return {verdict:'leading-block-condition',leadingBlock:first.kind,complement:null,agrees:null,
+      summary:'The leading block must be positive definite for this Schur complement test. '+
+        (first.kind==='psd-singular'?'The leading block is singular.':'The leading block has a negative principal minor.')};
+  }
+  const B = matrix.slice(0,leadingSize).map(row => row.slice(leadingSize));
+  const D = matrix.slice(leadingSize).map(row => row.slice(leadingSize));
+  const X = solvePositiveDefinite(A,B);
+  const result = D.map((row,i) => row.map((value,j) =>
+    sub(value,B.reduce((total,upper,k) => add(total,mul(upper[i],X[k][j])),zero))));
+  const spectrum = classifySymmetricMatrix(result).kind;
+  const complement = result.map(row => row.map(valueLabel));
+  let agrees = null, difference = null;
+  if (proposed.trim()) {
+    const expected = squareMatrix(proposed);
+    if (expected.length !== result.length) throw new Error('The proposed complement has the wrong size.');
+    const row = result.findIndex((values,i) => values.some((value,j) => sign(sub(value,expected[i][j]))));
+    agrees = row < 0;
+    if (!agrees) {
+      const column = result[row].findIndex((value,j) => sign(sub(value,expected[row][j])));
+      difference={row:row+1,column:column+1,expected:complement[row][column],proposed:valueLabel(expected[row][column])};
+    }
+  }
+  const start = agrees===true ? 'The proposed complement is exact. ' : difference ?
+    'The proposed entry ('+difference.row+', '+difference.column+') is '+difference.proposed+' and the exact value is '+difference.expected+'. ' : '';
+  const summary = start + 'D − BᵀA⁻¹B = [' + complement.map(row => row.join(', ')).join(' | ') + ']. ' +
+    (spectrum==='positive-definite' ? 'The full block matrix is positive definite.' :
+      spectrum==='psd-singular' ? 'The full block matrix is positive semidefinite and singular.' :
+      'The full block matrix has a negative direction.');
+  return {verdict:spectrum,leadingBlock:first.kind,complement,agrees,difference,summary};
 }
 
 function rowWitness(previous, next) {
@@ -383,10 +455,11 @@ function rowWitness(previous, next) {
     ' This produces the proposed row, including the right-hand side.';
 }
 
-export function checkMath(mode, left, right, assumptions = '') {
+export function checkMath(mode, left, right, assumptions = '', leadingSize = 1) {
   if (mode === 'relation') return relationCheck(left, right, assumptions);
   if (mode === 'derivative') return derivativeCheck(left, right, assumptions);
   if (mode === 'convex') return convexCheck(left);
+  if (mode === 'schur') return verifySchurComplement(left,leadingSize,right).summary;
   if (mode === 'row') return rowWitness(left, right);
   throw new Error('Unknown math check.');
 }
