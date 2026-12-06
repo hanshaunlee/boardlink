@@ -158,14 +158,14 @@ function localTextWorker(signal) {
   return {request,close};
 }
 
-async function loadLocalOCR(signal) {
+async function loadLocalOCR(signal,pageMode) {
   const engine=localTextWorker(signal);
   try {
     const data=Uint8Array.from(atob(OCR_ENGLISH),char=>char.charCodeAt(0));
     await engine.request('load',{options:{lstmOnly:true}});
     await engine.request('loadLanguage',{langs:[{code:'eng',data}],options:{cacheMethod:'none',gzip:true}},[data.buffer]);
     await engine.request('initialize',{langs:['eng'],oem:1,config:{}});
-    await engine.request('setParameters',{params:{tessedit_pageseg_mode:'11'}});
+    await engine.request('setParameters',{params:{tessedit_pageseg_mode:pageMode}});
     return engine;
   } catch(error) {engine.close();throw error;}
 }
@@ -225,7 +225,7 @@ el('screenQueryForm').onsubmit=async event=>{
     return;
   }
   const job=new AbortController(), cache=new Map();
-  let engine, failure='';
+  let failure='';
   ocrJob=job;
   el('screenIndex').disabled=el('screenNearby').disabled=true;
   el('screenStop').hidden=false;
@@ -233,26 +233,46 @@ el('screenQueryForm').onsubmit=async event=>{
   renderScreenText();
   const location=nearby?' near '+clock(at)+(marked?' in the marked area':''):'';
   message('screenStatus','Starting local text recognition'+location+'…');
-  try {
-    engine=await loadLocalOCR(job.signal);
-    for(let i=scope.samples.length;i<times.length;i++) {
-      checkSampleAbort(job.signal);
-      const time=times[i];
-      const still=await queuedStill(source,time,nearby?1440:960,job.signal,box);
-      const canvas=marked?enlargedTextCrop(still):still;
-      const {lines,reused}=await recognizeScreen(engine,canvas,box,cache);
-      if(reused) scope.reused=(scope.reused??0)+1;
-      scope.samples.push({time,lines});
-      if(ocrJob===job && (i%3===0 || i===times.length-1)) {
-        message('screenStatus','Reading'+location+' · '+(i+1)+' of '+times.length+' frames');
-        renderScreenText();
+  const completeTimes=new Set(scope.samples.map(frame=>frame.time));
+  const pending=times.filter(time=>!completeTimes.has(time));
+  const cropArea=(box[2]-box[0])*(box[3]-box[1]);
+  // A selected menu or label acts like a compact block. A full frame
+  // needs the sparse-text model to keep separate regions independent.
+  const pageMode=marked&&cropArea<=.08?'6':'11';
+  const parallel=pending.length>=24&&globalThis.navigator?.hardwareConcurrency>=4?2:1;
+  let cursor=0;
+  async function readFrames() {
+    let engine;
+    try {
+      engine=await loadLocalOCR(job.signal,pageMode);
+      while(cursor<pending.length) {
+        const time=pending[cursor++];
+        checkSampleAbort(job.signal);
+        const still=await queuedStill(source,time,nearby?1440:960,job.signal,box);
+        const canvas=marked?enlargedTextCrop(still):still;
+        const {lines,reused}=await recognizeScreen(engine,canvas,box,cache);
+        checkSampleAbort(job.signal);
+        if(reused) scope.reused=(scope.reused??0)+1;
+        scope.samples.push({time,lines});
+        const count=scope.samples.length;
+        if(ocrJob===job&&(count===1||count%3===0||count===times.length)) {
+          message('screenStatus','Reading'+location+' · '+count+' of '+times.length+' frames');
+          renderScreenText();
+        }
       }
+    } catch(error) {
+      if(error.name!=='AbortError'&&!job.signal.aborted) {
+        failure=error?.message||'Text recognition could not finish.';
+        job.abort();
+      }
+    } finally {
+      engine?.close();
     }
-    scope.complete=!job.signal.aborted;
-  } catch(error) {
-    if(error.name!=='AbortError') failure=error?.message || 'Text recognition could not finish.';
+  }
+  try {
+    await Promise.all(Array.from({length:parallel},readFrames));
+    scope.complete=scope.samples.length===times.length;
   } finally {
-    engine?.close();
     if(ocrJob===job) {
       ocrJob=null;
       el('screenIndex').disabled=el('screenNearby').disabled=false;
