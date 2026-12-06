@@ -57,6 +57,15 @@ try {
   assert.ok(await page.locator('#revisionResult').isVisible(),await page.locator('#revisionStatus').textContent());
   assert.match(await page.locator('#revisionBefore').textContent(),/Before 0:04.0/);
   assert.match(await page.locator('#revisionAfter').textContent(),/After 0:04.5/);
+  await page.locator('#revisionAfter').click();
+  const overlay=page.locator('#outline');
+  if(await overlay.isVisible()) {
+    const area=await overlay.evaluate(mark=>{
+      const frame=mark.parentElement.getBoundingClientRect(),box=mark.getBoundingClientRect();
+      return box.width*box.height/(frame.width*frame.height);
+    });
+    assert.ok(area<.04,'The change indicator should cover the changed control, not the panel: '+area);
+  }
   async function importCaptions(text) {
     await page.locator('#captions').setInputFiles({name:'source.vtt',mimeType:'text/vtt',buffer:Buffer.from(text)});
   }

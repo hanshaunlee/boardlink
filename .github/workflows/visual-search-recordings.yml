@@ -25,6 +25,8 @@ jobs:
             url: https://upload.wikimedia.org/wikipedia/commons/5/5f/UV_Unwrapping_-_Blender_2.80_Fundamentals.webm
           - name: experiment
             url: https://upload.wikimedia.org/wikipedia/commons/3/3e/Experiment_with_Timer.webm
+          - name: switch
+            url: https://upload.wikimedia.org/wikipedia/commons/f/fc/SwitchDemonstration.webm
     defaults:
       run:
         shell: bash

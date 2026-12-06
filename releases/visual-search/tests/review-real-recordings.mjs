@@ -6,9 +6,9 @@ import {chromium} from 'playwright-core';
 
 // Run from the tagged source tree with the original, separately obtained videos.
 const [directory,only]=process.argv.slice(2);
-if(!directory) throw new Error('Provide the directory containing calc.webm, editor.webm, blender.webm, and experiment.webm.');
+if(!directory) throw new Error('Provide the directory containing calc.webm, editor.webm, blender.webm, experiment.webm, and switch.webm.');
 const records=JSON.parse(await readFile(new URL('./real-recording-tasks.json',import.meta.url),'utf8'));
-if(only&&only!=='experiment'&&!records.some(record=>record.source===only)) throw new Error('Unrecognized recording: '+only);
+if(only&&!['experiment','switch'].includes(only)&&!records.some(record=>record.source===only)) throw new Error('Unrecognized recording: '+only);
 const browser=await chromium.launch({executablePath:process.env.BOARDLINK_CHROME||
   (process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'/usr/bin/google-chrome')});
 
@@ -69,20 +69,32 @@ async function reviewQuery(page,task,scope) {
   return {query:task.query,scope,verdict:useful?'source evidence':task.valid.length?'wrong or unreadable evidence':'false match',
     timeToSuggestionMs:first,elapsedMs:Date.now()-start,reused,time,summary,evidence};
 }
-// The visible control appears between 5.0 and 5.5 s. Its 5.0 s frame
-// may be obstructed by the hand, so readable source evidence can start
-// at 4.5 s. Mark only the new control, excluding the running digits.
-async function reviewCameraClip(context,entry) {
+const cameraTasks={
+  experiment:{
+    hash:'76f9d5bee5273b052a803bf1ca7d603fa508a85803ec44d2fc70ad09e2c27e38',
+    // The hand leaves the phone after 5 s. The green control is visible by 5.5 s.
+    tasks:[
+      {label:'new stopwatch button',at:7,box:[.607,.887,.691,.998],before:[4.5,5],after:[5.5,6]},
+      {label:'hand passing over the circuit',at:5,box:[.28,.52,.57,.92]}
+    ]
+  },
+  switch:{
+    hash:'e4076a34a37eb685ddf31c434ef1ed464b519e373b3299a9efc76bbd84fae144',
+    // Camera pans away after an unlit view at 26 s. It returns to the
+    // lit bar by 29.5 s. The instant of the change is outside the view.
+    tasks:[
+      {label:'LED bar off and then lit across a camera pan',at:30.5,box:[.38,.46,.72,.73],
+        before:[23,26],after:[29.5,30.5],manual:[23,30.5]}
+    ]
+  }
+};
+async function reviewCameraClip(context,entry,recording) {
   const page=await context.newPage(), external=[], errors=[];
   page.on('pageerror',event=>errors.push(event.message));
   page.on('request',event=>{if(/^https?:/.test(event.url())) external.push(event.url());});
-  const path=join(directory,'experiment.webm');
-  const hash=createHash('sha256').update(await readFile(path)).digest('hex');
-  assert.equal(hash,'76f9d5bee5273b052a803bf1ca7d603fa508a85803ec44d2fc70ad09e2c27e38');
-  const tasks=[
-    {label:'new stopwatch button',at:7,box:[.607,.887,.691,.998],before:[4.5,5],after:[5.5,6]},
-    {label:'hand passing over the circuit',at:5,box:[.28,.52,.57,.92]}
-  ];
+  const path=join(directory,recording+'.webm');
+  const {hash,tasks}=cameraTasks[recording];
+  assert.equal(createHash('sha256').update(await readFile(path)).digest('hex'),hash);
   const results=[];
   for(const task of tasks) {
     await page.goto(entry);
@@ -101,18 +113,31 @@ async function reviewCameraClip(context,entry) {
       const inRange=(point,[a,b])=>point>=a&&point<=b;
       verdict=task.before?(inRange(before,task.before)&&inRange(after,task.after)?'source evidence':'wrong bracket'):'false trigger';
     } else verdict=task.before?'abstained':'correct abstention';
-    results.push({task:task.label,verdict,before,after,elapsedMs:Date.now()-start,status:await page.locator('#revisionStatus').textContent()});
+    const resultRow={task:task.label,verdict,before,after,elapsedMs:Date.now()-start,
+      status:await page.locator('#revisionStatus').textContent()};
+    if(task.manual&&verdict==='abstained') {
+      for(const [index,time] of task.manual.entries()) {
+        const expected=time.toFixed(1).padStart(4,'0');
+        const card=page.locator('#recoveryFrames button').filter({hasText:'0:'+expected});
+        await card.click();
+        await page.locator(index===0?'#recoveryBefore':'#recoveryAfter').click();
+      }
+      await page.locator('#recoveryCompare').click();
+      await page.locator('#afterFrame').waitFor({state:'visible'});
+      resultRow.manualPair=task.manual;
+    }
+    results.push(resultRow);
   }
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({recording:'experiment',results}));
+  console.log(JSON.stringify({recording,results}));
   await page.close();
 }
 
 try {
   const context=await browser.newContext({offline:true,viewport:{width:1360,height:900}});
   const guide=new URL('../dist/index.html',import.meta.url).href;
-  if(!only||only==='experiment') await reviewCameraClip(context,guide);
+  for(const recording of Object.keys(cameraTasks)) if(!only||only===recording) await reviewCameraClip(context,guide,recording);
   for(const entry of records.filter(record=>!only||record.source===only)) {
     const path=join(directory,entry.source+'.webm');
     const actual=createHash('sha256').update(await readFile(path)).digest('hex');
